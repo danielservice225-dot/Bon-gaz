@@ -102,6 +102,21 @@ export default function Home() {
               Comparez les prix, trouvez les dépôts près de chez vous et faites-vous livrer votre bouteille à domicile.
             </p>
 
+            <div className="mt-6 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+              <Link
+                to="/recherche"
+                className="btn btn-accent min-h-12 w-full justify-center px-6 text-base font-bold shadow-lg sm:w-auto"
+              >
+                <ShoppingBag size={19} /> Commander
+              </Link>
+              <Link
+                to="/connexion"
+                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/35 bg-white/10 px-6 text-base font-bold text-white transition-colors hover:bg-white/20 sm:w-auto"
+              >
+                Connexion
+              </Link>
+            </div>
+
             <form
               onSubmit={(e) => { e.preventDefault(); search(); }}
               className="mt-7 rounded-2xl bg-white p-4 shadow-2xl sm:p-5"
