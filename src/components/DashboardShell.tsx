@@ -1,0 +1,234 @@
+import { useEffect, useState, ReactNode, useCallback } from 'react';
+import { NavLink, Outlet, useNavigate, Link } from 'react-router-dom';
+import { Menu, X, LogOut, Bell, Flame } from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext';
+import { api } from '../lib/api';
+import type { Notif } from '../lib/types';
+import { initials, cx, timeAgo } from '../lib/utils';
+
+export const NAV_CONFIG: Record<string, { base: string; label: string; items: { to: string; label: string }[] }> = {
+  depot: {
+    base: '/depot', label: 'Espace Dépôt',
+    items: [
+      { to: '/depot', label: 'Tableau de bord' },
+      { to: '/depot/commandes', label: 'Commandes' },
+      { to: '/depot/stocks', label: 'Catalogue & stocks' },
+      { to: '/depot/approvisionnements', label: 'Approvisionnements' },
+      { to: '/depot/statistiques', label: 'Statistiques' },
+      { to: '/depot/infos', label: 'Mon dépôt' },
+    ],
+  },
+  fournisseur: {
+    base: '/fournisseur', label: 'Espace Fournisseur',
+    items: [
+      { to: '/fournisseur', label: 'Tableau de bord' },
+      { to: '/fournisseur/commandes', label: 'Commandes des dépôts' },
+      { to: '/fournisseur/produits', label: 'Produits' },
+      { to: '/fournisseur/flotte', label: 'Flotte & chauffeurs' },
+      { to: '/fournisseur/planification', label: 'Planification' },
+      { to: '/fournisseur/historique', label: 'Historique' },
+      { to: '/fournisseur/statistiques', label: 'Statistiques' },
+      { to: '/fournisseur/infos', label: 'Mon entreprise' },
+    ],
+  },
+  admin: {
+    base: '/admin', label: 'Administration nationale',
+    items: [
+      { to: '/admin', label: 'Tableau de bord national' },
+      { to: '/admin/utilisateurs', label: 'Utilisateurs' },
+      { to: '/admin/depots', label: 'Dépôts' },
+      { to: '/admin/fournisseurs', label: 'Fournisseurs' },
+      { to: '/admin/commandes', label: 'Commandes' },
+      { to: '/admin/logistique', label: 'Logistique & camions' },
+      { to: '/admin/transactions', label: 'Transactions' },
+      { to: '/admin/abonnements', label: 'Abonnements' },
+      { to: '/admin/reclamations', label: 'Réclamations' },
+    ],
+  },
+};
+
+function NotificationBell() {
+  const [items, setItems] = useState<Notif[]>([]);
+  const [open, setOpen] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      const res = await api<{ items: Notif[]; unread: number }>('/notifications');
+      setItems(res.items || []);
+    } catch { /* silencieux */ }
+  }, []);
+
+  useEffect(() => {
+    load();
+    const t = setInterval(load, 30000);
+    return () => clearInterval(t);
+  }, [load]);
+
+  const unread = items.filter((n) => !n.is_read).length;
+  const markAll = async () => {
+    try {
+      await api('/notifications', { method: 'PATCH', body: { all: true } });
+      load();
+    } catch { /* ignore */ }
+  };
+
+  return (
+    <div className="relative">
+      <button onClick={() => setOpen((o) => !o)} className="relative flex h-11 w-11 items-center justify-center rounded-xl hover:bg-mist" aria-label={unread > 0 ? `Notifications (${unread} non lues)` : 'Notifications'} aria-expanded={open}>
+        <Bell size={19} />
+        {unread > 0 && (
+          <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-flame-500 px-1 text-[11px] font-bold text-white">
+            {unread}
+          </span>
+        )}
+      </button>
+      {open && (
+        <>
+          <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
+          <div className="fade-up absolute right-[-3.5rem] z-20 mt-2 w-80 max-w-[calc(100vw-1.5rem)] sm:right-0 rounded-xl border border-line bg-white shadow-xl">
+            <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
+              <p className="text-sm font-bold">Notifications</p>
+              {unread > 0 && <button onClick={markAll} className="text-xs font-semibold text-forest-600 hover:underline">Tout marquer lu</button>}
+            </div>
+            <div className="max-h-80 overflow-y-auto scroll-thin">
+              {items.length === 0 && <p className="px-4 py-6 text-center text-sm text-muted">Aucune notification.</p>}
+              {items.map((n) => (
+                <Link
+                  key={n.id}
+                  to={n.link || '#'}
+                  onClick={() => { setOpen(false); if (!n.is_read) api('/notifications', { method: 'PATCH', body: { id: n.id } }).catch(() => {}); }}
+                  className={cx('block border-b border-line/60 px-4 py-3 hover:bg-mist', !n.is_read && 'bg-leaf-50/60')}
+                >
+                  <p className="text-sm font-semibold">{n.title}</p>
+                  <p className="mt-0.5 line-clamp-2 text-xs text-muted">{n.body}</p>
+                  <p className="mt-1 text-xs text-muted">{timeAgo(n.created_at)}</p>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+export default function DashboardShell() {
+  const { profile, signOut } = useAuth();
+  const navigate = useNavigate();
+  const [drawer, setDrawer] = useState(false);
+  const role = profile?.role || 'depot';
+
+  useEffect(() => {
+    if (!drawer) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setDrawer(false); };
+    document.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
+  }, [drawer]);
+  const nav = NAV_CONFIG[role] || NAV_CONFIG.depot;
+
+  const logout = async () => {
+    await signOut();
+    navigate('/');
+  };
+
+  const links = (
+    <nav className="space-y-1">
+      {nav.items.map((it) => (
+        <NavLink
+          key={it.to}
+          to={it.to}
+          end={it.to === nav.base}
+          className={({ isActive }) =>
+            cx('block rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors',
+              isActive ? 'bg-leaf-500 text-white shadow-sm' : 'text-leaf-100/80 hover:bg-white/10 hover:text-white')
+          }
+          onClick={() => setDrawer(false)}
+        >
+          {it.label}
+        </NavLink>
+      ))}
+    </nav>
+  );
+
+  return (
+    <div className="flex min-h-dvh bg-mist">
+      {/* Sidebar desktop */}
+      <aside className="fixed left-0 top-0 hidden h-dvh w-64 flex-col justify-between overflow-y-auto bg-forest-950 p-4 scroll-thin lg:flex">
+        <div className="min-h-0">
+          <Link to="/" className="mb-6 flex items-center gap-2.5 px-2 pt-2">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-leaf-500">
+              <Flame size={20} className="text-white" fill="currentColor" />
+            </span>
+            <span>
+              <span className="block font-display text-lg font-extrabold text-white">BON GAZ</span>
+              <span className="block text-xs text-leaf-300">{nav.label}</span>
+            </span>
+          </Link>
+          {links}
+        </div>
+        <div className="mt-6 space-y-2">
+          <div className="rounded-xl bg-white/5 p-3">
+            <p className="truncate text-sm font-semibold text-white">{profile?.full_name}</p>
+            <p className="truncate text-xs text-leaf-300">{profile?.email}</p>
+          </div>
+          <Link to="/" className="block rounded-xl px-3.5 py-2 text-sm font-medium text-leaf-200/80 hover:bg-white/10">← Retour au site</Link>
+          <button onClick={logout} className="flex w-full items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium text-flame-300 hover:bg-white/10">
+            <LogOut size={16} /> Déconnexion
+          </button>
+        </div>
+      </aside>
+
+      {/* Contenu */}
+      <div className="flex min-h-dvh w-full min-w-0 flex-col lg:pl-64">
+        <header className="sticky top-0 z-40 flex h-14 items-center gap-2 border-b border-line bg-white/95 px-3 backdrop-blur sm:px-4">
+          <button className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-mist lg:hidden" onClick={() => setDrawer(true)} aria-label="Ouvrir le menu de l'espace">
+            <Menu size={20} />
+          </button>
+          <p className="min-w-0 truncate font-display text-sm font-bold text-forest-800 lg:hidden">{nav.label}</p>
+          <div className="ml-auto flex items-center gap-1.5">
+            <span className="badge badge-green capitalize hidden sm:inline-flex">{role}</span>
+            <NotificationBell />
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-forest-700 text-xs font-bold text-white">
+              {initials(profile?.full_name)}
+            </span>
+          </div>
+        </header>
+        <main className="flex-1 p-4 sm:p-5 lg:p-7">
+          <div className="mx-auto w-full max-w-7xl">
+            <Outlet />
+          </div>
+        </main>
+      </div>
+
+      {/* Drawer mobile */}
+      {drawer && (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <div className="absolute inset-0 bg-ink/50" onClick={() => setDrawer(false)} />
+          <aside className="fade-up absolute left-0 top-0 flex h-full w-72 max-w-[85vw] flex-col justify-between overflow-y-auto bg-forest-950 p-4 safe-bottom">
+            <div>
+              <div className="mb-6 flex items-center justify-between px-1">
+                <span>
+                  <span className="block font-display text-lg font-extrabold text-white">BON GAZ</span>
+                  <span className="block text-xs text-leaf-300">{nav.label}</span>
+                </span>
+                <button onClick={() => setDrawer(false)} className="flex h-11 w-11 items-center justify-center rounded-lg text-white hover:bg-white/10" aria-label="Fermer le menu"><X size={20} /></button>
+              </div>
+              {links}
+            </div>
+            <div className="mt-6 space-y-1">
+              <div className="mb-2 rounded-xl bg-white/5 p-3">
+                <p className="truncate text-sm font-semibold text-white">{profile?.full_name}</p>
+                <p className="truncate text-xs text-leaf-300">{profile?.email}</p>
+              </div>
+              <Link to="/" className="block rounded-xl px-3.5 py-2.5 text-sm text-leaf-200/80 hover:bg-white/10">← Retour au site</Link>
+              <button onClick={logout} className="flex w-full items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-medium text-flame-300 hover:bg-white/10">
+                <LogOut size={16} /> Déconnexion
+              </button>
+            </div>
+          </aside>
+        </div>
+      )}
+    </div>
+  );
+}

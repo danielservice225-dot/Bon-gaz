@@ -1,0 +1,102 @@
+import { useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { UserRound, Store, Building2, Truck, ShieldCheck } from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext';
+import { useToast } from '../contexts/ToastContext';
+import { validEmail, validPhoneCI, cx } from '../lib/utils';
+import { TextInput, SelectInput } from '../components/Field';
+
+const ROLES = [
+  { id: 'client', icon: <UserRound size={20} />, title: 'Client', desc: 'Commander du gaz et suivre mes livraisons' },
+  { id: 'depot', icon: <Store size={20} />, title: 'Dépôt de gaz', desc: 'Vendre, gérer stock et commandes' },
+  { id: 'fournisseur', icon: <Building2 size={20} />, title: 'Fournisseur', desc: 'Approvisionner les dépôts, gérer la flotte' },
+  { id: 'chauffeur', icon: <Truck size={20} />, title: 'Chauffeur', desc: 'Exécuter les missions de transport' },
+];
+
+const CITIES = ['Abidjan', 'Bouaké', 'Yamoussoukro', 'San-Pédro', 'Daloa', 'Korhogo', 'Man', 'Gagnoa', 'Abengourou', 'Autre'];
+
+export default function Signup() {
+  const { signUp } = useAuth();
+  const { toast } = useToast();
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const [role, setRole] = useState(params.get('role') || 'client');
+  const [form, setForm] = useState({ full_name: '', phone: '', city: 'Abidjan', email: '', password: '', confirm: '' });
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [loading, setLoading] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const set = (k: string, v: string) => setForm((f) => ({ ...f, [k]: v }));
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const errs: Record<string, string> = {};
+    if (form.full_name.trim().length < 3) errs.full_name = 'Nom complet requis (3 caractères minimum).';
+    if (!validPhoneCI(form.phone)) errs.phone = 'Numéro ivoirien invalide (ex : 07 07 12 34 56, 10 chiffres).';
+    if (!validEmail(form.email)) errs.email = 'Adresse email invalide.';
+    if (form.password.length < 8) errs.password = '8 caractères minimum.';
+    if (form.password !== form.confirm) errs.confirm = 'Les mots de passe ne correspondent pas.';
+    setErrors(errs);
+    if (Object.keys(errs).length) return;
+
+    setLoading(true);
+    try {
+      const msg = await signUp({ email: form.email, password: form.password, full_name: form.full_name, phone: form.phone, role: role as 'client', city: form.city });
+      toast('Compte créé', 'success');
+      if (msg) setNotice(msg);
+      else navigate(role === 'client' ? '/profil' : role === 'depot' ? '/depot' : role === 'fournisseur' ? '/fournisseur' : '/chauffeur');
+    } catch (err) {
+      setErrors({ email: (err as Error).message });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="mx-auto max-w-2xl px-4 py-10">
+      <div className="card p-6 sm:p-8">
+        <span className="mb-3 inline-flex rounded-xl bg-forest-50 p-3 text-forest-700"><ShieldCheck size={26} /></span>
+        <h1 className="font-display text-2xl font-extrabold">Créer un compte</h1>
+        <p className="mt-1 text-sm text-muted">Rejoignez la marketplace nationale du gaz butane.</p>
+
+        <p className="label mt-6">Je suis…</p>
+        <div className="grid grid-cols-2 gap-2.5">
+          {ROLES.map((r) => (
+            <button key={r.id} type="button" onClick={() => setRole(r.id)}
+              className={cx('flex items-start gap-2.5 rounded-xl border-2 p-3 text-left transition-colors', role === r.id ? 'border-forest-600 bg-leaf-50' : 'border-line hover:border-forest-300')}>
+              <span className={cx('rounded-lg p-1.5', role === r.id ? 'bg-forest-700 text-white' : 'bg-mist text-muted')}>{r.icon}</span>
+              <span>
+                <span className="block text-sm font-bold">{r.title}</span>
+                <span className="block text-[11px] text-muted">{r.desc}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+
+        <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
+          <TextInput label="Nom complet" required value={form.full_name} error={errors.full_name} onChange={(e) => set('full_name', e.target.value)} placeholder="Ex : Aya Konan" />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <TextInput label="Téléphone" required value={form.phone} error={errors.phone} onChange={(e) => set('phone', e.target.value)} placeholder="07 07 12 34 56" inputMode="tel" />
+            <SelectInput label="Ville" value={form.city} onChange={(e) => set('city', e.target.value)}>
+              {CITIES.map((c) => <option key={c} value={c}>{c}</option>)}
+            </SelectInput>
+          </div>
+          <TextInput label="Email" type="email" required value={form.email} error={errors.email} onChange={(e) => set('email', e.target.value)} placeholder="vous@exemple.ci" />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <TextInput label="Mot de passe" type="password" required value={form.password} error={errors.password} onChange={(e) => set('password', e.target.value)} placeholder="8 caractères minimum" />
+            <TextInput label="Confirmation" type="password" required value={form.confirm} error={errors.confirm} onChange={(e) => set('confirm', e.target.value)} placeholder="Répétez le mot de passe" />
+          </div>
+          {notice && <p className="rounded-xl bg-leaf-50 px-4 py-3 text-sm text-forest-800">{notice}</p>}
+          <button className="btn btn-primary btn-lg w-full" disabled={loading}>{loading ? 'Création…' : 'Créer mon compte'}</button>
+          <p className="text-center text-xs text-muted">
+            En créant un compte vous acceptez les <Link to="/conditions" className="font-semibold text-forest-700 underline">conditions générales</Link> et la <Link to="/confidentialite" className="font-semibold text-forest-700 underline">politique de confidentialité</Link>.
+          </p>
+        </form>
+
+        <p className="mt-4 text-center text-sm text-muted">
+          Déjà inscrit ? <Link to="/connexion" className="font-semibold text-forest-700 hover:underline">Se connecter</Link>
+        </p>
+      </div>
+    </div>
+  );
+}

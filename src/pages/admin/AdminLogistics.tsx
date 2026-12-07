@@ -1,0 +1,86 @@
+import { useEffect, useState } from 'react';
+import { Truck, UserRound, MapPin, Timer, RefreshCw, Info } from 'lucide-react';
+import { api } from '../../lib/api';
+import type { Delivery } from '../../lib/types';
+import { timeAgo } from '../../lib/utils';
+import MapView from '../../components/MapView';
+import StatusBadge from '../../components/StatusBadge';
+import { FullLoader, ErrorBox, EmptyState } from '../../components/Feedback';
+
+export default function AdminLogistics() {
+  const [deliveries, setDeliveries] = useState<Delivery[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = async () => {
+    try { setDeliveries(await api<Delivery[]>('/admin?view=logistics')); setError(null); } catch (e) { setError((e as Error).message); }
+  };
+  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    const t = setInterval(load, 10000);
+    return () => clearInterval(t);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (error) return <ErrorBox message={error} onRetry={load} />;
+  if (!deliveries) return <FullLoader label="Chargement du plan logistique national…" />;
+
+  return (
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="font-display text-2xl font-extrabold">Logistique & camions</h1>
+          <p className="mt-1 text-sm text-muted">Transports actifs sur le territoire — actualisation toutes les 10 s.</p>
+        </div>
+        <button onClick={load} className="btn btn-ghost btn-sm"><RefreshCw size={15} /> Actualiser</button>
+      </div>
+
+      <p className="mt-3 flex items-start gap-2 rounded-xl border border-dashed border-forest-300 bg-leaf-50/60 p-3.5 text-xs text-muted">
+        <Info size={14} className="mt-0.5 shrink-0 text-forest-600" />
+        Les positions affichées proviennent exclusivement des appareils GPS des chauffeurs autorisés ayant activé le partage.
+        Aucune position n'est simulée. Un camion sans partage actif apparaît sans position temps réel.
+      </p>
+
+      {deliveries.length === 0 ? (
+        <div className="mt-5"><EmptyState icon={<Truck size={32} />} title="Aucun transport actif" hint="Les missions apparaîtront dès qu'un transport sera planifié." /></div>
+      ) : (
+        <div className="mt-5 grid gap-5 lg:grid-cols-[1fr_460px]">
+          <div className="space-y-3">
+            {deliveries.map((d) => (
+              <div key={d.id} className="card p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="font-display font-bold">{d.ref} <StatusBadge status={d.status} kind="delivery" className="ml-2" /></p>
+                    <p className="mt-0.5 flex items-center gap-1 text-sm text-muted"><MapPin size={13} /> {d.origin_name} → {d.dest_name}</p>
+                    <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+                      <span className="flex items-center gap-1"><Truck size={12} /> {d.truck?.plate || 'Camion non affecté'}</span>
+                      <span className="flex items-center gap-1"><UserRound size={12} /> {d.driver?.full_name || 'Chauffeur non affecté'}</span>
+                      {d.eta_minutes != null && <span className="flex items-center gap-1"><Timer size={12} /> ETA ~{d.eta_minutes} min</span>}
+                      <span>maj {timeAgo(d.updated_at)}</span>
+                    </p>
+                  </div>
+                  <span className={d.current_lat != null ? 'badge badge-green' : 'badge badge-gray'}>
+                    {d.current_lat != null ? 'GPS temps réel' : 'Sans position'}
+                  </span>
+                </div>
+                {d.current_lat != null && d.current_lng != null && (
+                  <p className="mt-2 text-xs font-semibold text-forest-700">Dernière position transmise : ({d.current_lat.toFixed(4)}, {d.current_lng.toFixed(4)})</p>
+                )}
+              </div>
+            ))}
+          </div>
+          <div>
+            <MapView
+              height={480}
+              markers={deliveries.flatMap((d) => {
+                const pts: { lat: number; lng: number; color?: string; label?: string }[] = [];
+                if (d.current_lat && d.current_lng) pts.push({ lat: d.current_lat, lng: d.current_lng, color: d.type === 'approvisionnement' ? '#2C6FB5' : '#E9720F', label: `${d.truck?.plate || d.ref} — ${d.dest_name}` });
+                else if (d.dest_lat && d.dest_lng) pts.push({ lat: d.dest_lat, lng: d.dest_lng, color: '#B42318', label: `${d.ref} — sans position (destination : ${d.dest_name})` });
+                return pts;
+              })}
+            />
+            <p className="mt-2 text-xs text-muted">Bleu : approvisionnement (fournisseur → dépôt) · Orange : livraison client · Rouge : en attente de position. Carte © OpenStreetMap (MapLibre).</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

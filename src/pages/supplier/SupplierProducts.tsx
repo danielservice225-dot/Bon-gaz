@@ -1,0 +1,161 @@
+import { useEffect, useState } from 'react';
+import { Plus, Pencil, Trash2, Camera } from 'lucide-react';
+import { api } from '../../lib/api';
+import type { Product, Supplier } from '../../lib/types';
+import { photoFor, cx } from '../../lib/utils';
+import Modal from '../../components/Modal';
+import { TextInput, SelectInput, TextArea } from '../../components/Field';
+import { FullLoader, ErrorBox, TableSkeleton, EmptyState } from '../../components/Feedback';
+import { useToast } from '../../contexts/ToastContext';
+
+const COLORS = ['rouge', 'bleu', 'vert', 'gris', 'orange', 'blanc'];
+
+export default function SupplierProducts() {
+  const [products, setProducts] = useState<Product[] | null>(null);
+  const [suppliers, setSuppliers] = useState<Supplier[]>([]);
+  const [mineId, setMineId] = useState<number | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [modal, setModal] = useState<{ open: boolean; edit?: Product }>({ open: false });
+  const [form, setForm] = useState({ brand: '', capacity_kg: '', color: 'rouge', description: '', image_url: '' });
+  const [saving, setSaving] = useState(false);
+  const { toast } = useToast();
+
+  const load = async () => {
+    try {
+      const [p, s, me] = await Promise.all([api<Product[]>('/catalog'), api<Supplier[]>('/suppliers'), api<{ supplier: Supplier | null }>('/suppliers?me=1')]);
+      setProducts(p);
+      setSuppliers(s || []);
+      setMineId(me.supplier?.id ?? null);
+      setError(null);
+    } catch (e) { setError((e as Error).message); }
+  };
+  useEffect(() => { load(); }, []);
+
+  const openCreate = () => { setForm({ brand: '', capacity_kg: '', color: 'rouge', description: '', image_url: '' }); setModal({ open: true }); };
+  const openEdit = (p: Product) => { setForm({ brand: p.brand, capacity_kg: String(p.capacity_kg), color: p.color, description: p.description || '', image_url: p.image_url || '' }); setModal({ open: true, edit: p }); };
+
+  const uploadImage = async (file: File) => {
+    const base64 = await new Promise<string>((res, rej) => {
+      const fr = new FileReader();
+      fr.onload = () => res(String(fr.result).split(',')[1]);
+      fr.onerror = () => rej(new Error('Lecture impossible'));
+      fr.readAsDataURL(file);
+    });
+    const res = await api<{ url: string }>('/upload', { method: 'POST', body: { fileName: file.name, fileBase64: base64, contentType: file.type } });
+    setForm((f) => ({ ...f, image_url: res.url }));
+    toast('Image envoyée', 'success');
+  };
+
+  const save = async () => {
+    if (form.brand.trim().length < 2) { toast('Marque requise', 'error'); return; }
+    const cap = Number(form.capacity_kg);
+    if (!Number.isFinite(cap) || cap <= 0) { toast('Capacité invalide', 'error'); return; }
+    setSaving(true);
+    try {
+      if (modal.edit) {
+        await api('/catalog', { method: 'PATCH', body: { id: modal.edit.id, ...form, capacity_kg: cap } });
+        toast('Produit mis à jour', 'success');
+      } else {
+        await api('/catalog', { method: 'POST', body: { ...form, capacity_kg: cap } });
+        toast('Produit créé', 'success');
+      }
+      setModal({ open: false });
+      load();
+    } catch (e) { toast((e as Error).message, 'error'); } finally { setSaving(false); }
+  };
+
+  const remove = async (p: Product) => {
+    if (!window.confirm(`Supprimer le produit ${p.brand} ${p.capacity_kg} kg ?`)) return;
+    try {
+      await api('/catalog', { method: 'DELETE', body: { id: p.id } });
+      toast('Produit supprimé', 'success');
+      load();
+    } catch (e) { toast((e as Error).message, 'error'); }
+  };
+
+  if (error) return <ErrorBox message={error} onRetry={load} />;
+
+  return (
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="font-display text-2xl font-extrabold">Produits</h1>
+          <p className="mt-1 text-sm text-muted">Catalogue national — vos produits sont proposés aux dépôts pour approvisionnement.</p>
+        </div>
+        <button onClick={openCreate} className="btn btn-primary btn-sm"><Plus size={15} /> Nouveau produit</button>
+      </div>
+
+      <div className="card mt-5 overflow-hidden">
+        {!products ? <TableSkeleton rows={8} /> : products.length === 0 ? (
+          <div className="p-6"><EmptyState title="Catalogue vide" /></div>
+        ) : (
+          <div className="overflow-x-auto scroll-thin">
+            <table className="table-bon">
+              <thead><tr><th>Produit</th><th>Marque</th><th>Capacité</th><th>Couleur</th><th>Fournisseur</th><th className="text-right">Actions</th></tr></thead>
+              <tbody>
+                {products.map((p) => {
+                  const mine = mineId != null && p.supplier_id === mineId;
+                  return (
+                    <tr key={p.id} className={cx(mine && 'bg-leaf-50/50')}>
+                      <td>
+                        <div className="flex items-center gap-2.5">
+                          <img src={p.image_url || photoFor(Number(p.capacity_kg), p.color)} alt="" className="h-11 w-11 rounded-lg bg-forest-50 object-contain p-1" />
+                          <div>
+                            <p className="font-semibold">{p.brand}</p>
+                            {p.description && <p className="max-w-[220px] truncate text-xs text-muted">{p.description}</p>}
+                          </div>
+                        </div>
+                      </td>
+                      <td className="text-muted">{p.brand} {p.is_demo && <span className="badge badge-gray">DEMO</span>}</td>
+                      <td className="font-semibold">{p.capacity_kg} kg</td>
+                      <td><span className="badge badge-gray capitalize">{p.color}</span></td>
+                      <td className="text-muted">{mine ? <span className="badge badge-green">Mon entreprise</span> : suppliers.find((s) => s.id === p.supplier_id)?.name || 'BON GAZ'}</td>
+                      <td>
+                        <div className="flex justify-end gap-1.5">
+                          {mine && (
+                            <>
+                              <button onClick={() => openEdit(p)} className="btn btn-ghost btn-sm" aria-label="Modifier"><Pencil size={14} /></button>
+                              <button onClick={() => remove(p)} className="btn btn-danger btn-sm" aria-label="Supprimer"><Trash2 size={14} /></button>
+                            </>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      <Modal open={modal.open} onClose={() => setModal({ open: false })} title={modal.edit ? 'Modifier le produit' : 'Nouveau produit'}>
+        <div className="space-y-4">
+          <TextInput label="Marque" required value={form.brand} onChange={(e) => setForm((f) => ({ ...f, brand: e.target.value }))} placeholder="Ex : IvoGaz (DEMO)" />
+          <div className="grid grid-cols-2 gap-3">
+            <TextInput label="Capacité (kg)" required type="number" step="0.1" value={form.capacity_kg} onChange={(e) => setForm((f) => ({ ...f, capacity_kg: e.target.value }))} placeholder="Ex : 12.5" />
+            <SelectInput label="Couleur" value={form.color} onChange={(e) => setForm((f) => ({ ...f, color: e.target.value }))}>
+              {COLORS.map((c) => <option key={c} value={c}>{c}</option>)}
+            </SelectInput>
+          </div>
+          <TextArea label="Description" value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} placeholder="Usage, particularités…" />
+          <div>
+            <span className="label">Photo du produit</span>
+            <div className="flex items-center gap-3">
+              {form.image_url ? <img src={form.image_url} alt="" className="h-16 w-16 rounded-lg bg-forest-50 object-contain p-1" /> : <span className="flex h-16 w-16 items-center justify-center rounded-lg bg-mist text-muted"><Camera size={20} /></span>}
+              <label className="btn btn-ghost btn-sm cursor-pointer">
+                Choisir une image
+                <input type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && uploadImage(e.target.files[0])} />
+              </label>
+              {!form.image_url && <span className="text-xs text-muted">Par défaut : visuel selon capacité/couleur</span>}
+            </div>
+          </div>
+          <div className="flex justify-end gap-2">
+            <button className="btn btn-ghost" onClick={() => setModal({ open: false })}>Annuler</button>
+            <button className="btn btn-primary" onClick={save} disabled={saving}>{saving ? 'Enregistrement…' : 'Enregistrer'}</button>
+          </div>
+        </div>
+      </Modal>
+    </div>
+  );
+}

@@ -1,0 +1,84 @@
+import supabase, { cors, getAuth, getMyDepot, getMySupplier, bad, assignableRole } from './helpers.js';
+
+export default async function handler(req, res) {
+  if (cors(req, res)) return;
+
+  const ctx = await getAuth(req);
+  if (!ctx) return bad(res, 'Authentification requise.', 401);
+  const { user } = ctx;
+
+  try {
+    if (req.method === 'POST') {
+      // Provisionnement du profil + rôle choisi à l'inscription.
+      const body = req.body || {};
+      let { data: profile } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle();
+      if (!profile) {
+        const role = DEMO_OR_CHOSEN(user.email, body.role);
+        const ins = await supabase
+          .from('profiles')
+          .insert({
+            id: user.id,
+            email: user.email,
+            full_name: body.full_name || user.user_metadata?.full_name || (user.email || 'utilisateur').split('@')[0],
+            phone: body.phone || user.user_metadata?.phone || null,
+            city: body.city || null,
+            role,
+          })
+          .select()
+          .single();
+        if (ins.error) throw ins.error;
+        profile = ins.data;
+      } else if (body.role && profile.role === 'client' && user.user_metadata?.role === body.role) {
+        // Attribution du rôle choisi à l'inscription, uniquement si le profil
+        // vient d'être provisionné avec le rôle par défaut (compte récent).
+        const created = new Date(user.created_at).getTime();
+        if (Date.now() - created < 15 * 60 * 1000) {
+          const upd = await supabase
+            .from('profiles')
+            .update({ role: assignableRole(body.role), full_name: body.full_name || profile.full_name, phone: body.phone || profile.phone, city: body.city || profile.city })
+            .eq('id', user.id)
+            .select()
+            .single();
+          if (!upd.error && upd.data) profile = upd.data;
+        }
+      }
+      return res.status(200).json({ profile });
+    }
+
+    if (req.method === 'GET') {
+      const depot = await getMyDepot(ctx);
+      const supplier = await getMySupplier(ctx);
+      return res.status(200).json({ profile: ctx.profile, depot, supplier });
+    }
+
+    if (req.method === 'PUT') {
+      const { full_name, phone, city } = req.body || {};
+      const upd = {
+        ...(full_name !== undefined ? { full_name: String(full_name).slice(0, 120) } : {}),
+        ...(phone !== undefined ? { phone: String(phone).slice(0, 30) } : {}),
+        ...(city !== undefined ? { city: String(city).slice(0, 80) } : {}),
+      };
+      const { data, error } = await supabase.from('profiles').update(upd).eq('id', user.id).select().single();
+      if (error) throw error;
+      return res.status(200).json({ profile: data });
+    }
+
+    return bad(res, 'Méthode non autorisée.', 405);
+  } catch (err) {
+    console.error('profile:', err);
+    return bad(res, err.message, 500);
+  }
+}
+
+function DEMO_OR_CHOSEN(email, chosen) {
+  const demo = {
+    'demo@bongaz.ci': 'client',
+    'depot@bongaz.ci': 'depot',
+    'depot2@bongaz.ci': 'depot',
+    'fournisseur@bongaz.ci': 'fournisseur',
+    'chauffeur@bongaz.ci': 'chauffeur',
+    'admin@bongaz.ci': 'admin',
+  };
+  if (demo[email]) return demo[email];
+  return assignableRole(chosen);
+}

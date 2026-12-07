@@ -1,0 +1,106 @@
+import { createContext, useContext, useEffect, useState, useCallback, ReactNode } from 'react';
+import type { User } from '@supabase/supabase-js';
+import supabase from '../lib/supabase';
+import { api } from '../lib/api';
+import type { Profile, Role } from '../lib/types';
+
+interface AuthCtx {
+  user: User | null;
+  profile: Profile | null;
+  role: Role | null;
+  loading: boolean;
+  refreshProfile: () => Promise<void>;
+  ensureProfile: (data?: { full_name?: string; phone?: string; role?: Role; city?: string }) => Promise<Profile | null>;
+  signIn: (email: string, password: string) => Promise<void>;
+  signUp: (data: { email: string; password: string; full_name: string; phone: string; role: Role; city?: string }) => Promise<string | null>;
+  signOut: () => Promise<void>;
+}
+
+const Ctx = createContext<AuthCtx>({
+  user: null, profile: null, role: null, loading: true,
+  refreshProfile: async () => {},
+  ensureProfile: async () => null,
+  signIn: async () => {},
+  signUp: async () => null,
+  signOut: async () => {},
+});
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<User | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const ensureProfile = useCallback(async (data?: { full_name?: string; phone?: string; role?: Role; city?: string }) => {
+    try {
+      const res = await api<{ profile: Profile }>('/profile', { method: 'POST', body: data || {} });
+      if (res?.profile) { setProfile(res.profile); return res.profile; }
+      return null;
+    } catch {
+      return null;
+    }
+  }, []);
+
+  const loadSession = useCallback(async (u: User | null) => {
+    setUser(u);
+    if (u) {
+      await ensureProfile();
+    } else {
+      setProfile(null);
+    }
+    setLoading(false);
+  }, [ensureProfile]);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => loadSession(data.session?.user ?? null));
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
+      loadSession(session?.user ?? null);
+    });
+    return () => sub.subscription.unsubscribe();
+  }, [loadSession]);
+
+  const refreshProfile = useCallback(async () => {
+    try {
+      const res = await api<{ profile: Profile }>('/profile');
+      if (res?.profile) setProfile(res.profile);
+    } catch { /* silencieux */ }
+  }, []);
+
+  const signIn = useCallback(async (email: string, password: string) => {
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) throw new Error(
+      error.message === 'Invalid login credentials'
+        ? 'Identifiants incorrects.'
+        : error.status === 429 ? 'Trop de tentatives. Réessayez dans un instant.' : error.message
+    );
+  }, []);
+
+  const signUp = useCallback(async (d: { email: string; password: string; full_name: string; phone: string; role: Role; city?: string }) => {
+    const { data, error } = await supabase.auth.signUp({
+      email: d.email,
+      password: d.password,
+      options: { data: { full_name: d.full_name, phone: d.phone, role: d.role } },
+    });
+    if (error) throw new Error(
+      error.message.includes('already registered') ? 'Un compte existe déjà avec cet email.' : error.message
+    );
+    // Création du profil applicatif (rôle choisi par l'utilisateur)
+    try {
+      await api('/profile', { method: 'POST', body: { full_name: d.full_name, phone: d.phone, role: d.role, city: d.city } });
+    } catch { /* le profil sera créé au prochain passage */ }
+    return data.session ? null : 'Compte créé. Si la confirmation par email est activée, consultez votre boîte de réception.';
+  }, []);
+
+  const signOut = useCallback(async () => {
+    await supabase.auth.signOut();
+    setUser(null);
+    setProfile(null);
+  }, []);
+
+  return (
+    <Ctx.Provider value={{ user, profile, role: profile?.role ?? null, loading, refreshProfile, ensureProfile, signIn, signUp, signOut }}>
+      {children}
+    </Ctx.Provider>
+  );
+}
+
+export const useAuth = () => useContext(Ctx);
