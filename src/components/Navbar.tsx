@@ -173,9 +173,15 @@ export default function Navbar() {
               })}
             </ul>
             {!profile && (
-              <div className="mt-4 grid grid-cols-2 gap-2 border-t border-line pt-4">
-                <Link to="/connexion" className="btn btn-ghost"><LogIn size={17} /> Connexion</Link>
-                <Link to="/recherche" className="btn btn-accent">Commander</Link>
+              <div className="mobile-auth-actions mt-4 flex flex-col gap-2.5 border-t border-line pt-4">
+                <Link to="/connexion" className="btn btn-ghost mobile-auth-btn">
+                  <LogIn size={18} className="shrink-0" />
+                  <span>Connexion</span>
+                </Link>
+                <Link to="/recherche" className="btn btn-accent mobile-auth-btn">
+                  <ShoppingCart size={18} className="shrink-0" />
+                  <span>Commander</span>
+                </Link>
               </div>
             )}
           </nav>
