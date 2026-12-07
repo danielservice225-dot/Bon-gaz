@@ -160,3 +160,59 @@ select.input { appearance: none; background-image: url("data:image/svg+xml,%3Csv
 .seg > button { border-radius: 0.65rem; padding: 0.4rem 0.9rem; font-size: 0.85rem; font-weight: 600; color: var(--color-muted); min-height: 2.25rem; }
 .seg > button[aria-pressed="true"] { background: var(--color-forest-700); color: #fff; }
 .safe-bottom { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+
+
+/* ---------- Responsive multi-écrans BON GAZ ---------- */
+/* Les règles ci-dessous complètent les classes utilitaires sans modifier
+   l'identité visuelle. Elles évitent les débordements sur petits écrans. */
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #root { width: 100%; min-width: 320px; min-height: 100%; }
+body { overflow-x: clip; }
+#root { min-height: 100dvh; }
+main, section, article, aside, header, footer, nav, form { min-width: 0; }
+button, input, select, textarea { max-width: 100%; }
+input, select, textarea { min-width: 0; }
+svg { flex-shrink: 0; }
+iframe, video, canvas { max-width: 100%; }
+.table-bon { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.table-bon th, .table-bon td { white-space: nowrap; }
+.maplibregl-map { max-width: 100%; }
+
+/* Téléphones et petits appareils */
+@media (max-width: 639px) {
+  .page { padding-inline: 1rem; }
+  .section-head { align-items: stretch; }
+  .section-head > :last-child { max-width: 100%; }
+  .btn { white-space: normal; overflow-wrap: anywhere; }
+  .btn-lg { padding-inline: 1rem; }
+  .badge { max-width: 100%; white-space: normal; }
+  .seg { display: flex; flex-wrap: wrap; max-width: 100%; }
+  .seg > button { flex: 1 1 auto; }
+  .table-bon { font-size: .8rem; }
+  .table-bon th, .table-bon td { padding: .55rem .6rem; }
+  .card { border-radius: .9rem; }
+  .maplibregl-ctrl-top-right, .maplibregl-ctrl-bottom-right { right: 6px; }
+}
+
+/* Tablettes en portrait et petits ordinateurs */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .page { padding-inline: 1.5rem; }
+  .section-head { gap: 1rem; }
+}
+
+/* Écrans très étroits */
+@media (max-width: 380px) {
+  .page { padding-inline: .75rem; }
+  .section-title { font-size: 1.3rem; }
+  .btn { padding-inline: .75rem; font-size: .86rem; }
+}
+
+/* Ordinateurs larges et écrans haute résolution */
+@media (min-width: 1440px) {
+  .page { max-width: 84rem; }
+}
+
+/* Paysage sur téléphone : conserver des contrôles accessibles */
+@media (max-height: 500px) and (orientation: landscape) {
+  .safe-bottom { padding-bottom: .5rem; }
+}
