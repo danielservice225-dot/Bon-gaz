@@ -216,3 +216,25 @@ iframe, video, canvas { max-width: 100%; }
 @media (max-height: 500px) and (orientation: landscape) {
   .safe-bottom { padding-bottom: .5rem; }
 }
+
+
+/* Actions de compte dans le menu mobile : libellés toujours lisibles */
+.mobile-auth-actions { width: 100%; }
+.mobile-auth-btn {
+  display: flex;
+  width: 100%;
+  min-height: 3.15rem;
+  align-items: center;
+  justify-content: center;
+  gap: .65rem;
+  padding: .75rem 1rem;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.mobile-auth-btn svg { flex: 0 0 auto; }
+.mobile-auth-btn span { min-width: 0; }
+@media (max-width: 380px) {
+  .mobile-auth-btn { min-height: 3.25rem; font-size: .95rem; padding-inline: .75rem; }
+}
