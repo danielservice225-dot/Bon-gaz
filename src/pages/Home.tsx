@@ -90,11 +90,18 @@ export default function Home() {
     <div>
       {/* ===== HERO ===== */}
       <section className="relative overflow-hidden bg-forest-950">
-        <img src="/images/hero-bongaz.jpg" alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover opacity-40" />
         <div className="absolute inset-0 bg-gradient-to-b from-forest-950/80 via-forest-950/85 to-forest-950 lg:bg-gradient-to-r lg:from-forest-950 lg:via-forest-950/85 lg:to-forest-900/40" />
         <div className="page relative py-10 sm:py-16 lg:py-20">
           <div className="max-w-2xl">
-            <span className="badge badge-orange mb-4">🇨🇮 Marketplace nationale du gaz butane</span>
+            <div className="mb-5 flex w-full items-center justify-center sm:justify-start">
+              <img
+                src={`${import.meta.env.BASE_URL}images/bon-gaz-hero.svg`}
+                alt="Bouteilles de gaz butane BON GAZ avec flamme de cuisson"
+                className="h-40 w-full max-w-md object-contain object-center sm:h-48 sm:object-left lg:h-56"
+                loading="eager"
+                fetchPriority="high"
+              />
+            </div>
             <h1 className="text-[2rem] font-extrabold leading-[1.1] text-white sm:text-5xl">
               Trouvez votre gaz en quelques clics.
             </h1>
