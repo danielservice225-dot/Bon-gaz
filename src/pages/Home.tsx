@@ -95,8 +95,8 @@ export default function Home() {
           <div className="max-w-2xl">
             <div className="mb-5 flex w-full items-center justify-center sm:justify-start">
               <img
-                src={`${import.meta.env.BASE_URL}images/bon-gaz-hero.svg`}
-                alt="Bouteilles de gaz butane BON GAZ avec flamme de cuisson"
+                src={`${import.meta.env.BASE_URL}images/bon-gaz-photo-homepage.png`}
+                alt="Photo promotionnelle de deux bouteilles de gaz butane BON GAZ dans un cadre extérieur"
                 className="h-40 w-full max-w-md object-contain object-center sm:h-48 sm:object-left lg:h-56"
                 loading="eager"
                 fetchPriority="high"
