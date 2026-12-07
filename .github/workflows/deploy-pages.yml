@@ -18,30 +18,35 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout source
         uses: actions/checkout@v4
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: package.json
 
-      - name: Install dependencies
-        run: npm install
+      - name: Install frontend dependencies
+        run: npm install --no-audit --no-fund
 
-      - name: Build React application
+      - name: Build frontend only
         env:
+          # Temporary valid values let the frontend bundle build before Supabase is configured.
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://demo-placeholder.supabase.co' }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || 'public-anon-key-not-configured' }}
         run: npm run build
 
-      - name: Prepare SPA fallback
-        run: cp dist/index.html dist/404.html
+      - name: Prepare static site for GitHub Pages
+        run: |
+          cp dist/index.html dist/404.html
+          touch dist/.nojekyll
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload Pages artifact
+      - name: Upload compiled website
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist
@@ -53,6 +58,6 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     steps:
-      - name: Deploy to GitHub Pages
+      - name: Publish website
         id: deployment
         uses: actions/deploy-pages@v4
