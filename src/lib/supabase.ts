@@ -1,14 +1,26 @@
 import { createClient } from '@supabase/supabase-js';
 
-// Client côté navigateur : utilisé UNIQUEMENT pour l'authentification et
-// les abonnements temps réel. Toutes les données passent par les routes API.
-const url = import.meta.env.VITE_SUPABASE_URL || import.meta.env.NEXT_PUBLIC_SUPABASE_URL;
-const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || import.meta.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+// Le site public doit pouvoir afficher son interface même avant la configuration
+// du backend. Ces valeurs de secours sont uniquement destinées à permettre
+// l'initialisation du client : l'authentification restera indisponible tant que
+// les vraies variables VITE_SUPABASE_URL et VITE_SUPABASE_ANON_KEY ne sont pas définies.
+const configuredUrl =
+  import.meta.env.VITE_SUPABASE_URL || import.meta.env.NEXT_PUBLIC_SUPABASE_URL;
+const configuredAnonKey =
+  import.meta.env.VITE_SUPABASE_ANON_KEY || import.meta.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-if (!url || !anonKey) {
-  console.error('[bongaz] Variables d\'environnement Supabase manquantes.');
+const hasSupabaseConfig = Boolean(configuredUrl && configuredAnonKey);
+
+if (!hasSupabaseConfig) {
+  console.warn(
+    '[bongaz] Supabase non configuré : le site reste consultable, mais la connexion et les fonctions liées au compte sont désactivées.'
+  );
 }
 
-const supabase = createClient(url ?? '', anonKey ?? '');
+const supabase = createClient(
+  configuredUrl || 'https://placeholder.supabase.co',
+  configuredAnonKey || 'public-placeholder-anon-key'
+);
 
+export const isSupabaseConfigured = hasSupabaseConfig;
 export default supabase;
