@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Flame, ShoppingCart, Menu, X, LayoutDashboard, LogOut, UserRound, Camera, MapPinned, Search, Home, PackageSearch, CircleHelp, LogIn } from 'lucide-react';
+import { Flame, ShoppingCart, Menu, X, LayoutDashboard, LogOut, UserRound, Camera, MapPinned, Search, Home, PackageSearch, CircleHelp } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useCart } from '../contexts/CartContext';
 import { initials, cx } from '../lib/utils';
@@ -138,12 +138,7 @@ export default function Navbar() {
                 </>
               )}
             </div>
-          ) : (
-            <>
-              <Link to="/connexion" className="btn btn-ghost btn-sm hidden md:inline-flex">Connexion</Link>
-              <Link to="/recherche" className="btn btn-accent btn-sm hidden sm:inline-flex">Commander</Link>
-            </>
-          )}
+          ) : null}
 
           <button className="flex h-11 w-11 items-center justify-center rounded-xl hover:bg-mist xl:hidden" onClick={() => setOpen((o) => !o)} aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'} aria-expanded={open}>
             {open ? <X size={22} /> : <Menu size={22} />}
@@ -172,18 +167,7 @@ export default function Navbar() {
                 );
               })}
             </ul>
-            {!profile && (
-              <div className="mobile-auth-actions mt-4 flex flex-col gap-2.5 border-t border-line pt-4">
-                <Link to="/connexion" className="btn btn-ghost mobile-auth-btn">
-                  <LogIn size={18} className="shrink-0" />
-                  <span>Connexion</span>
-                </Link>
-                <Link to="/recherche" className="btn btn-accent mobile-auth-btn">
-                  <ShoppingCart size={18} className="shrink-0" />
-                  <span>Commander</span>
-                </Link>
-              </div>
-            )}
+
           </nav>
         </>
       )}
