@@ -12,6 +12,7 @@ interface AuthCtx {
   refreshProfile: () => Promise<void>;
   ensureProfile: (data?: { full_name?: string; phone?: string; role?: Role; city?: string }) => Promise<Profile | null>;
   signIn: (email: string, password: string) => Promise<void>;
+  resendConfirmation: (email: string) => Promise<void>;
   signUp: (data: { email: string; password: string; full_name: string; phone: string; role: Role; city?: string; depot?: { name: string; commune?: string; quartier?: string; address?: string; opening_hours?: string }; supplier?: { name: string; address?: string; contact_email?: string } }) => Promise<string | null>;
   signOut: () => Promise<void>;
 }
@@ -21,6 +22,7 @@ const Ctx = createContext<AuthCtx>({
   refreshProfile: async () => {},
   ensureProfile: async () => null,
   signIn: async () => {},
+  resendConfirmation: async () => {},
   signUp: async () => null,
   signOut: async () => {},
 });
@@ -70,8 +72,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (error) throw new Error(
       error.message === 'Invalid login credentials'
         ? 'Identifiants incorrects.'
-        : error.status === 429 ? 'Trop de tentatives. Réessayez dans un instant.' : error.message
+        : error.message === 'Email not confirmed'
+          ? 'EMAIL_NOT_CONFIRMED'
+          : error.status === 429 ? 'Trop de tentatives. Réessayez dans un instant.' : error.message
     );
+  }, []);
+
+  const resendConfirmation = useCallback(async (email: string) => {
+    const { error } = await supabase.auth.resend({ type: 'signup', email: email.trim() });
+    if (error) throw new Error(error.status === 429 ? 'Trop de demandes. Réessayez dans quelques minutes.' : error.message);
   }, []);
 
   const signUp = useCallback(async (d: { email: string; password: string; full_name: string; phone: string; role: Role; city?: string; depot?: { name: string; commune?: string; quartier?: string; address?: string; opening_hours?: string }; supplier?: { name: string; address?: string; contact_email?: string } }) => {
@@ -99,7 +108,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <Ctx.Provider value={{ user, profile, role: profile?.role ?? null, loading, refreshProfile, ensureProfile, signIn, signUp, signOut }}>
+    <Ctx.Provider value={{ user, profile, role: profile?.role ?? null, loading, refreshProfile, ensureProfile, signIn, resendConfirmation, signUp, signOut }}>
       {children}
     </Ctx.Provider>
   );
