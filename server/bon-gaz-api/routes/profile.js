@@ -74,7 +74,7 @@ export default async function handler(req, res) {
             is_verified: false,
             is_demo: false,
           });
-          if (depotError) throw depotError;
+          if (depotError && depotError.code !== '23505') throw depotError;
         }
       }
 
@@ -106,6 +106,10 @@ export default async function handler(req, res) {
             if (refreshed.error) throw refreshed.error;
             profile = refreshed.data;
           }
+        } else if (existingSupplier && profile.supplier_id !== existingSupplier.id) {
+          const { error: linkError } = await supabase.from('profiles').update({ supplier_id: existingSupplier.id }).eq('id', user.id);
+          if (linkError) throw linkError;
+          profile = { ...profile, supplier_id: existingSupplier.id };
         }
       }
 
