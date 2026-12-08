@@ -20,7 +20,7 @@ export default function AdminSubscriptions() {
   return (
     <div>
       <h1 className="font-display text-2xl font-extrabold">Abonnements</h1>
-      <p className="mt-1 text-sm text-muted">Formules commerciales et souscriptions actives. MRR actuel : <strong>{formatXOF(mrr)}</strong> (démonstration).</p>
+      <p className="mt-1 text-sm text-muted">Formules commerciales et souscriptions actives. MRR actuel : <strong>{formatXOF(mrr)}</strong>.</p>
 
       <div className="mt-5 grid gap-3 sm:grid-cols-3">
         {data.plans.map((p) => (
