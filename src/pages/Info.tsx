@@ -18,13 +18,13 @@ const CONTENT: Record<string, { title: string; icon: React.ReactNode; intro: str
   confidentialite: {
     title: 'Politique de confidentialité',
     icon: <Lock size={26} />,
-    intro: "Nous collectons le minimum de données nécessaires au fonctionnement de la plateforme. Version de démonstration.",
+    intro: "Nous collectons uniquement les informations nécessaires à la gestion des comptes, commandes et livraisons.",
     sections: [
       { h: 'Données collectées', p: 'Nom, email, téléphone, ville, adresse de livraison, coordonnées GPS partagées volontairement par les chauffeurs, historique de commandes et de réclamations.' },
       { h: 'Usage', p: "Les données servent uniquement à l'exécution des commandes, au suivi logistique, à la facturation et à l'amélioration du service. Elles ne sont jamais revendues." },
       { h: 'GPS et localisation', p: "La géolocalisation des clients est facultative (utilisée pour trier les dépôts par distance et situer la livraison). Le partage de position des chauffeurs est activé manuellement pendant une mission et peut être arrêté à tout moment." },
       { h: 'Sécurité', p: "Les sessions sont gérées par Supabase Auth (jetons signés). Les accès aux données en base sont contrôlés par rôle côté serveur." },
-      { h: 'Vos droits', p: "Vous pouvez consulter, corriger et supprimer vos informations depuis votre profil. Pour toute demande relative à vos données : assistance@bongaz.ci." },
+      { h: 'Vos droits', p: "Vous pouvez consulter, corriger et supprimer vos informations depuis votre profil. Pour toute demande relative à vos données : le formulaire d'assistance de la plateforme." },
     ],
   },
   assistance: {
@@ -33,8 +33,8 @@ const CONTENT: Record<string, { title: string; icon: React.ReactNode; intro: str
     intro: 'Questions fréquentes et canaux de support.',
     sections: [
       { h: 'Comment trouver du gaz près de moi ?', p: "Ouvrez « Trouver du gaz », activez la géolocalisation ou choisissez votre ville, puis comparez les offres : prix, distance, disponibilité réelle, livraison et fraîcheur des informations." },
-      { h: 'Comment suivre ma commande ?', p: "Depuis « Suivre une commande », saisissez votre référence (ex : la référence communiquée après validation de la commande). Vous voyez les étapes du dépôt, puis du transport avec la position du camion si le chauffeur partage son GPS." },
-      { h: 'Les paiements mobile money fonctionnent-ils ?', p: "Non, pas encore : les connecteurs Orange Money, MTN MoMo, Moov Money et Wave restent à configurer. Aucun montant n'est débité." },
+      { h: 'Comment suivre ma commande ?', p: "Depuis « Suivre une commande », saisissez votre référence (ex : la référence de commande reçue après validation). Vous voyez les étapes du dépôt, puis du transport avec la position du camion si le chauffeur partage son GPS." },
+      { h: 'Les paiements mobile money fonctionnent-ils ?', p: "Les paiements numériques ne sont pas encore disponibles. Le règlement se fait directement auprès du dépôt." },
       { h: 'Je suis dépôt ou fournisseur, comment rejoindre la plateforme ?', p: "Créez un compte avec le rôle correspondant depuis la page d'inscription, puis renseignez les informations de votre dépôt ou de votre entreprise. La vérification est assurée par l'équipe d'administration." },
       { h: 'Contact', p: "Les coordonnées du service client seront publiées dès leur validation officielle." },
     ],
