@@ -90,7 +90,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       options: { data: { full_name: d.full_name, phone: d.phone, role: d.role, city: d.city || '', ...(d.depot ? { depot_name: d.depot.name, depot_commune: d.depot.commune || '', depot_quartier: d.depot.quartier || '', depot_address: d.depot.address || '', depot_opening_hours: d.depot.opening_hours || '' } : {}), ...(d.supplier ? { supplier_name: d.supplier.name, supplier_address: d.supplier.address || '', supplier_contact_email: d.supplier.contact_email || '' } : {}) } },
     });
     if (error) throw new Error(
-      error.message.includes('already registered') ? 'Un compte existe déjà avec cet email.' : error.message
+      error.message.includes('already registered') ? 'Un compte existe déjà avec cet email.'
+        : /rate limit|too many requests|429/i.test(error.message) ? 'Trop de demandes d’inscription. Attendez quelques minutes avant de réessayer.'
+        : error.message
     );
     // Le serveur provisionne le profil et, pour un compte dépôt, sa fiche.
     // Sans session (confirmation email), les métadonnées sauvegardées permettront
