@@ -73,13 +73,36 @@ export default async function handler(req, res) {
       // ----- Affectation camion / chauffeur ----- (fournisseur, dépôt ou admin)
       if (b.action === 'assign') {
         if (!['fournisseur', 'depot', 'admin'].includes(role)) return bad(res, 'Action non autorisée.', 403);
+        let allowedSupplierId = null;
         if (role === 'fournisseur') {
           const mine = await getMySupplier(ctx);
           if (!mine) return bad(res, 'Aucune entreprise associée.', 403);
-          if (b.truck_id) {
-            const { data: truck } = await supabase.from('trucks').select('*').eq('id', b.truck_id).maybeSingle();
-            if (!truck || truck.supplier_id !== mine.id) return bad(res, 'Ce camion n\'appartient pas à votre entreprise.', 403);
-          }
+          if (delivery.type !== 'approvisionnement' || !delivery.supply_id) return bad(res, 'Un fournisseur ne peut affecter que ses livraisons d’approvisionnement.', 403);
+          const { data: supply } = await supabase.from('supplies').select('supplier_id').eq('id', delivery.supply_id).maybeSingle();
+          if (!supply || supply.supplier_id !== mine.id) return bad(res, 'Cette livraison ne concerne pas votre entreprise.', 403);
+          allowedSupplierId = mine.id;
+        }
+        if (role === 'depot') {
+          const mine = await getMyDepot(ctx);
+          if (!mine || delivery.type !== 'commande_client' || !delivery.order_id) return bad(res, 'Cette livraison ne concerne pas votre dépôt.', 403);
+          const { data: order } = await supabase.from('orders').select('depot_id').eq('id', delivery.order_id).maybeSingle();
+          if (!order || order.depot_id !== mine.id) return bad(res, 'Cette livraison ne concerne pas votre dépôt.', 403);
+        }
+        let truck = null;
+        if (b.truck_id) {
+          const { data } = await supabase.from('trucks').select('id, supplier_id').eq('id', Number(b.truck_id)).maybeSingle();
+          truck = data;
+          if (!truck) return bad(res, 'Camion introuvable.', 404);
+          if (allowedSupplierId && truck.supplier_id !== allowedSupplierId) return bad(res, 'Ce camion n’appartient pas à votre entreprise.', 403);
+        }
+        let driver = null;
+        if (b.driver_id) {
+          const { data } = await supabase.from('profiles').select('id, role, supplier_id, is_active').eq('id', b.driver_id).maybeSingle();
+          driver = data;
+          if (!driver || driver.role !== 'chauffeur' || !driver.is_active) return bad(res, 'Chauffeur invalide ou inactif.', 400);
+          if (allowedSupplierId && driver.supplier_id !== allowedSupplierId) return bad(res, 'Ce chauffeur n’appartient pas à votre entreprise.', 403);
+          if (truck && driver.supplier_id !== truck.supplier_id) return bad(res, 'Le chauffeur et le camion doivent appartenir à la même entreprise.', 400);
+          if (role === 'depot' && !driver.supplier_id) return bad(res, 'Ce chauffeur doit être rattaché à une entreprise de transport.', 400);
         }
         const upd = {};
         if (b.truck_id !== undefined) upd.truck_id = b.truck_id ? Number(b.truck_id) : null;
