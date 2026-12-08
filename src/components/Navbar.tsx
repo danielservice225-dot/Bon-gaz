@@ -31,20 +31,11 @@ function useIsActive() {
 
 export function Logo({ light = false }: { light?: boolean }) {
   return (
-    <Link
-      to="/"
-      aria-label="BON GAZ - Accueil"
-      className={cx(
-        'group inline-flex h-12 max-w-[min(48vw,190px)] shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-200/90 bg-white px-3 shadow-sm transition-all duration-200',
-        'hover:-translate-y-px hover:border-blue-200 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2',
-        light && 'border-white/20 bg-white/10'
-      )}
-    >
+    <Link to="/" aria-label="BON GAZ - Accueil">
       <img
         src={`${import.meta.env.BASE_URL}images/logo1.jpeg`}
         alt="Logo BON GAZ"
-        className="block max-h-9 w-auto max-w-full object-contain"
-        decoding="async"
+        className="h-12 w-auto max-w-[180px] object-contain"
       />
     </Link>
   );
