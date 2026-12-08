@@ -32,7 +32,7 @@ export default async function handler(req, res) {
       const productIds = [...new Set((offers || []).map((o) => o.product_id))];
       const depotIds = [...new Set((offers || []).map((o) => o.depot_id))];
       const { data: products } = await supabase.from('products').select('*').in('id', productIds);
-      const { data: depots } = await supabase.from('depots').select('*').in('id', depotIds);
+      const { data: depots } = await supabase.from('depots').select('id, name, city, commune, quartier, address, phone, lat, lng, opening_hours, photo_url, description, rating, rating_count, is_verified, is_demo, created_at').in('id', depotIds);
       const prodMap = Object.fromEntries((products || []).map((p) => [p.id, p]));
       const depotMap = Object.fromEntries((depots || []).map((d) => [d.id, d]));
 
