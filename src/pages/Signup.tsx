@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { UserRound, Store, Building2, Truck, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
@@ -31,12 +31,14 @@ export default function Signup() {
   const [notice, setNotice] = useState<string | null>(null);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [oauthProcessing, setOauthProcessing] = useState(false);
+  const oauthAttempted = useRef(false);
   const isGoogleCallback = params.get('oauth') === 'google';
   const callbackRole = params.get('role');
 
   const set = (k: string, v: string) => setForm((f) => ({ ...f, [k]: v }));
   useEffect(() => {
-    if (!user || !isGoogleCallback || oauthProcessing) return;
+    if (!user || !isGoogleCallback || oauthAttempted.current) return;
+    oauthAttempted.current = true;
     setOauthProcessing(true);
     const allowedRoles: Role[] = ['client', 'depot', 'fournisseur', 'chauffeur'];
     const selectedRole = allowedRoles.includes(callbackRole as Role) ? callbackRole as Role : 'client';
@@ -63,7 +65,10 @@ export default function Signup() {
     };
 
     finishGoogleSignup().catch((err) => {
-      setNotice((err as Error).message || 'Impossible de finaliser le profil Google. Réessayez.');
+      const message = (err as Error).message || '';
+      setNotice(/rate limit|429|too many requests/i.test(message)
+        ? 'Google a temporairement limité les demandes. Attendez quelques minutes, puis cliquez sur « Réessayer la finalisation ».'
+        : `La connexion Google est établie, mais la création du profil a échoué : ${message}`);
       setOauthProcessing(false);
     });
   }, [user, isGoogleCallback, callbackRole, oauthProcessing, navigate, toast]);
@@ -216,6 +221,7 @@ export default function Signup() {
             {googleLoading ? 'Redirection vers Google…' : 'Continuer avec Google'}
           </button>
           {oauthProcessing && <p className="text-center text-sm text-muted" role="status">Finalisation de votre compte Google…</p>}
+          {isGoogleCallback && user && !oauthProcessing && notice && <button type="button" className="btn btn-secondary w-full" onClick={() => { oauthAttempted.current = false; setNotice(null); setOauthProcessing(false); }}>Réessayer la finalisation</button>}
 
           <p className="text-center text-xs text-muted">
             En créant un compte vous acceptez les <Link to="/conditions" className="font-semibold text-forest-700 underline">conditions générales</Link> et la <Link to="/confidentialite" className="font-semibold text-forest-700 underline">politique de confidentialité</Link>.
