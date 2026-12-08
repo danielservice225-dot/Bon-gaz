@@ -120,7 +120,7 @@ export default function Signup() {
     if (role === 'fournisseur' && form.supplier_contact_email && !validEmail(form.supplier_contact_email)) errs.supplier_contact_email = 'Email de contact invalide.';
     if (!validPhoneCI(form.phone)) errs.phone = 'Numéro ivoirien invalide (ex : 07 07 12 34 56, 10 chiffres).';
     if (!validEmail(form.email)) errs.email = 'Adresse email invalide.';
-    if (form.password.length < 8) errs.password = '8 caractères minimum.';
+    if (form.password.length < 8) errs.password = 'Créez un mot de passe.';
     if (form.password !== form.confirm) errs.confirm = 'Les mots de passe ne correspondent pas.';
     setErrors(errs);
     if (Object.keys(errs).length) return;
@@ -160,7 +160,7 @@ export default function Signup() {
         </div>
 
         <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
-          <TextInput label="Nom complet" required value={form.full_name} error={errors.full_name} onChange={(e) => set('full_name', e.target.value)} placeholder="Ex : Aya Konan" />
+          <TextInput label="Nom complet" required value={form.full_name} error={errors.full_name} onChange={(e) => set('full_name', e.target.value)} placeholder="Votre nom complet" />
           <div className="grid gap-4 sm:grid-cols-2">
             <TextInput label="Téléphone" required value={form.phone} error={errors.phone} onChange={(e) => set('phone', e.target.value)} placeholder="07 07 12 34 56" inputMode="tel" />
             <SelectInput label="Ville" value={form.city} onChange={(e) => set('city', e.target.value)}>
@@ -176,15 +176,15 @@ export default function Signup() {
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="sm:col-span-2">
-                  <TextInput label="Nom commercial du dépôt" required value={form.depot_name} error={errors.depot_name} onChange={(e) => set('depot_name', e.target.value)} placeholder="Ex. Dépôt BON GAZ Angré" />
+                  <TextInput label="Nom commercial du dépôt" required value={form.depot_name} error={errors.depot_name} onChange={(e) => set('depot_name', e.target.value)} placeholder="Nom commercial du dépôt" />
                 </div>
-                <TextInput label="Commune" value={form.commune} onChange={(e) => set('commune', e.target.value)} placeholder="Ex. Cocody" />
-                <TextInput label="Quartier" value={form.quartier} onChange={(e) => set('quartier', e.target.value)} placeholder="Ex. Angré 8e tranche" />
+                <TextInput label="Commune" value={form.commune} onChange={(e) => set('commune', e.target.value)} placeholder="Votre commune" />
+                <TextInput label="Quartier" value={form.quartier} onChange={(e) => set('quartier', e.target.value)} placeholder="Votre quartier" />
                 <div className="sm:col-span-2">
                   <TextInput label="Adresse précise" value={form.address} onChange={(e) => set('address', e.target.value)} placeholder="Rue, repère ou indication pour trouver le dépôt" />
                 </div>
                 <div className="sm:col-span-2">
-                  <TextInput label="Horaires d'ouverture" value={form.opening_hours} onChange={(e) => set('opening_hours', e.target.value)} placeholder="Ex. Lun–Sam : 8h–19h" />
+                  <TextInput label="Horaires d'ouverture" value={form.opening_hours} onChange={(e) => set('opening_hours', e.target.value)} placeholder="Vos horaires d'ouverture" />
                 </div>
               </div>
             </section>
@@ -198,21 +198,21 @@ export default function Signup() {
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="sm:col-span-2">
-                  <TextInput label="Raison sociale" required value={form.supplier_name} error={errors.supplier_name} onChange={(e) => set('supplier_name', e.target.value)} placeholder="Ex. Société Ivoirienne de Gaz" />
+                  <TextInput label="Raison sociale" required value={form.supplier_name} error={errors.supplier_name} onChange={(e) => set('supplier_name', e.target.value)} placeholder="Raison sociale de l'entreprise" />
                 </div>
                 <div className="sm:col-span-2">
                   <TextInput label="Adresse de l'entreprise" value={form.supplier_address} onChange={(e) => set('supplier_address', e.target.value)} placeholder="Adresse du siège ou dépôt" />
                 </div>
                 <div className="sm:col-span-2">
-                  <TextInput label="Email de contact" type="email" value={form.supplier_contact_email} error={errors.supplier_contact_email} onChange={(e) => set('supplier_contact_email', e.target.value)} placeholder="contact@entreprise.ci" />
+                  <TextInput label="Email de contact" type="email" value={form.supplier_contact_email} error={errors.supplier_contact_email} onChange={(e) => set('supplier_contact_email', e.target.value)} placeholder="contact@votreentreprise.ci" />
                 </div>
               </div>
             </section>
           )}
-          <TextInput label="Email" type="email" required value={form.email} error={errors.email} onChange={(e) => set('email', e.target.value)} placeholder="vous@exemple.ci" />
+          <TextInput label="Email" type="email" required value={form.email} error={errors.email} onChange={(e) => set('email', e.target.value)} placeholder="Votre adresse e-mail" />
           <div className="grid gap-4 sm:grid-cols-2">
-            <TextInput label="Mot de passe" type="password" required value={form.password} error={errors.password} onChange={(e) => set('password', e.target.value)} placeholder="8 caractères minimum" />
-            <TextInput label="Confirmation" type="password" required value={form.confirm} error={errors.confirm} onChange={(e) => set('confirm', e.target.value)} placeholder="Répétez le mot de passe" />
+            <TextInput label="Mot de passe" type="password" required value={form.password} error={errors.password} onChange={(e) => set('password', e.target.value)} placeholder="Créez un mot de passe" />
+            <TextInput label="Confirmation" type="password" required value={form.confirm} error={errors.confirm} onChange={(e) => set('confirm', e.target.value)} placeholder="Confirmez votre mot de passe" />
           </div>
           {notice && <p className="rounded-xl bg-leaf-50 px-4 py-3 text-sm text-forest-800">{notice}</p>}
           <button className="btn btn-primary btn-lg w-full" disabled={loading}>{loading ? 'Création…' : 'Créer mon compte'}</button>
