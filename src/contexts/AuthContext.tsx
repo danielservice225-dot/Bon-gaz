@@ -78,16 +78,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data, error } = await supabase.auth.signUp({
       email: d.email,
       password: d.password,
-      options: { data: { full_name: d.full_name, phone: d.phone, role: d.role, ...(d.depot ? { depot_name: d.depot.name, depot_commune: d.depot.commune || '', depot_quartier: d.depot.quartier || '', depot_address: d.depot.address || '', depot_opening_hours: d.depot.opening_hours || '' } : {}) } },
+      options: { data: { full_name: d.full_name, phone: d.phone, role: d.role, city: d.city || '', ...(d.depot ? { depot_name: d.depot.name, depot_commune: d.depot.commune || '', depot_quartier: d.depot.quartier || '', depot_address: d.depot.address || '', depot_opening_hours: d.depot.opening_hours || '' } : {}) } },
     });
     if (error) throw new Error(
       error.message.includes('already registered') ? 'Un compte existe déjà avec cet email.' : error.message
     );
-    // Création du profil applicatif (rôle choisi par l'utilisateur)
-    try {
+    // Le serveur provisionne le profil et, pour un compte dépôt, sa fiche.
+    // Sans session (confirmation email), les métadonnées sauvegardées permettront
+    // de terminer ce provisionnement lors de la première connexion.
+    if (data.session) {
       await api('/profile', { method: 'POST', body: { full_name: d.full_name, phone: d.phone, role: d.role, city: d.city, ...(d.depot ? { depot_name: d.depot.name, depot_commune: d.depot.commune, depot_quartier: d.depot.quartier, depot_address: d.depot.address, depot_opening_hours: d.depot.opening_hours } : {}) } });
-    } catch { /* le profil sera créé au prochain passage */ }
-    return data.session ? null : 'Compte créé. Si la confirmation par email est activée, consultez votre boîte de réception.';
+    }
+    return data.session ? null : 'Compte créé. Confirmez votre adresse email, puis connectez-vous pour finaliser la création de votre dépôt.';
   }, []);
 
   const signOut = useCallback(async () => {
