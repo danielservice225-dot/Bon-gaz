@@ -14,7 +14,7 @@ import { useToast } from '../contexts/ToastContext';
 const HOW_STEPS: { icon: LucideIcon; title: string; text: string }[] = [
   { icon: SearchIcon, title: 'Comparez', text: 'Cherchez par ville, quartier, marque, capacité ou prix, avec la carte des dépôts.' },
   { icon: ShoppingBag, title: 'Commandez', text: 'Ajoutez vos bouteilles au panier et validez : le dépôt confirme et prépare.' },
-  { icon: Wallet, title: 'Payez', text: 'Orange Money, MTN MoMo, Moov Money, Wave ou à la livraison (paiements en cours de configuration).' },
+  { icon: Wallet, title: 'Payez', text: 'Réglez directement auprès du dépôt lors de la livraison ou du retrait.' },
   { icon: Route, title: 'Suivez', text: 'Suivez la livraison en direct grâce à la position GPS du chauffeur.' },
 ];
 
