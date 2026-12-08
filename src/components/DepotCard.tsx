@@ -17,7 +17,6 @@ export default function DepotCard({ depot, distKm }: { depot: Depot; distKm?: nu
         <div className="flex items-center gap-1.5">
           <p className="truncate font-display text-sm font-bold">{depot.name}</p>
           {depot.is_verified && <BadgeCheck size={15} className="shrink-0 text-forest-600" />}
-          {depot.is_demo && <span className="badge badge-gray shrink-0">DEMO</span>}
         </div>
         <p className="mt-0.5 flex items-start gap-1 text-xs text-muted">
           <MapPin size={13} className="mt-0.5 shrink-0" />
