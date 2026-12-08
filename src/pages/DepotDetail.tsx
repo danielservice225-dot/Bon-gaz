@@ -68,7 +68,6 @@ export default function DepotDetail() {
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="font-display text-2xl font-extrabold">{depot.name}</h1>
               {depot.is_verified && <span className="badge badge-green"><BadgeCheck size={12} /> Vérifié</span>}
-              {depot.is_demo && <span className="badge badge-gray">DEMO</span>}
             </div>
             <Stars value={depot.rating ? Number(depot.rating) : 0} count={depot.rating_count} className="mt-2" />
             <div className="mt-4 space-y-2 text-sm text-muted">
