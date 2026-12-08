@@ -89,7 +89,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (data.session) {
       await api('/profile', { method: 'POST', body: { full_name: d.full_name, phone: d.phone, role: d.role, city: d.city, ...(d.depot ? { depot_name: d.depot.name, depot_commune: d.depot.commune, depot_quartier: d.depot.quartier, depot_address: d.depot.address, depot_opening_hours: d.depot.opening_hours } : {}), ...(d.supplier ? { supplier_name: d.supplier.name, supplier_address: d.supplier.address, supplier_contact_email: d.supplier.contact_email } : {}) } });
     }
-    return data.session ? null : 'Compte créé. Confirmez votre adresse email, puis connectez-vous pour finaliser la création de votre dépôt.';
+    return data.session ? null : 'Compte créé. Confirmez votre adresse email, puis connectez-vous pour finaliser la configuration de votre espace BON GAZ.';
   }, []);
 
   const signOut = useCallback(async () => {
