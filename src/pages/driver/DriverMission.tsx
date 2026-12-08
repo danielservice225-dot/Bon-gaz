@@ -266,7 +266,7 @@ export default function DriverMission() {
       <Modal open={proofOpen} onClose={() => setProofOpen(false)} title="Preuve de livraison">
         <div className="space-y-4">
           <p className="text-sm text-muted">Mission : {delivery.origin_name} → {delivery.dest_name} · {delivery.cargo}</p>
-          <TextInput label="Nom du réceptionnaire" required value={recipient} onChange={(e) => setRecipient(e.target.value)} placeholder="Ex : Aya Konan" />
+          <TextInput label="Nom du réceptionnaire" required value={recipient} onChange={(e) => setRecipient(e.target.value)} placeholder="Nom du réceptionnaire" />
           <div>
             <span className="label">Photo de preuve (optionnel)</span>
             <label className="btn btn-ghost btn-sm cursor-pointer">
