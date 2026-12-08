@@ -252,22 +252,6 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ===== ÉTAT DE LA PLATEFORME (repliable) ===== */}
-        <section className="pb-12">
-          <details className="group rounded-2xl border border-line bg-white p-4 text-sm text-muted">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold text-forest-800">
-              État de la plateforme
-              <span className="text-xs font-medium text-muted group-open:hidden">Afficher</span>
-              <span className="hidden text-xs font-medium text-muted group-open:inline">Masquer</span>
-            </summary>
-            <ul className="mt-3 space-y-2 leading-relaxed">
-              <li><strong className="text-ink">Disponible :</strong> recherche, panier, commandes, stocks, approvisionnements, suivi par étapes, compte de démonstration.</li>
-              <li><strong className="text-ink">À configurer :</strong> paiements mobile money (Orange, MTN, Moov, Wave), notifications SMS, comptes professionnels vérifiés.</li>
-              <li><strong className="text-ink">GPS :</strong> seules les positions réellement transmises par les chauffeurs autorisés sont affichées.</li>
-              <li><strong className="text-ink">Démonstration :</strong> les dépôts, fournisseurs et prix marqués « DEMO » sont des exemples.</li>
-            </ul>
-          </details>
-        </section>
       </div>
     </div>
   );
