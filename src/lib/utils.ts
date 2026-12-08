@@ -117,12 +117,10 @@ export const PAYMENT_METHOD_LABEL: Record<string, string> = Object.fromEntries(
 );
 
 /* ---------- Visuel produit ---------- */
-export function photoFor(capacity: number, color: string): string {
-  const c = color.toLowerCase();
-  if (capacity >= 30) return '/images/bouteille-gris-35.png';
-  if (c.includes('vert')) return '/images/bouteille-vert-12.png';
-  if (c.includes('bleu')) return '/images/bouteille-bleu-12.png';
-  return '/images/bouteille-rouge-6.png';
+export function photoFor(_capacity: number, _color: string): string {
+  // Les visuels individuels par couleur/capacité ne sont pas présents dans public/.
+  // Utilise la photo réelle fournie au projet, avec le BASE_URL de GitHub Pages.
+  return `${import.meta.env.BASE_URL}images/image.png`;
 }
 
 export function productName(p: { brand: string; capacity_kg: number; color: string }): string {
