@@ -9,10 +9,11 @@ export default async function handler(req, res) {
 
   try {
     if (req.method === 'POST') {
-      // Provisionnement du profil + rôle choisi à l'inscription.
+      // Provisionnement du profil et du rôle choisi à l'inscription.
       const body = req.body || {};
       let { data: profile } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle();
       const chosenRole = body.role || user.user_metadata?.role;
+
       if (!profile) {
         const role = DEMO_OR_CHOSEN(user.email, chosenRole);
         const ins = await supabase
@@ -29,9 +30,29 @@ export default async function handler(req, res) {
           .single();
         if (ins.error) throw ins.error;
         profile = ins.data;
+      } else if (chosenRole && profile.role === 'client' && user.user_metadata?.role === chosenRole) {
+        // Répare le profil par défaut créé par le premier événement de connexion.
+        // Le rôle reste limité par assignableRole : un compte admin ne peut pas être choisi.
+        const created = new Date(user.created_at).getTime();
+        if (Date.now() - created < 15 * 60 * 1000) {
+          const upd = await supabase
+            .from('profiles')
+            .update({
+              role: assignableRole(chosenRole),
+              full_name: body.full_name || user.user_metadata?.full_name || profile.full_name,
+              phone: body.phone || user.user_metadata?.phone || profile.phone,
+              city: body.city || user.user_metadata?.city || profile.city,
+            })
+            .eq('id', user.id)
+            .select()
+            .single();
+          if (upd.error) throw upd.error;
+          profile = upd.data;
+        }
+      }
 
-      // Création idempotente de la fiche dépôt après le provisionnement du compte.
-      // Les métadonnées Supabase permettent de terminer l'opération après confirmation email.
+      // Création idempotente de la fiche dépôt. Les métadonnées Supabase
+      // permettent de terminer l'inscription après confirmation de l'email.
       if (profile?.role === 'depot') {
         const existingDepot = await getMyDepot({ user });
         const metadata = user.user_metadata || {};
@@ -56,21 +77,9 @@ export default async function handler(req, res) {
           if (depotError) throw depotError;
         }
       }
-      } else if (chosenRole && profile.role === 'client' && user.user_metadata?.role === chosenRole) {
-        // Attribution du rôle choisi à l'inscription, uniquement si le profil
-        // vient d'être provisionné avec le rôle par défaut (compte récent).
-        const created = new Date(user.created_at).getTime();
-        if (Date.now() - created < 15 * 60 * 1000) {
-          const upd = await supabase
-            .from('profiles')
-            .update({ role: assignableRole(chosenRole), full_name: body.full_name || user.user_metadata?.full_name || profile.full_name, phone: body.phone || user.user_metadata?.phone || profile.phone, city: body.city || user.user_metadata?.city || profile.city })
-            .eq('id', user.id)
-            .select()
-            .single();
-          if (!upd.error && upd.data) profile = upd.data;
-        }
-      }
+
       return res.status(200).json({ profile });
+    }
     }
 
     if (req.method === 'GET') {
