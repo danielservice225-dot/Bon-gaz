@@ -106,7 +106,7 @@ export default function SupplierProducts() {
                           </div>
                         </div>
                       </td>
-                      <td className="text-muted">{p.brand} {p.is_demo && <span className="badge badge-gray">DEMO</span>}</td>
+                      <td className="text-muted">{p.brand}</td>
                       <td className="font-semibold">{p.capacity_kg} kg</td>
                       <td><span className="badge badge-gray capitalize">{p.color}</span></td>
                       <td className="text-muted">{mine ? <span className="badge badge-green">Mon entreprise</span> : suppliers.find((s) => s.id === p.supplier_id)?.name || 'BON GAZ'}</td>
@@ -131,7 +131,7 @@ export default function SupplierProducts() {
 
       <Modal open={modal.open} onClose={() => setModal({ open: false })} title={modal.edit ? 'Modifier le produit' : 'Nouveau produit'}>
         <div className="space-y-4">
-          <TextInput label="Marque" required value={form.brand} onChange={(e) => setForm((f) => ({ ...f, brand: e.target.value }))} placeholder="Ex : IvoGaz (DEMO)" />
+          <TextInput label="Marque" required value={form.brand} onChange={(e) => setForm((f) => ({ ...f, brand: e.target.value }))} placeholder="Marque du produit" />
           <div className="grid grid-cols-2 gap-3">
             <TextInput label="Capacité (kg)" required type="number" step="0.1" value={form.capacity_kg} onChange={(e) => setForm((f) => ({ ...f, capacity_kg: e.target.value }))} placeholder="Ex : 12.5" />
             <SelectInput label="Couleur" value={form.color} onChange={(e) => setForm((f) => ({ ...f, color: e.target.value }))}>
