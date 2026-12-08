@@ -11,7 +11,7 @@ export default async function handler(req, res) {
       const [offersRes, productsRes, depotsRes] = await Promise.all([
         supabase.from('depot_products').select('*').limit(2000),
         supabase.from('products').select('*').limit(500),
-        supabase.from('depots').select('*').limit(500),
+        supabase.from('depots').select('id, name, city, commune, quartier, address, phone, lat, lng, opening_hours, photo_url, description, rating, rating_count, is_verified, is_demo, created_at').limit(500),
       ]);
       if (offersRes.error) throw offersRes.error;
       if (productsRes.error) throw productsRes.error;
