@@ -15,7 +15,7 @@ export default async function handler(req, res) {
       const chosenRole = body.role || user.user_metadata?.role;
 
       if (!profile) {
-        const role = DEMO_OR_CHOSEN(user.email, chosenRole);
+        const role = assignableRole(chosenRole);
         const ins = await supabase
           .from('profiles')
           .insert({
@@ -139,16 +139,4 @@ export default async function handler(req, res) {
     console.error('profile:', err);
     return bad(res, err.message, 500);
   }
-}
-
-function DEMO_OR_CHOSEN(email, chosen) {
-  const demo = {
-    'demo@bongaz.ci': 'client',
-    'depot@bongaz.ci': 'depot',
-    'depot2@bongaz.ci': 'depot',
-    'fournisseur@bongaz.ci': 'fournisseur',
-    'chauffeur@bongaz.ci': 'chauffeur',
-  };
-  if (demo[email]) return demo[email];
-  return assignableRole(chosen);
 }
