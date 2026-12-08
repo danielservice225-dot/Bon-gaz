@@ -12,7 +12,7 @@ interface AuthCtx {
   refreshProfile: () => Promise<void>;
   ensureProfile: (data?: { full_name?: string; phone?: string; role?: Role; city?: string }) => Promise<Profile | null>;
   signIn: (email: string, password: string) => Promise<void>;
-  signUp: (data: { email: string; password: string; full_name: string; phone: string; role: Role; city?: string; depot?: { name: string; commune?: string; quartier?: string; address?: string; opening_hours?: string } }) => Promise<string | null>;
+  signUp: (data: { email: string; password: string; full_name: string; phone: string; role: Role; city?: string; depot?: { name: string; commune?: string; quartier?: string; address?: string; opening_hours?: string }; supplier?: { name: string; address?: string; contact_email?: string } }) => Promise<string | null>;
   signOut: () => Promise<void>;
 }
 
@@ -74,11 +74,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     );
   }, []);
 
-  const signUp = useCallback(async (d: { email: string; password: string; full_name: string; phone: string; role: Role; city?: string; depot?: { name: string; commune?: string; quartier?: string; address?: string; opening_hours?: string } }) => {
+  const signUp = useCallback(async (d: { email: string; password: string; full_name: string; phone: string; role: Role; city?: string; depot?: { name: string; commune?: string; quartier?: string; address?: string; opening_hours?: string }; supplier?: { name: string; address?: string; contact_email?: string } }) => {
     const { data, error } = await supabase.auth.signUp({
       email: d.email,
       password: d.password,
-      options: { data: { full_name: d.full_name, phone: d.phone, role: d.role, city: d.city || '', ...(d.depot ? { depot_name: d.depot.name, depot_commune: d.depot.commune || '', depot_quartier: d.depot.quartier || '', depot_address: d.depot.address || '', depot_opening_hours: d.depot.opening_hours || '' } : {}) } },
+      options: { data: { full_name: d.full_name, phone: d.phone, role: d.role, city: d.city || '', ...(d.depot ? { depot_name: d.depot.name, depot_commune: d.depot.commune || '', depot_quartier: d.depot.quartier || '', depot_address: d.depot.address || '', depot_opening_hours: d.depot.opening_hours || '' } : {}), ...(d.supplier ? { supplier_name: d.supplier.name, supplier_address: d.supplier.address || '', supplier_contact_email: d.supplier.contact_email || '' } : {}) } },
     });
     if (error) throw new Error(
       error.message.includes('already registered') ? 'Un compte existe déjà avec cet email.' : error.message
@@ -87,7 +87,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Sans session (confirmation email), les métadonnées sauvegardées permettront
     // de terminer ce provisionnement lors de la première connexion.
     if (data.session) {
-      await api('/profile', { method: 'POST', body: { full_name: d.full_name, phone: d.phone, role: d.role, city: d.city, ...(d.depot ? { depot_name: d.depot.name, depot_commune: d.depot.commune, depot_quartier: d.depot.quartier, depot_address: d.depot.address, depot_opening_hours: d.depot.opening_hours } : {}) } });
+      await api('/profile', { method: 'POST', body: { full_name: d.full_name, phone: d.phone, role: d.role, city: d.city, ...(d.depot ? { depot_name: d.depot.name, depot_commune: d.depot.commune, depot_quartier: d.depot.quartier, depot_address: d.depot.address, depot_opening_hours: d.depot.opening_hours } : {}), ...(d.supplier ? { supplier_name: d.supplier.name, supplier_address: d.supplier.address, supplier_contact_email: d.supplier.contact_email } : {}) } });
     }
     return data.session ? null : 'Compte créé. Confirmez votre adresse email, puis connectez-vous pour finaliser la création de votre dépôt.';
   }, []);
