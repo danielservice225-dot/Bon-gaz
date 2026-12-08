@@ -33,7 +33,7 @@ export function Logo({ light = false }: { light?: boolean }) {
   return (
     <Link to="/" aria-label="BON GAZ - Accueil">
       <img
-        src={`${import.meta.env.BASE_URL}logo1.jpeg`}
+        src={`${import.meta.env.BASE_URL}images/logo1.jpeg`}
         alt="Logo BON GAZ"
         className="h-12 w-auto max-w-[180px] object-contain"
       />
