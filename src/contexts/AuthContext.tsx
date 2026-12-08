@@ -88,7 +88,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data, error } = await supabase.auth.signUp({
       email: normalizedEmail,
       password: d.password,
-      options: { data: { full_name: d.full_name, phone: d.phone, role: d.role, city: d.city || '', ...(d.depot ? { depot_name: d.depot.name, depot_commune: d.depot.commune || '', depot_quartier: d.depot.quartier || '', depot_address: d.depot.address || '', depot_opening_hours: d.depot.opening_hours || '' } : {}), ...(d.supplier ? { supplier_name: d.supplier.name, supplier_address: d.supplier.address || '', supplier_contact_email: d.supplier.contact_email || '' } : {}) } },
+      options: {
+        emailRedirectTo: new URL('/connexion?confirmed=1', window.location.origin).toString(),
+        data: {
+          full_name: d.full_name.trim(),
+          phone: d.phone.trim(),
+          role: d.role,
+          city: d.city || '',
+          ...(d.depot ? { depot_name: d.depot.name.trim(), depot_commune: d.depot.commune || '', depot_quartier: d.depot.quartier || '', depot_address: d.depot.address || '', depot_opening_hours: d.depot.opening_hours || '' } : {}),
+          ...(d.supplier ? { supplier_name: d.supplier.name.trim(), supplier_address: d.supplier.address || '', supplier_contact_email: d.supplier.contact_email?.trim() || '' } : {}),
+        },
+      },
     });
     if (error) throw new Error(
       error.message.includes('already registered') ? 'Un compte existe déjà avec cet email.'
@@ -100,9 +110,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Sans session (confirmation email), les métadonnées sauvegardées permettront
     // de terminer ce provisionnement lors de la première connexion.
     if (data.session) {
-      await api('/profile', { method: 'POST', body: { full_name: d.full_name, phone: d.phone, role: d.role, city: d.city, ...(d.depot ? { depot_name: d.depot.name, depot_commune: d.depot.commune, depot_quartier: d.depot.quartier, depot_address: d.depot.address, depot_opening_hours: d.depot.opening_hours } : {}), ...(d.supplier ? { supplier_name: d.supplier.name, supplier_address: d.supplier.address, supplier_contact_email: d.supplier.contact_email } : {}) } });
+      try {
+        await api('/profile', { method: 'POST', body: { full_name: d.full_name.trim(), phone: d.phone.trim(), role: d.role, city: d.city, ...(d.depot ? { depot_name: d.depot.name.trim(), depot_commune: d.depot.commune, depot_quartier: d.depot.quartier, depot_address: d.depot.address, depot_opening_hours: d.depot.opening_hours } : {}), ...(d.supplier ? { supplier_name: d.supplier.name.trim(), supplier_address: d.supplier.address, supplier_contact_email: d.supplier.contact_email?.trim() } : {}) } });
+      } catch (profileError) {
+        console.error('[BON GAZ] Compte Auth créé, mais provisionnement du profil différé.', profileError);
+        return 'Votre compte est créé. La préparation de votre espace sera terminée après votre première connexion. Vous pouvez vous connecter dès maintenant.';
+      }
     }
-    return data.session ? null : 'Compte créé. Confirmez votre adresse email, puis connectez-vous pour finaliser la configuration de votre espace BON GAZ.';
+    return data.session ? null : 'Compte créé. Consultez votre boîte de réception et confirmez votre adresse e-mail avant de vous connecter.';
   }, []);
 
   const signOut = useCallback(async () => {
