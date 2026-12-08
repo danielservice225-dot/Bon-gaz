@@ -100,7 +100,7 @@ export default function Home() {
             referrerPolicy="no-referrer"
           />
         </div>
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#032619] via-[#032619]/90 to-[#032619]/25" />
+        <div className="bon-hero-overlay absolute inset-0 -z-10 bg-gradient-to-r from-[#032619] via-[#032619]/90 to-[#032619]/25" />
         <div className="page relative py-8 sm:py-12 lg:py-16">
           <div className="bon-hero-copy max-w-xl">
             <h1 className="max-w-[18ch] text-[2.15rem] font-extrabold leading-[1.04] tracking-tight text-white sm:text-5xl lg:text-6xl">
