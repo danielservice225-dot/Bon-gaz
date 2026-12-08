@@ -20,7 +20,7 @@ const ROLES: { id: Role; icon: ReactNode; title: string; desc: string }[] = [
 const CITIES = ['Abidjan', 'Bouaké', 'Yamoussoukro', 'San-Pédro', 'Daloa', 'Korhogo', 'Man', 'Gagnoa', 'Abengourou', 'Autre'];
 
 export default function Signup() {
-  const { signUp, user } = useAuth();
+  const { signUp, resendConfirmation, user } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -29,6 +29,8 @@ export default function Signup() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [resendCooldown, setResendCooldown] = useState(0);
+  const [resendingConfirmation, setResendingConfirmation] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [oauthProcessing, setOauthProcessing] = useState(false);
   const [oauthRetryCount, setOauthRetryCount] = useState(0);
@@ -37,6 +39,28 @@ export default function Signup() {
   const callbackRole = params.get('role');
 
   const set = (k: string, v: string) => setForm((f) => ({ ...f, [k]: v }));
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = window.setTimeout(() => setResendCooldown((seconds) => Math.max(0, seconds - 1)), 1000);
+    return () => window.clearTimeout(timer);
+  }, [resendCooldown]);
+
+  const resendSignupConfirmation = async () => {
+    const targetEmail = form.email.trim().toLowerCase();
+    if (!validEmail(targetEmail) || resendCooldown > 0 || resendingConfirmation) return;
+    setResendingConfirmation(true);
+    try {
+      await resendConfirmation(targetEmail);
+      setNotice('Lien de confirmation renvoyé. Vérifiez votre boîte de réception, ainsi que les dossiers Spam et Promotions.');
+      setResendCooldown(60);
+    } catch (err) {
+      const message = (err as Error).message || '';
+      const seconds = message.match(/after (\\d+) seconds?/i);
+      const wait = seconds ? Number(seconds[1]) : /429|trop de demandes|rate limit/i.test(message) ? 60 : 0;
+      if (wait) setResendCooldown(wait);
+      setNotice(wait ? `Trop de demandes de renvoi. Patientez ${wait} secondes avant de réessayer.` : `Impossible de renvoyer le lien : ${message}`);
+    } finally { setResendingConfirmation(false); }
+  };
   useEffect(() => {
     if (!user || !isGoogleCallback || oauthAttempted.current) return;
     oauthAttempted.current = true;
@@ -214,7 +238,7 @@ export default function Signup() {
             <TextInput label="Mot de passe" type="password" required value={form.password} error={errors.password} onChange={(e) => set('password', e.target.value)} placeholder="Créez un mot de passe" />
             <TextInput label="Confirmation" type="password" required value={form.confirm} error={errors.confirm} onChange={(e) => set('confirm', e.target.value)} placeholder="Confirmez votre mot de passe" />
           </div>
-          {notice && <p className="rounded-xl bg-leaf-50 px-4 py-3 text-sm text-forest-800">{notice}</p>}
+          {notice && <div className="rounded-xl bg-leaf-50 px-4 py-3 text-sm text-forest-800" role="status"><p>{notice}</p>{/Compte créé|confirmation|confirmation/i.test(notice) && validEmail(form.email) && <button type="button" onClick={resendSignupConfirmation} disabled={resendingConfirmation || resendCooldown > 0} className="mt-2 font-semibold underline disabled:opacity-50">{resendingConfirmation ? 'Renvoi en cours…' : resendCooldown > 0 ? `Réessayer dans ${resendCooldown} s` : 'Renvoyer le lien de confirmation'}</button>}</div>}
           <button className="btn btn-primary btn-lg w-full" disabled={loading}>{loading ? 'Création…' : 'Créer mon compte'}</button>
 
           <button type="button" onClick={startGoogleSignup} disabled={googleLoading || loading || oauthProcessing} className="btn btn-ghost w-full disabled:opacity-60">
