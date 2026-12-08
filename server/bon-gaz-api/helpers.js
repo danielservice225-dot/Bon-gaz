@@ -1,14 +1,5 @@
 import supabase from './db-client.js';
 
-/** Rôles attribués automatiquement aux comptes de démonstration (bootstrap uniquement). */
-const DEMO_ROLE_BY_EMAIL = {
-  'demo@bongaz.ci': 'client',
-  'depot@bongaz.ci': 'depot',
-  'depot2@bongaz.ci': 'depot',
-  'fournisseur@bongaz.ci': 'fournisseur',
-  'chauffeur@bongaz.ci': 'chauffeur',
-};
-
 const ASSIGNABLE_ROLES = ['client', 'depot', 'fournisseur', 'chauffeur'];
 
 export function cors(req, res) {
@@ -48,7 +39,7 @@ export async function getAuth(req) {
   if (profile) return { user, profile };
 
   // Provisionnement automatique à la première connexion.
-  const role = DEMO_ROLE_BY_EMAIL[user.email] || 'client';
+  const role = 'client';
   const ins = await supabase
     .from('profiles')
     .insert({
