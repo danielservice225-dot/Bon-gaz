@@ -1,7 +1,10 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { UserRound, Store, Building2, Truck, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import supabase from '../lib/supabase';
+import { api } from '../lib/api';
+import { signInWithGoogle } from '../lib/googleAuth';
 import { useToast } from '../contexts/ToastContext';
 import { validEmail, validPhoneCI, cx } from '../lib/utils';
 import { TextInput, SelectInput } from '../components/Field';
@@ -11,13 +14,13 @@ const ROLES: { id: Role; icon: ReactNode; title: string; desc: string }[] = [
   { id: 'client', icon: <UserRound size={20} />, title: 'Client', desc: 'Commander du gaz et suivre mes livraisons' },
   { id: 'depot', icon: <Store size={20} />, title: 'Dépôt de gaz', desc: 'Vendre, gérer stock et commandes' },
   { id: 'fournisseur', icon: <Building2 size={20} />, title: 'Fournisseur', desc: 'Approvisionner les dépôts, gérer la flotte' },
-  { id: 'chauffeur', icon: <Truck size={20} />, title: 'Chauffeur', desc: 'Exécuter les missions de transport' },
+  { id: 'chauffeur', icon: <Truck size={20} />, title: 'Livreur', desc: 'Exécuter les missions de livraison et transport' },
 ];
 
 const CITIES = ['Abidjan', 'Bouaké', 'Yamoussoukro', 'San-Pédro', 'Daloa', 'Korhogo', 'Man', 'Gagnoa', 'Abengourou', 'Autre'];
 
 export default function Signup() {
-  const { signUp } = useAuth();
+  const { signUp, user } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -26,8 +29,81 @@ export default function Signup() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const [oauthProcessing, setOauthProcessing] = useState(false);
+  const isGoogleCallback = params.get('oauth') === 'google';
+  const callbackRole = params.get('role');
 
   const set = (k: string, v: string) => setForm((f) => ({ ...f, [k]: v }));
+  useEffect(() => {
+    if (!user || !isGoogleCallback || oauthProcessing) return;
+    setOauthProcessing(true);
+    const allowedRoles: Role[] = ['client', 'depot', 'fournisseur', 'chauffeur'];
+    const selectedRole = allowedRoles.includes(callbackRole as Role) ? callbackRole as Role : 'client';
+
+    const finishGoogleSignup = async () => {
+      let pending: Record<string, string> = {};
+      try {
+        const raw = sessionStorage.getItem('bon-gaz-google-signup');
+        if (raw) pending = JSON.parse(raw) as Record<string, string>;
+      } catch {
+        pending = {};
+      }
+      const metadata = {
+        ...pending,
+        role: selectedRole,
+        full_name: pending.full_name || user.user_metadata?.full_name || user.user_metadata?.name || '',
+      };
+      const { error } = await supabase.auth.updateUser({ data: metadata });
+      if (error) throw error;
+      await api('/profile', { method: 'POST', body: metadata });
+      sessionStorage.removeItem('bon-gaz-google-signup');
+      toast('Compte Google créé avec succès', 'success');
+      navigate(selectedRole === 'client' ? '/profil' : selectedRole === 'depot' ? '/depot' : selectedRole === 'fournisseur' ? '/fournisseur' : '/chauffeur', { replace: true });
+    };
+
+    finishGoogleSignup().catch((err) => {
+      setNotice((err as Error).message || 'Impossible de finaliser le profil Google. Réessayez.');
+      setOauthProcessing(false);
+    });
+  }, [user, isGoogleCallback, callbackRole, oauthProcessing, navigate, toast]);
+
+  const startGoogleSignup = async () => {
+    const errs: Record<string, string> = {};
+    if (role === 'depot' && form.depot_name.trim().length < 3) errs.depot_name = 'Le nom du dépôt doit contenir au moins 3 caractères.';
+    if (role === 'fournisseur' && form.supplier_name.trim().length < 3) errs.supplier_name = 'La raison sociale doit contenir au moins 3 caractères.';
+    if (role === 'fournisseur' && form.supplier_contact_email && !validEmail(form.supplier_contact_email)) errs.supplier_contact_email = 'Email de contact invalide.';
+    setErrors(errs);
+    if (Object.keys(errs).length) return;
+
+    const metadata: Record<string, string> = {
+      role,
+      full_name: form.full_name.trim(),
+      phone: form.phone.trim(),
+      city: form.city,
+      ...(role === 'depot' ? {
+        depot_name: form.depot_name.trim(), depot_commune: form.commune.trim(),
+        depot_quartier: form.quartier.trim(), depot_address: form.address.trim(),
+        depot_opening_hours: form.opening_hours.trim(),
+      } : {}),
+      ...(role === 'fournisseur' ? {
+        supplier_name: form.supplier_name.trim(), supplier_address: form.supplier_address.trim(),
+        supplier_contact_email: form.supplier_contact_email.trim(),
+      } : {}),
+    };
+    sessionStorage.setItem('bon-gaz-google-signup', JSON.stringify(metadata));
+    setGoogleLoading(true);
+    setNotice(null);
+    try {
+      const redirectTo = new URL(`/inscription?oauth=google&role=${encodeURIComponent(role)}`, window.location.origin).toString();
+      await signInWithGoogle(redirectTo);
+    } catch (err) {
+      sessionStorage.removeItem('bon-gaz-google-signup');
+      setNotice((err as Error).message);
+      setGoogleLoading(false);
+    }
+  };
+
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -134,6 +210,13 @@ export default function Signup() {
           </div>
           {notice && <p className="rounded-xl bg-leaf-50 px-4 py-3 text-sm text-forest-800">{notice}</p>}
           <button className="btn btn-primary btn-lg w-full" disabled={loading}>{loading ? 'Création…' : 'Créer mon compte'}</button>
+
+          <button type="button" onClick={startGoogleSignup} disabled={googleLoading || loading || oauthProcessing} className="btn btn-ghost w-full disabled:opacity-60">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.84 14.1A6.6 6.6 0 0 1 5.5 12c0-.73.13-1.44.34-2.1V7.06H2.18a11 11 0 0 0 0 9.88l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15A11 11 0 0 0 2.18 7.06l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"/></svg>
+            {googleLoading ? 'Redirection vers Google…' : 'Continuer avec Google'}
+          </button>
+          {oauthProcessing && <p className="text-center text-sm text-muted" role="status">Finalisation de votre compte Google…</p>}
+
           <p className="text-center text-xs text-muted">
             En créant un compte vous acceptez les <Link to="/conditions" className="font-semibold text-forest-700 underline">conditions générales</Link> et la <Link to="/confidentialite" className="font-semibold text-forest-700 underline">politique de confidentialité</Link>.
           </p>
