@@ -4,8 +4,8 @@ import supabase from './supabase';
  * Lance le flux OAuth Google géré par Supabase Auth.
  * Aucun secret Google ne doit être placé dans le bundle frontend.
  */
-export async function signInWithGoogle(): Promise<void> {
-  const redirectTo = new URL('/connexion?oauth=google', window.location.origin).toString();
+export async function signInWithGoogle(redirectUrl?: string): Promise<void> {
+  const redirectTo = redirectUrl || new URL('/connexion?oauth=google', window.location.origin).toString();
   const { error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
     options: {
