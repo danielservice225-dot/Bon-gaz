@@ -252,7 +252,7 @@ export default function AdminProducts() {
         <div className="space-y-4">
           <TextInput label="Marque commerciale" required value={form.brand} onChange={(e) => setForm((f) => ({ ...f, brand: e.target.value }))} placeholder="Nom de la marque de gaz" />
           <div className="grid grid-cols-2 gap-3">
-            <TextInput label="Capacité (kg)" required type="number" step="1" value={form.capacity_kg} onChange={(e) => setForm((f) => ({ ...f, capacity_kg: e.target.value }))} placeholder="Ex. 6, 12 ou 할" />
+            <TextInput label="Capacité (kg)" required type="number" step="1" value={form.capacity_kg} onChange={(e) => setForm((f) => ({ ...f, capacity_kg: e.target.value }))} placeholder="Ex. 6, 12 ou 15" />
             <SelectInput label="Couleur de la bouteille" value={form.color} onChange={(e) => setForm((f) => ({ ...f, color: e.target.value }))}>
               {COLORS.map((color) => <option key={color} value={color}>{color}</option>)}
             </SelectInput>
