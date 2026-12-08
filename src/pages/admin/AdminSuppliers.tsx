@@ -52,7 +52,6 @@ export default function AdminSuppliers() {
                       <span className={s.is_verified ? 'badge badge-green' : 'badge badge-orange'}>
                         {s.is_verified ? <><BadgeCheck size={12} /> Vérifié</> : 'À vérifier'}
                       </span>
-                      {s.is_demo && <span className="badge badge-gray ml-1.5">DEMO</span>}
                     </td>
                     <td>
                       <div className="flex justify-end">
