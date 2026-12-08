@@ -38,6 +38,7 @@ export const NAV_CONFIG: Record<string, { base: string; label: string; items: { 
       { to: '/admin/utilisateurs', label: 'Utilisateurs' },
       { to: '/admin/depots', label: 'Dépôts' },
       { to: '/admin/fournisseurs', label: 'Fournisseurs' },
+      { to: '/admin/produits', label: 'Catalogue des gaz' },
       { to: '/admin/commandes', label: 'Commandes' },
       { to: '/admin/logistique', label: 'Logistique & camions' },
       { to: '/admin/transactions', label: 'Transactions' },
