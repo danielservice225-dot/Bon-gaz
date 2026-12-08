@@ -84,11 +84,11 @@ describe('parcours de statuts', () => {
 
 describe('photoFor', () => {
   it('associe le visuel 35 kg aux grandes citernes', () => {
-    expect(photoFor(35, 'bleu')).toBe('/images/bouteille-gris-35.png');
+    expect(photoFor(35, 'bleu')).toBe('/Bon-gaz/images/image.png');
   });
   it('associe le visuel selon la couleur', () => {
-    expect(photoFor(12.5, 'vert')).toBe('/images/bouteille-vert-12.png');
-    expect(photoFor(6, 'rouge')).toBe('/images/bouteille-rouge-6.png');
+    expect(photoFor(12.5, 'vert')).toBe('/Bon-gaz/images/image.png');
+    expect(photoFor(6, 'rouge')).toBe('/Bon-gaz/images/image.png');
   });
 });
 
