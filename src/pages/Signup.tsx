@@ -21,7 +21,7 @@ export default function Signup() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const [role, setRole] = useState(params.get('role') || 'client');
-  const [form, setForm] = useState({ full_name: '', phone: '', city: 'Abidjan', email: '', password: '', confirm: '' });
+  const [form, setForm] = useState({ full_name: '', phone: '', city: 'Abidjan', depot_name: '', commune: '', quartier: '', address: '', opening_hours: '', email: '', password: '', confirm: '' });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -32,6 +32,7 @@ export default function Signup() {
     e.preventDefault();
     const errs: Record<string, string> = {};
     if (form.full_name.trim().length < 3) errs.full_name = 'Nom complet requis (3 caractères minimum).';
+    if (role === 'depot' && form.depot_name.trim().length < 3) errs.depot_name = 'Le nom du dépôt doit contenir au moins 3 caractères.';
     if (!validPhoneCI(form.phone)) errs.phone = 'Numéro ivoirien invalide (ex : 07 07 12 34 56, 10 chiffres).';
     if (!validEmail(form.email)) errs.email = 'Adresse email invalide.';
     if (form.password.length < 8) errs.password = '8 caractères minimum.';
@@ -41,7 +42,7 @@ export default function Signup() {
 
     setLoading(true);
     try {
-      const msg = await signUp({ email: form.email, password: form.password, full_name: form.full_name, phone: form.phone, role: role as 'client', city: form.city });
+      const msg = await signUp({ email: form.email, password: form.password, full_name: form.full_name, phone: form.phone, role: role as 'client', city: form.city, ...(role === 'depot' ? { depot: { name: form.depot_name.trim(), commune: form.commune.trim(), quartier: form.quartier.trim(), address: form.address.trim(), opening_hours: form.opening_hours.trim() } } : {}) });
       toast('Compte créé', 'success');
       if (msg) setNotice(msg);
       else navigate(role === 'client' ? '/profil' : role === 'depot' ? '/depot' : role === 'fournisseur' ? '/fournisseur' : '/chauffeur');
@@ -81,6 +82,28 @@ export default function Signup() {
               {CITIES.map((c) => <option key={c} value={c}>{c}</option>)}
             </SelectInput>
           </div>
+
+          {role === 'depot' && (
+            <section className="rounded-2xl border border-forest-200 bg-forest-50/60 p-4 sm:p-5" aria-labelledby="depot-details-title">
+              <div className="mb-4">
+                <h2 id="depot-details-title" className="font-display text-base font-bold text-forest-900">Informations du dépôt</h2>
+                <p className="mt-1 text-sm text-muted">Ces informations créeront votre fiche visible par les clients. Vous pourrez les modifier ensuite.</p>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="sm:col-span-2">
+                  <TextInput label="Nom commercial du dépôt" required value={form.depot_name} error={errors.depot_name} onChange={(e) => set('depot_name', e.target.value)} placeholder="Ex. Dépôt BON GAZ Angré" />
+                </div>
+                <TextInput label="Commune" value={form.commune} onChange={(e) => set('commune', e.target.value)} placeholder="Ex. Cocody" />
+                <TextInput label="Quartier" value={form.quartier} onChange={(e) => set('quartier', e.target.value)} placeholder="Ex. Angré 8e tranche" />
+                <div className="sm:col-span-2">
+                  <TextInput label="Adresse précise" value={form.address} onChange={(e) => set('address', e.target.value)} placeholder="Rue, repère ou indication pour trouver le dépôt" />
+                </div>
+                <div className="sm:col-span-2">
+                  <TextInput label="Horaires d'ouverture" value={form.opening_hours} onChange={(e) => set('opening_hours', e.target.value)} placeholder="Ex. Lun–Sam : 8h–19h" />
+                </div>
+              </div>
+            </section>
+          )}
           <TextInput label="Email" type="email" required value={form.email} error={errors.email} onChange={(e) => set('email', e.target.value)} placeholder="vous@exemple.ci" />
           <div className="grid gap-4 sm:grid-cols-2">
             <TextInput label="Mot de passe" type="password" required value={form.password} error={errors.password} onChange={(e) => set('password', e.target.value)} placeholder="8 caractères minimum" />
