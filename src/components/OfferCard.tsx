@@ -23,7 +23,6 @@ export default function OfferCard({ offer, distKm, onAdd, adding }: {
         />
         {out && <span className="badge badge-red absolute left-3 top-3">Rupture</span>}
         {!out && offer.stock <= 5 && <span className="badge badge-orange absolute left-3 top-3">Stock faible</span>}
-        {p.is_demo && <span className="badge badge-gray absolute right-3 top-3" title="Donnée de démonstration">DEMO</span>}
       </Link>
       <div className="flex flex-1 flex-col gap-2 p-3 sm:p-3.5">
         <div>
