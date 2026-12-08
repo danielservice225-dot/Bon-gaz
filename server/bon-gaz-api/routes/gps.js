@@ -1,4 +1,4 @@
-import supabase, { cors, getAuth, bad } from './helpers.js';
+import supabase, { cors, getAuth, getMyDepot, bad } from './helpers.js';
 
 // Positions GPS réelles transmises uniquement par les chauffeurs autorisés.
 export default async function handler(req, res) {
@@ -45,8 +45,8 @@ export default async function handler(req, res) {
         const { data: ord } = await supabase.from('orders').select('client_id, depot_id').eq('id', delivery.order_id).maybeSingle();
         if (ord && ord.client_id === ctx.user.id) allowed = true;
         if (!allowed && ctx.profile.role === 'depot' && ord) {
-          const { data: dep } = await supabase.from('depots').select('id, owner_email').eq('id', ord.depot_id).maybeSingle();
-          allowed = dep && (dep.owner_email === ctx.user.email || dep.id);
+          const mine = await getMyDepot(ctx);
+          allowed = Boolean(mine && mine.id === ord.depot_id);
         }
       }
       if (!allowed && delivery.supply_id && ctx.profile.role === 'fournisseur') {
