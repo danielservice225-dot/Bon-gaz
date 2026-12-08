@@ -80,7 +80,6 @@ export default function ProductDetail() {
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="font-display text-2xl font-extrabold">{product?.brand}</h1>
-            {product?.is_demo && <span className="badge badge-gray">DEMO</span>}
           </div>
           <p className="mt-1 text-lg text-muted">{product?.capacity_kg} kg · couleur {product?.color}</p>
           {product?.description && <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted">{product.description}</p>}
