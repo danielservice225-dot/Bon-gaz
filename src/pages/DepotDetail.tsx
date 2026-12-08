@@ -63,7 +63,7 @@ export default function DepotDetail() {
 
       <div className="card overflow-hidden">
         <div className="grid md:grid-cols-2">
-          <img src={depot.photo_url || '/images/depot-1.jpg'} alt={depot.name} className="h-56 w-full object-cover md:h-full" />
+          <img src={depot.photo_url || `${import.meta.env.BASE_URL}images/image2.png`} alt={depot.name} className="h-56 w-full object-cover md:h-full" />
           <div className="p-5 sm:p-6">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="font-display text-2xl font-extrabold">{depot.name}</h1>
