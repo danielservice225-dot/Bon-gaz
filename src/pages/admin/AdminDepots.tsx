@@ -46,7 +46,6 @@ export default function AdminDepots() {
                   <tr key={d.id}>
                     <td>
                       <Link to={`/depot/${d.id}`} className="font-semibold text-forest-700 hover:underline">{d.name}</Link>
-                      {d.is_demo && <span className="badge badge-gray ml-2">DEMO</span>}
                     </td>
                     <td className="text-muted"><span className="flex items-center gap-1"><MapPin size={12} /> {[d.commune, d.quartier, d.city].filter(Boolean).join(', ')}</span></td>
                     <td className="text-muted">{d.owner_email || '—'}</td>
