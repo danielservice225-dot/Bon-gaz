@@ -151,7 +151,7 @@ export default function SupplierFleet() {
           <p className="flex items-center gap-2 font-display font-bold"><Link2 size={17} className="text-forest-600" /> Lier un chauffeur</p>
           <p className="mt-1 text-xs text-muted">Le chauffeur doit d'abord créer un compte BON GAZ avec le rôle « Chauffeur ».</p>
           <div className="mt-3 flex gap-2">
-            <input className="input flex-1" type="email" placeholder="email@exemple.ci" value={linkEmail} onChange={(e) => setLinkEmail(e.target.value)} />
+            <input className="input flex-1" type="email" placeholder="Adresse e-mail du chauffeur" value={linkEmail} onChange={(e) => setLinkEmail(e.target.value)} />
             <button onClick={linkDriver} className="btn btn-primary btn-sm">Lier</button>
           </div>
           {available.length > 0 && (
@@ -172,9 +172,9 @@ export default function SupplierFleet() {
 
       <Modal open={addOpen} onClose={() => setAddOpen(false)} title="Ajouter un camion">
         <div className="space-y-4">
-          <TextInput label="Immatriculation" required value={form.plate} onChange={(e) => setForm((f) => ({ ...f, plate: e.target.value }))} placeholder="Ex : 4521 EE 01" />
-          <TextInput label="Modèle" value={form.model} onChange={(e) => setForm((f) => ({ ...f, model: e.target.value }))} placeholder="Ex : Renault Midlum 12T" />
-          <TextInput label="Capacité totale (kg)" type="number" value={form.capacity_kg} onChange={(e) => setForm((f) => ({ ...f, capacity_kg: e.target.value }))} placeholder="Ex : 4800" />
+          <TextInput label="Immatriculation" required value={form.plate} onChange={(e) => setForm((f) => ({ ...f, plate: e.target.value }))} placeholder="Immatriculation du véhicule" />
+          <TextInput label="Modèle" value={form.model} onChange={(e) => setForm((f) => ({ ...f, model: e.target.value }))} placeholder="Marque et modèle du véhicule" />
+          <TextInput label="Capacité totale (kg)" type="number" value={form.capacity_kg} onChange={(e) => setForm((f) => ({ ...f, capacity_kg: e.target.value }))} placeholder="Capacité en kilogrammes" />
           <div className="flex justify-end gap-2">
             <button className="btn btn-ghost" onClick={() => setAddOpen(false)}>Annuler</button>
             <button className="btn btn-primary" onClick={addTruck}>Ajouter</button>
