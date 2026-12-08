@@ -31,6 +31,7 @@ export default function Signup() {
   const [notice, setNotice] = useState<string | null>(null);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [oauthProcessing, setOauthProcessing] = useState(false);
+  const [oauthRetryCount, setOauthRetryCount] = useState(0);
   const oauthAttempted = useRef(false);
   const isGoogleCallback = params.get('oauth') === 'google';
   const callbackRole = params.get('role');
@@ -71,7 +72,7 @@ export default function Signup() {
         : `La connexion Google est établie, mais la création du profil a échoué : ${message}`);
       setOauthProcessing(false);
     });
-  }, [user, isGoogleCallback, callbackRole, oauthProcessing, navigate, toast]);
+  }, [user, isGoogleCallback, callbackRole, oauthRetryCount, navigate, toast]);
 
   const startGoogleSignup = async () => {
     const errs: Record<string, string> = {};
@@ -221,7 +222,7 @@ export default function Signup() {
             {googleLoading ? 'Redirection vers Google…' : 'Continuer avec Google'}
           </button>
           {oauthProcessing && <p className="text-center text-sm text-muted" role="status">Finalisation de votre compte Google…</p>}
-          {isGoogleCallback && user && !oauthProcessing && notice && <button type="button" className="btn btn-secondary w-full" onClick={() => { oauthAttempted.current = false; setNotice(null); setOauthProcessing(false); }}>Réessayer la finalisation</button>}
+          {isGoogleCallback && user && !oauthProcessing && notice && <button type="button" className="btn btn-secondary w-full" onClick={() => { oauthAttempted.current = false; setNotice(null); setOauthProcessing(true); setOauthRetryCount((count) => count + 1); }}>Réessayer la finalisation</button>}
 
           <p className="text-center text-xs text-muted">
             En créant un compte vous acceptez les <Link to="/conditions" className="font-semibold text-forest-700 underline">conditions générales</Link> et la <Link to="/confidentialite" className="font-semibold text-forest-700 underline">politique de confidentialité</Link>.
