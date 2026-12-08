@@ -100,6 +100,13 @@ export default function Navbar() {
             )}
           </Link>
 
+          {!profile && (
+            <div className="hidden items-center gap-2 sm:flex">
+              <Link to="/connexion" className="rounded-lg px-3 py-2 text-sm font-semibold text-forest-700 hover:bg-forest-50">Connexion</Link>
+              <Link to="/inscription" className="rounded-lg bg-forest-700 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-forest-800">Créer un compte</Link>
+            </div>
+          )}
+
           {profile ? (
             <div className="relative">
               <button
@@ -166,6 +173,12 @@ export default function Navbar() {
                   </li>
                 );
               })}
+              {!profile && (
+                <li className="mt-3 grid grid-cols-2 gap-2 border-t border-line pt-3">
+                  <Link to="/connexion" className="flex min-h-11 items-center justify-center rounded-xl border border-line px-3 text-sm font-semibold text-forest-700">Connexion</Link>
+                  <Link to="/inscription" className="flex min-h-11 items-center justify-center rounded-xl bg-forest-700 px-3 text-sm font-bold text-white">Créer un compte</Link>
+                </li>
+              )}
             </ul>
 
           </nav>
