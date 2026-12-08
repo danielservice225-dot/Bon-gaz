@@ -80,7 +80,6 @@ export default async function handler(req, res) {
 
       return res.status(200).json({ profile });
     }
-    }
 
     if (req.method === 'GET') {
       const depot = await getMyDepot(ctx);
