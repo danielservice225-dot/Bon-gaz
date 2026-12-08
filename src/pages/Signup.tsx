@@ -54,14 +54,14 @@ export default function Signup() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10">
-      <div className="card p-6 sm:p-8">
+    <div className="mx-auto w-full max-w-2xl px-3 py-6 sm:px-4 sm:py-10">
+      <div className="card p-4 sm:p-8">
         <span className="mb-3 inline-flex rounded-xl bg-forest-50 p-3 text-forest-700"><ShieldCheck size={26} /></span>
         <h1 className="font-display text-2xl font-extrabold">Créer un compte</h1>
         <p className="mt-1 text-sm text-muted">Rejoignez la marketplace nationale du gaz butane.</p>
 
         <p className="label mt-6">Je suis…</p>
-        <div className="grid grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           {ROLES.map((r) => (
             <button key={r.id} type="button" onClick={() => setRole(r.id)}
               className={cx('flex items-start gap-2.5 rounded-xl border-2 p-3 text-left transition-colors', role === r.id ? 'border-forest-600 bg-leaf-50' : 'border-line hover:border-forest-300')}>
