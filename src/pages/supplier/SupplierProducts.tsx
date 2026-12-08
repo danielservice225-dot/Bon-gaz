@@ -49,7 +49,7 @@ export default function SupplierProducts() {
   const save = async () => {
     if (form.brand.trim().length < 2) { toast('Marque requise', 'error'); return; }
     const cap = Number(form.capacity_kg);
-    if (!Number.isFinite(cap) || cap <= 0) { toast('Capacité invalide', 'error'); return; }
+    if (!Number.isInteger(cap) || cap <= 0 || cap > 100) { toast('La capacité doit être un nombre entier de 1 à 100 kg', 'error'); return; }
     setSaving(true);
     try {
       if (modal.edit) {
@@ -133,7 +133,7 @@ export default function SupplierProducts() {
         <div className="space-y-4">
           <TextInput label="Marque" required value={form.brand} onChange={(e) => setForm((f) => ({ ...f, brand: e.target.value }))} placeholder="Marque du produit" />
           <div className="grid grid-cols-2 gap-3">
-            <TextInput label="Capacité (kg)" required type="number" step="0.1" value={form.capacity_kg} onChange={(e) => setForm((f) => ({ ...f, capacity_kg: e.target.value }))} placeholder="Ex : 12.5" />
+            <TextInput label="Capacité (kg)" required type="number" step="1" min="1" max="100" value={form.capacity_kg} onChange={(e) => setForm((f) => ({ ...f, capacity_kg: e.target.value }))} placeholder="Ex : 12.5" />
             <SelectInput label="Couleur" value={form.color} onChange={(e) => setForm((f) => ({ ...f, color: e.target.value }))}>
               {COLORS.map((c) => <option key={c} value={c}>{c}</option>)}
             </SelectInput>
