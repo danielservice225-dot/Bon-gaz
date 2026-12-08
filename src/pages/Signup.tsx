@@ -21,8 +21,8 @@ export default function Signup() {
   const { toast } = useToast();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const [role, setRole] = useState(params.get('role') || 'client');
-  const [form, setForm] = useState({ full_name: '', phone: '', city: 'Abidjan', depot_name: '', commune: '', quartier: '', address: '', opening_hours: '', email: '', password: '', confirm: '' });
+  const [role, setRole] = useState<Role>(() => { const candidate = params.get('role'); return ['client', 'depot', 'fournisseur', 'chauffeur'].includes(candidate || '') ? candidate as Role : 'client'; });
+  const [form, setForm] = useState({ full_name: '', phone: '', city: 'Abidjan', depot_name: '', commune: '', quartier: '', address: '', opening_hours: '', supplier_name: '', supplier_address: '', supplier_contact_email: '', email: '', password: '', confirm: '' });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -34,6 +34,8 @@ export default function Signup() {
     const errs: Record<string, string> = {};
     if (form.full_name.trim().length < 3) errs.full_name = 'Nom complet requis (3 caractères minimum).';
     if (role === 'depot' && form.depot_name.trim().length < 3) errs.depot_name = 'Le nom du dépôt doit contenir au moins 3 caractères.';
+    if (role === 'fournisseur' && form.supplier_name.trim().length < 3) errs.supplier_name = 'La raison sociale doit contenir au moins 3 caractères.';
+    if (role === 'fournisseur' && form.supplier_contact_email && !validEmail(form.supplier_contact_email)) errs.supplier_contact_email = 'Email de contact invalide.';
     if (!validPhoneCI(form.phone)) errs.phone = 'Numéro ivoirien invalide (ex : 07 07 12 34 56, 10 chiffres).';
     if (!validEmail(form.email)) errs.email = 'Adresse email invalide.';
     if (form.password.length < 8) errs.password = '8 caractères minimum.';
@@ -43,7 +45,7 @@ export default function Signup() {
 
     setLoading(true);
     try {
-      const msg = await signUp({ email: form.email, password: form.password, full_name: form.full_name, phone: form.phone, role: role as Role, city: form.city, ...(role === 'depot' ? { depot: { name: form.depot_name.trim(), commune: form.commune.trim(), quartier: form.quartier.trim(), address: form.address.trim(), opening_hours: form.opening_hours.trim() } } : {}) });
+      const msg = await signUp({ email: form.email, password: form.password, full_name: form.full_name, phone: form.phone, role, city: form.city, ...(role === 'depot' ? { depot: { name: form.depot_name.trim(), commune: form.commune.trim(), quartier: form.quartier.trim(), address: form.address.trim(), opening_hours: form.opening_hours.trim() } } : {}), ...(role === 'fournisseur' ? { supplier: { name: form.supplier_name.trim(), address: form.supplier_address.trim(), contact_email: form.supplier_contact_email.trim() } } : {}) });
       toast('Compte créé', 'success');
       if (msg) setNotice(msg);
       else navigate(role === 'client' ? '/profil' : role === 'depot' ? '/depot' : role === 'fournisseur' ? '/fournisseur' : '/chauffeur');
@@ -101,6 +103,26 @@ export default function Signup() {
                 </div>
                 <div className="sm:col-span-2">
                   <TextInput label="Horaires d'ouverture" value={form.opening_hours} onChange={(e) => set('opening_hours', e.target.value)} placeholder="Ex. Lun–Sam : 8h–19h" />
+                </div>
+              </div>
+            </section>
+          )}
+
+          {role === 'fournisseur' && (
+            <section className="rounded-2xl border border-forest-200 bg-forest-50/60 p-4 sm:p-5" aria-labelledby="supplier-details-title">
+              <div className="mb-4">
+                <h2 id="supplier-details-title" className="font-display text-base font-bold text-forest-900">Informations de l'entreprise</h2>
+                <p className="mt-1 text-sm text-muted">Votre fiche fournisseur sera créée avec ces informations. La vérification sera effectuée par BON GAZ.</p>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="sm:col-span-2">
+                  <TextInput label="Raison sociale" required value={form.supplier_name} error={errors.supplier_name} onChange={(e) => set('supplier_name', e.target.value)} placeholder="Ex. Société Ivoirienne de Gaz" />
+                </div>
+                <div className="sm:col-span-2">
+                  <TextInput label="Adresse de l'entreprise" value={form.supplier_address} onChange={(e) => set('supplier_address', e.target.value)} placeholder="Adresse du siège ou dépôt" />
+                </div>
+                <div className="sm:col-span-2">
+                  <TextInput label="Email de contact" type="email" value={form.supplier_contact_email} error={errors.supplier_contact_email} onChange={(e) => set('supplier_contact_email', e.target.value)} placeholder="contact@entreprise.ci" />
                 </div>
               </div>
             </section>
