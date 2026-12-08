@@ -40,6 +40,7 @@ import DriverMission from './pages/driver/DriverMission';
 
 import AdminDashboard from './pages/admin/AdminDashboard';
 import AdminUsers from './pages/admin/AdminUsers';
+import AdminProducts from './pages/admin/AdminProducts';
 import AdminDepots from './pages/admin/AdminDepots';
 import AdminSuppliers from './pages/admin/AdminSuppliers';
 import AdminOrders from './pages/admin/AdminOrders';
@@ -134,6 +135,7 @@ export default function App() {
           <Route path="utilisateurs" element={<AdminUsers />} />
           <Route path="depots" element={<AdminDepots />} />
           <Route path="fournisseurs" element={<AdminSuppliers />} />
+          <Route path="produits" element={<AdminProducts />} />
           <Route path="commandes" element={<AdminOrders />} />
           <Route path="logistique" element={<AdminLogistics />} />
           <Route path="transactions" element={<AdminTransactions />} />
