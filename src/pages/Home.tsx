@@ -134,7 +134,7 @@ export default function Home() {
               </label>
               <label className="block min-w-0">
                 <span className="label">Quartier ou commune</span>
-                <input className="input" placeholder="Ex : Angré, Yopougon, Bouaké" value={quartier} onChange={(e) => setQuartier(e.target.value)} />
+                <input className="input" placeholder="Ville ou quartier" value={quartier} onChange={(e) => setQuartier(e.target.value)} />
               </label>
             </div>
             <button type="submit" className="btn btn-accent btn-lg mt-4 w-full">
