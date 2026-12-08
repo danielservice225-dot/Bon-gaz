@@ -12,8 +12,9 @@ export default async function handler(req, res) {
       // Provisionnement du profil + rôle choisi à l'inscription.
       const body = req.body || {};
       let { data: profile } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle();
+      const chosenRole = body.role || user.user_metadata?.role;
       if (!profile) {
-        const role = DEMO_OR_CHOSEN(user.email, body.role);
+        const role = DEMO_OR_CHOSEN(user.email, chosenRole);
         const ins = await supabase
           .from('profiles')
           .insert({
@@ -21,7 +22,7 @@ export default async function handler(req, res) {
             email: user.email,
             full_name: body.full_name || user.user_metadata?.full_name || (user.email || 'utilisateur').split('@')[0],
             phone: body.phone || user.user_metadata?.phone || null,
-            city: body.city || null,
+            city: body.city || user.user_metadata?.city || null,
             role,
           })
           .select()
@@ -55,14 +56,14 @@ export default async function handler(req, res) {
           if (depotError) throw depotError;
         }
       }
-      } else if (body.role && profile.role === 'client' && user.user_metadata?.role === body.role) {
+      } else if (chosenRole && profile.role === 'client' && user.user_metadata?.role === chosenRole) {
         // Attribution du rôle choisi à l'inscription, uniquement si le profil
         // vient d'être provisionné avec le rôle par défaut (compte récent).
         const created = new Date(user.created_at).getTime();
         if (Date.now() - created < 15 * 60 * 1000) {
           const upd = await supabase
             .from('profiles')
-            .update({ role: assignableRole(body.role), full_name: body.full_name || profile.full_name, phone: body.phone || profile.phone, city: body.city || profile.city })
+            .update({ role: assignableRole(chosenRole), full_name: body.full_name || user.user_metadata?.full_name || profile.full_name, phone: body.phone || user.user_metadata?.phone || profile.phone, city: body.city || user.user_metadata?.city || profile.city })
             .eq('id', user.id)
             .select()
             .single();
