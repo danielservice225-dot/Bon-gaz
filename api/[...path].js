@@ -1,26 +1,22 @@
-import admin from '../server/bon-gaz-api/routes/admin.js';
-import catalog from '../server/bon-gaz-api/routes/catalog.js';
-import complaints from '../server/bon-gaz-api/routes/complaints.js';
-import deliveries from '../server/bon-gaz-api/routes/deliveries.js';
-import depots from '../server/bon-gaz-api/routes/depots.js';
-import fleet from '../server/bon-gaz-api/routes/fleet.js';
-import gps from '../server/bon-gaz-api/routes/gps.js';
-import notifications from '../server/bon-gaz-api/routes/notifications.js';
-import offers from '../server/bon-gaz-api/routes/offers.js';
-import orders from '../server/bon-gaz-api/routes/orders.js';
-import payments from '../server/bon-gaz-api/routes/payments.js';
-import profile from '../server/bon-gaz-api/routes/profile.js';
-import stats from '../server/bon-gaz-api/routes/stats.js';
-import subscriptions from '../server/bon-gaz-api/routes/subscriptions.js';
-import suppliers from '../server/bon-gaz-api/routes/suppliers.js';
-import supplies from '../server/bon-gaz-api/routes/supplies.js';
-import track from '../server/bon-gaz-api/routes/track.js';
-import upload from '../server/bon-gaz-api/routes/upload.js';
-
 const routes = {
-  admin, catalog, complaints, deliveries, depots, fleet, gps, notifications,
-  offers, orders, payments, profile, stats, subscriptions, suppliers, supplies,
-  track, upload,
+  admin: () => import('../server/bon-gaz-api/routes/admin.js'),
+  catalog: () => import('../server/bon-gaz-api/routes/catalog.js'),
+  complaints: () => import('../server/bon-gaz-api/routes/complaints.js'),
+  deliveries: () => import('../server/bon-gaz-api/routes/deliveries.js'),
+  depots: () => import('../server/bon-gaz-api/routes/depots.js'),
+  fleet: () => import('../server/bon-gaz-api/routes/fleet.js'),
+  gps: () => import('../server/bon-gaz-api/routes/gps.js'),
+  notifications: () => import('../server/bon-gaz-api/routes/notifications.js'),
+  offers: () => import('../server/bon-gaz-api/routes/offers.js'),
+  orders: () => import('../server/bon-gaz-api/routes/orders.js'),
+  payments: () => import('../server/bon-gaz-api/routes/payments.js'),
+  profile: () => import('../server/bon-gaz-api/routes/profile.js'),
+  stats: () => import('../server/bon-gaz-api/routes/stats.js'),
+  subscriptions: () => import('../server/bon-gaz-api/routes/subscriptions.js'),
+  suppliers: () => import('../server/bon-gaz-api/routes/suppliers.js'),
+  supplies: () => import('../server/bon-gaz-api/routes/supplies.js'),
+  track: () => import('../server/bon-gaz-api/routes/track.js'),
+  upload: () => import('../server/bon-gaz-api/routes/upload.js'),
 };
 
 export default async function handler(req, res) {
@@ -32,11 +28,17 @@ export default async function handler(req, res) {
   const pathnameRoute = new URL(req.url || '/', 'http://localhost')
     .pathname.split('/').filter(Boolean)[1];
   const routeName = routeSegments[0] || pathnameRoute;
-  const routeHandler = routes[routeName];
+  const loadRoute = routes[routeName];
 
-  if (!routeHandler) {
+  if (!loadRoute) {
     return res.status(404).json({ error: 'Route API introuvable.' });
   }
 
-  return routeHandler(req, res);
+  try {
+    const { default: routeHandler } = await loadRoute();
+    return await routeHandler(req, res);
+  } catch (error) {
+    console.error('api bootstrap:', error);
+    return res.status(500).json({ error: 'Le service API est momentanément indisponible.' });
+  }
 }
