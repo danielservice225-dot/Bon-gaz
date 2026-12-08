@@ -35,8 +35,8 @@ export function Logo({ light = false }: { light?: boolean }) {
       <img
         src={`${import.meta.env.BASE_URL}icone-header.svg?v=3`}
         alt="BON GAZ"
-        width={48}
-        height={48}
+        width={60}
+        height={60}
         className="h-12 w-12 shrink-0 object-contain"
         fetchPriority="high"
       />
