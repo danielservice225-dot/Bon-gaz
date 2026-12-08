@@ -94,7 +94,7 @@ export default function Home() {
           <img
             src={`${import.meta.env.BASE_URL}images/image.png`}
             alt="Bouteilles de gaz butane bleues BON GAZ"
-            className="h-full w-full object-cover object-[68%_center]"
+            className="h-full w-full object-contain object-right"
             loading="eager"
             fetchPriority="high"
             referrerPolicy="no-referrer"
