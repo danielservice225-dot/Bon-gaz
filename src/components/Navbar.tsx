@@ -28,19 +28,19 @@ function useIsActive() {
   };
 }
 
+
 export function Logo({ light = false }: { light?: boolean }) {
   return (
-    <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label="BON GAZ — accueil">
-      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-leaf-500 shadow-sm">
-        <Flame size={20} className="text-white" fill="currentColor" />
-      </span>
-      <span className="leading-none">
-        <span className={`block font-display text-lg font-extrabold tracking-tight ${light ? 'text-white' : 'text-forest-800'}`}>BON GAZ</span>
-        <span className={`mt-0.5 hidden text-xs font-medium sm:block ${light ? 'text-leaf-200' : 'text-muted'}`}>Votre gaz, plus proche.</span>
-      </span>
+    <Link to="/" aria-label="BON GAZ - Accueil">
+      <img
+        src={`${import.meta.env.BASE_URL}logo1.jpeg`}
+        alt="Logo BON GAZ"
+        className="h-12 w-auto max-w-[180px] object-contain"
+      />
     </Link>
   );
 }
+
 
 const roleHome: Record<string, string> = {
   depot: '/depot', fournisseur: '/fournisseur', chauffeur: '/chauffeur', admin: '/admin', client: '/profil',
