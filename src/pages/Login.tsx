@@ -21,7 +21,7 @@ const roleHome: Record<string, string> = {
 };
 
 export default function Login() {
-  const { signIn } = useAuth();
+  const { signIn, resendConfirmation } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
   const location = useLocation() as { state?: { next?: string } };
@@ -30,6 +30,8 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [confirmationNotice, setConfirmationNotice] = useState<string | null>(null);
 
   const submit = async (e: React.FormEvent, overrideEmail?: string, overridePassword?: string) => {
     e.preventDefault();
@@ -39,6 +41,7 @@ export default function Login() {
     if (!pw) { setError('Mot de passe requis.'); return; }
     setLoading(true);
     setError(null);
+    setConfirmationNotice(null);
     try {
       await signIn(em, pw);
       toast('Connexion réussie', 'success');
@@ -47,9 +50,25 @@ export default function Login() {
       const next = location.state?.next || (queryNext && queryNext.startsWith('/') && !queryNext.startsWith('//') ? queryNext : undefined);
       navigate(next || '/profil');
     } catch (err) {
-      setError((err as Error).message);
+      const message = (err as Error).message;
+      setError(message === 'EMAIL_NOT_CONFIRMED' ? 'Ton adresse e-mail n’est pas encore confirmée. Renvoie le lien de confirmation ci-dessous, puis clique dessus dans ta boîte mail.' : message);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const resendEmail = async () => {
+    if (!validEmail(email)) { setError('Saisis d’abord une adresse e-mail valide.'); return; }
+    setResending(true);
+    setConfirmationNotice(null);
+    try {
+      await resendConfirmation(email);
+      setConfirmationNotice('Un nouveau lien de confirmation vient d’être envoyé. Vérifie aussi les dossiers Spam et Promotions.');
+      setError(null);
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setResending(false);
     }
   };
 
@@ -63,7 +82,13 @@ export default function Login() {
         <form onSubmit={(e) => submit(e)} className="mt-6 space-y-4" noValidate>
           <TextInput label="Email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="vous@exemple.ci" autoComplete="email" />
           <TextInput label="Mot de passe" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" autoComplete="current-password" />
-          {error && <p className="err">{error}</p>}
+          {error && <p className="err" role="alert">{error}</p>}
+          {error?.includes('pas encore confirmée') && (
+            <button type="button" onClick={resendEmail} disabled={resending || loading} className="w-full text-left text-sm font-semibold text-forest-700 underline disabled:opacity-50">
+              {resending ? 'Envoi du lien…' : 'Renvoyer l’e-mail de confirmation'}
+            </button>
+          )}
+          {confirmationNotice && <p className="rounded-xl bg-leaf-50 px-4 py-3 text-sm text-forest-800" role="status">{confirmationNotice}</p>}
           <button className="btn btn-primary btn-lg w-full" disabled={loading}>{loading ? 'Connexion…' : 'Se connecter'}</button>
         </form>
 
