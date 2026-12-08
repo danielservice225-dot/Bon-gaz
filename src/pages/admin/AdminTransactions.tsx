@@ -22,7 +22,7 @@ export default function AdminTransactions() {
   return (
     <div>
       <h1 className="font-display text-2xl font-extrabold">Transactions</h1>
-      <p className="mt-1 text-sm text-muted">Paiements, commissions et abonnements. Les paiements mobile money réels restent à configurer : les entrées correspondantes sont marquées DEMO.</p>
+      <p className="mt-1 text-sm text-muted">Historique des règlements et mouvements financiers enregistrés sur la plateforme.</p>
 
       <div className="mt-5 grid gap-4 sm:grid-cols-3">
         <div className="card p-4"><p className="text-xs font-semibold uppercase text-muted">Encaissé (payé)</p><p className="mt-1 font-display text-xl font-extrabold text-forest-700">{formatXOF(paid)}</p></div>
@@ -36,7 +36,7 @@ export default function AdminTransactions() {
         ) : (
           <div className="overflow-x-auto scroll-thin">
             <table className="table-bon">
-              <thead><tr><th>Réf.</th><th>Type</th><th>Moyen</th><th>Montant</th><th>Statut</th><th>Date</th><th>DEMO</th></tr></thead>
+              <thead><tr><th>Réf.</th><th>Type</th><th>Moyen</th><th>Montant</th><th>Statut</th><th>Date</th></tr></thead>
               <tbody>
                 {tx.map((t) => (
                   <tr key={t.id}>
@@ -46,7 +46,6 @@ export default function AdminTransactions() {
                     <td className="font-semibold">{formatXOF(t.amount)}</td>
                     <td><StatusBadge status={t.status} kind="tx" /> {t.status === 'en_attente' && <span className="ml-1.5 text-[10px] text-muted">{TX_STATUS_META[t.status]?.label}</span>}</td>
                     <td className="text-muted">{dateFr(t.created_at, true)}</td>
-                    <td>{t.is_demo && <span className="badge badge-gray">DEMO</span>}</td>
                   </tr>
                 ))}
               </tbody>
