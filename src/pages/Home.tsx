@@ -88,81 +88,77 @@ export default function Home() {
 
   return (
     <div>
-      {/* ===== HERO ===== */}
-      <section className="relative overflow-hidden bg-forest-950">
-        <div className="absolute inset-0 bg-gradient-to-b from-forest-950/80 via-forest-950/85 to-forest-950 lg:bg-gradient-to-r lg:from-forest-950 lg:via-forest-950/85 lg:to-forest-900/40" />
-        <div className="page relative py-10 sm:py-16 lg:py-20">
-          <div className="max-w-2xl">
-            <div className="mb-5 flex w-full items-center justify-center sm:justify-start">
-              <img
-                src="https://cdn.bestsuppliers.com/seo_products_img/bd19012098196jldy/708a55dded4736e89bfe3c927bd7d6f3.png%21/rotate/180"
-                alt="Photo promotionnelle de deux bouteilles de gaz butane BON GAZ dans un cadre extérieur"
-                className="h-44 w-full max-w-md rounded-2xl bg-white p-2 object-contain object-center shadow-lg sm:h-52 sm:object-left lg:h-60"
-                loading="eager"
-                fetchPriority="high"
-                referrerPolicy="no-referrer"
-              />
-            </div>
-            <h1 className="text-[2rem] font-extrabold leading-[1.1] text-white sm:text-5xl">
-              Trouvez votre gaz en quelques clics.
+      {/* ===== HERO BON GAZ : composition publicitaire responsive ===== */}
+      <section className="bon-hero relative isolate overflow-hidden bg-forest-950 text-white">
+        <div className="bon-hero-photo absolute inset-0 -z-20">
+          <img
+            src="https://cdn.bestsuppliers.com/seo_products_img/bd19012098196jldy/708a55dded4736e89bfe3c927bd7d6f3.png%21/rotate/180"
+            alt="Bouteilles de gaz butane bleues BON GAZ"
+            className="h-full w-full object-cover object-[68%_center]"
+            loading="eager"
+            fetchPriority="high"
+            referrerPolicy="no-referrer"
+          />
+        </div>
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#032619] via-[#032619]/90 to-[#032619]/25" />
+        <div className="page relative py-8 sm:py-12 lg:py-16">
+          <div className="bon-hero-copy max-w-xl">
+            <span className="mb-4 inline-flex items-center rounded-full border border-orange-200/40 bg-orange-100 px-3 py-1.5 text-xs font-extrabold text-orange-900 shadow-sm sm:text-sm">
+              🇨🇮 Marketplace nationale du gaz butane
+            </span>
+            <h1 className="max-w-[18ch] text-[2.15rem] font-extrabold leading-[1.04] tracking-tight text-white sm:text-5xl lg:text-6xl">
+              Trouvez votre <span className="text-[#ff941f]">gaz</span> en quelques clics.
             </h1>
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-leaf-100/90 sm:text-lg">
+            <p className="mt-4 max-w-md text-base leading-relaxed text-white/90 sm:text-lg lg:text-xl">
               Comparez les prix, trouvez les dépôts près de chez vous et faites-vous livrer votre bouteille à domicile.
             </p>
-
-            <div className="mt-6 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-              <Link
-                to="/recherche"
-                className="btn btn-accent min-h-12 w-full justify-center px-6 text-base font-bold shadow-lg sm:w-auto"
-              >
-                <ShoppingBag size={19} /> Commander
+            <div className="mt-6 flex w-full flex-col gap-2.5 sm:max-w-md sm:flex-row">
+              <Link to="/recherche" className="btn btn-accent min-h-14 w-full justify-center rounded-2xl px-5 text-lg font-extrabold shadow-xl sm:flex-1">
+                <ShoppingBag size={22} /> Commander
               </Link>
-              <Link
-                to="/connexion"
-                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/35 bg-white/10 px-6 text-base font-bold text-white transition-colors hover:bg-white/20 sm:w-auto"
-              >
+              <Link to="/connexion" className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border-2 border-white/80 bg-forest-950/55 px-5 text-base font-bold text-white shadow-lg transition hover:bg-white/10 sm:min-h-14 sm:w-auto sm:min-w-40">
                 Connexion
               </Link>
             </div>
-
-            <form
-              onSubmit={(e) => { e.preventDefault(); search(); }}
-              className="mt-7 rounded-2xl bg-white p-4 shadow-2xl sm:p-5"
-              aria-label="Rechercher du gaz"
-            >
-              <div className="grid gap-3 sm:grid-cols-2">
-                <label className="block">
-                  <span className="label">Ville</span>
-                  <select className="input" value={ville} onChange={(e) => setVille(e.target.value)}>
-                    <option value="">Toutes les villes</option>
-                    {cities.map((c) => <option key={c} value={c}>{c}</option>)}
-                  </select>
-                </label>
-                <label className="block">
-                  <span className="label">Quartier ou commune</span>
-                  <input className="input" placeholder="Ex : Angré, Yopougon, Bouaké" value={quartier} onChange={(e) => setQuartier(e.target.value)} />
-                </label>
-              </div>
-              <button type="submit" className="btn btn-accent btn-lg mt-4 w-full">
-                <SearchIcon size={19} /> Trouver mon gaz
-              </button>
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-                <button type="button" onClick={request} disabled={geoLoading} className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-forest-700 hover:underline disabled:opacity-60">
-                  <Crosshair size={16} className={geoLoading ? 'animate-pulse' : ''} />
-                  {pos ? 'Position détectée' : geoLoading ? 'Localisation en cours…' : 'Utiliser ma position'}
-                </button>
-                {pos && <p className="text-xs text-muted">Distances à vol d'oiseau depuis vous.</p>}
-              </div>
-            </form>
-
-            {!loading && !error && depots.length > 0 && (
-              <dl className="mt-8 grid max-w-md grid-cols-3 gap-4 text-white">
-                <div className="flex flex-col"><dt className="order-2 text-xs text-leaf-100/80">dépôts</dt><dd className="font-display text-2xl font-extrabold text-leaf-300">{depots.length}</dd></div>
-                <div className="flex flex-col"><dt className="order-2 text-xs text-leaf-100/80">offres comparées</dt><dd className="font-display text-2xl font-extrabold text-leaf-300">{offers.length}</dd></div>
-                <div className="flex flex-col"><dt className="order-2 text-xs text-leaf-100/80">produits</dt><dd className="font-display text-2xl font-extrabold text-leaf-300">{new Set(offers.map((o) => o.product_id)).size}</dd></div>
-              </dl>
-            )}
           </div>
+
+          <form
+            onSubmit={(e) => { e.preventDefault(); search(); }}
+            className="bon-search mt-7 rounded-2xl bg-white p-4 text-ink shadow-2xl sm:mt-9 sm:p-6"
+            aria-label="Rechercher du gaz"
+          >
+            <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
+              <label className="block min-w-0">
+                <span className="label">Ville</span>
+                <select className="input" value={ville} onChange={(e) => setVille(e.target.value)}>
+                  <option value="">Toutes les villes</option>
+                  {cities.map((c) => <option key={c} value={c}>{c}</option>)}
+                </select>
+              </label>
+              <label className="block min-w-0">
+                <span className="label">Quartier ou commune</span>
+                <input className="input" placeholder="Ex : Angré, Yopougon, Bouaké" value={quartier} onChange={(e) => setQuartier(e.target.value)} />
+              </label>
+            </div>
+            <button type="submit" className="btn btn-accent btn-lg mt-4 w-full">
+              <SearchIcon size={20} /> Trouver mon gaz
+            </button>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+              <button type="button" onClick={request} disabled={geoLoading} className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-forest-700 hover:underline disabled:opacity-60">
+                <Crosshair size={16} className={geoLoading ? 'animate-pulse' : ''} />
+                {pos ? 'Position détectée' : geoLoading ? 'Localisation en cours…' : 'Utiliser ma position'}
+              </button>
+              {pos && <p className="text-xs text-muted">Distances à vol d'oiseau depuis vous.</p>}
+            </div>
+          </form>
+
+          {!loading && !error && depots.length > 0 && (
+            <dl className="mt-7 grid max-w-md grid-cols-3 gap-4 text-white">
+              <div className="flex flex-col"><dt className="order-2 text-xs text-leaf-100/80">dépôts</dt><dd className="font-display text-2xl font-extrabold text-leaf-300">{depots.length}</dd></div>
+              <div className="flex flex-col"><dt className="order-2 text-xs text-leaf-100/80">offres comparées</dt><dd className="font-display text-2xl font-extrabold text-leaf-300">{offers.length}</dd></div>
+              <div className="flex flex-col"><dt className="order-2 text-xs text-leaf-100/80">produits</dt><dd className="font-display text-2xl font-extrabold text-leaf-300">{new Set(offers.map((o) => o.product_id)).size}</dd></div>
+            </dl>
+          )}
         </div>
       </section>
 
