@@ -28,6 +28,33 @@ export default async function handler(req, res) {
           .single();
         if (ins.error) throw ins.error;
         profile = ins.data;
+
+      // Création idempotente de la fiche dépôt après le provisionnement du compte.
+      // Les métadonnées Supabase permettent de terminer l'opération après confirmation email.
+      if (profile?.role === 'depot') {
+        const existingDepot = await getMyDepot({ user });
+        const metadata = user.user_metadata || {};
+        const depotName = String(body.depot_name || metadata.depot_name || '').trim();
+        const city = String(body.city || metadata.city || '').trim();
+        if (!existingDepot && depotName.length >= 3 && city) {
+          const { error: depotError } = await supabase.from('depots').insert({
+            owner_id: user.id,
+            owner_email: user.email,
+            name: depotName.slice(0, 120),
+            city: city.slice(0, 80),
+            commune: String(body.depot_commune || metadata.depot_commune || '').slice(0, 80) || null,
+            quartier: String(body.depot_quartier || metadata.depot_quartier || '').slice(0, 120) || null,
+            address: String(body.depot_address || metadata.depot_address || '').slice(0, 200) || null,
+            phone: String(body.phone || metadata.phone || '').slice(0, 30) || null,
+            opening_hours: String(body.depot_opening_hours || metadata.depot_opening_hours || '').slice(0, 120) || null,
+            lat: 0,
+            lng: 0,
+            is_verified: false,
+            is_demo: false,
+          });
+          if (depotError) throw depotError;
+        }
+      }
       } else if (body.role && profile.role === 'client' && user.user_metadata?.role === body.role) {
         // Attribution du rôle choisi à l'inscription, uniquement si le profil
         // vient d'être provisionné avec le rôle par défaut (compte récent).
