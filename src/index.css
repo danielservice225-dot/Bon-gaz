@@ -316,3 +316,25 @@ img { max-inline-size: 100%; }
   .bon-hero .btn { min-height: 3rem; font-size: .92rem; }
   .section-title { font-size: 1.2rem; }
 }
+
+
+/* Sur téléphone, montrer réellement la photo des bouteilles derrière le contenu */
+@media (max-width: 639px) {
+  .bon-hero { position: relative; }
+  .bon-hero-photo { inset: 0; opacity: 1; }
+  .bon-hero-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 72% center;
+  }
+  .bon-hero-overlay {
+    background: linear-gradient(
+      180deg,
+      rgba(3, 38, 25, .48) 0%,
+      rgba(3, 38, 25, .68) 38%,
+      rgba(3, 38, 25, .94) 72%,
+      #032619 100%
+    );
+  }
+}
