@@ -5,12 +5,12 @@ const CONTENT: Record<string, { title: string; icon: React.ReactNode; intro: str
   conditions: {
     title: 'Conditions générales',
     icon: <ShieldCheck size={26} />,
-    intro: "Les présentes conditions encadrent l'utilisation de la plateforme BON GAZ en Côte d'Ivoire. Version de démonstration.",
+    intro: "Les présentes conditions encadrent l'utilisation de la plateforme BON GAZ en Côte d'Ivoire.",
     sections: [
       { h: '1. Objet', p: "BON GAZ est une marketplace qui met en relation des particuliers, des dépôts de gaz butane, des fournisseurs, des transporteurs et des administrateurs. La plateforme n'est pas propriétaire des bouteilles vendues : les offres proviennent des dépôts partenaires." },
-      { h: '2. Comptes et rôles', p: "Chaque utilisateur dispose d'un compte à rôle unique (client, dépôt, fournisseur, chauffeur, administrateur). Les dépôts et fournisseurs peuvent demander la vérification de leur compte ; les données de démonstration portent la mention DEMO." },
+      { h: '2. Comptes et rôles', p: "Chaque utilisateur dispose d'un compte à rôle unique (client, dépôt, fournisseur, chauffeur, administrateur). Les dépôts et fournisseurs peuvent demander la vérification de leur compte ; les demandes de vérification sont examinées par l'équipe BON GAZ." },
       { h: '3. Commandes et prix', p: "Les prix sont fixés par les dépôts. La commande devient ferme après confirmation par le dépôt. Les stocks sont réservés à la commande et restitués en cas d'annulation." },
-      { h: '4. Paiements', p: "Les moyens de paiement affichés (Orange Money, MTN MoMo, Moov Money, Wave, paiement à la livraison) ne sont pas encore connectés à des passerelles réelles. Aucun débit n'est effectué tant que les intégrations ne sont pas configurées et autorisées." },
+      { h: '4. Paiements', p: "Le paiement est effectué directement auprès du dépôt au moment de la livraison ou du retrait. Les paiements numériques seront proposés uniquement après activation de passerelles agréées." },
       { h: '5. Livraison et GPS', p: "Les étapes de livraison sont horodatées par les dépôts et les chauffeurs. Les positions cartographiques proviennent exclusivement des appareils des chauffeurs autorisés partageant leur position — aucune position simulée n'est présentée comme réelle." },
       { h: '6. Responsabilité', p: "La manipulation du gaz butane doit respecter les consignes de sécurité. BON GAZ ne saurait être tenu responsable des incidents liés à l'usage des bouteilles." },
     ],
@@ -33,10 +33,10 @@ const CONTENT: Record<string, { title: string; icon: React.ReactNode; intro: str
     intro: 'Questions fréquentes et canaux de support.',
     sections: [
       { h: 'Comment trouver du gaz près de moi ?', p: "Ouvrez « Trouver du gaz », activez la géolocalisation ou choisissez votre ville, puis comparez les offres : prix, distance, disponibilité réelle, livraison et fraîcheur des informations." },
-      { h: 'Comment suivre ma commande ?', p: "Depuis « Suivre une commande », saisissez votre référence (ex : CMD-DEMO-7D41). Vous voyez les étapes du dépôt, puis du transport avec la position du camion si le chauffeur partage son GPS." },
+      { h: 'Comment suivre ma commande ?', p: "Depuis « Suivre une commande », saisissez votre référence (ex : la référence communiquée après validation de la commande). Vous voyez les étapes du dépôt, puis du transport avec la position du camion si le chauffeur partage son GPS." },
       { h: 'Les paiements mobile money fonctionnent-ils ?', p: "Non, pas encore : les connecteurs Orange Money, MTN MoMo, Moov Money et Wave restent à configurer. Aucun montant n'est débité." },
       { h: 'Je suis dépôt ou fournisseur, comment rejoindre la plateforme ?', p: "Créez un compte avec le rôle correspondant depuis la page d'inscription, puis renseignez les informations de votre dépôt ou de votre entreprise. La vérification est assurée par l'équipe d'administration." },
-      { h: 'Contact', p: "Email : assistance@bongaz.ci (canal en cours d'activation). Téléphone : à configurer par l'équipe d'exploitation." },
+      { h: 'Contact', p: "Les coordonnées du service client seront publiées dès leur validation officielle." },
     ],
   },
 };
