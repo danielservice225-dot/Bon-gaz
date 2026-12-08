@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { UserRound, Store, Building2, Truck, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
@@ -7,7 +7,7 @@ import { validEmail, validPhoneCI, cx } from '../lib/utils';
 import { TextInput, SelectInput } from '../components/Field';
 import type { Role } from '../lib/types';
 
-const ROLES = [
+const ROLES: { id: Role; icon: ReactNode; title: string; desc: string }[] = [
   { id: 'client', icon: <UserRound size={20} />, title: 'Client', desc: 'Commander du gaz et suivre mes livraisons' },
   { id: 'depot', icon: <Store size={20} />, title: 'Dépôt de gaz', desc: 'Vendre, gérer stock et commandes' },
   { id: 'fournisseur', icon: <Building2 size={20} />, title: 'Fournisseur', desc: 'Approvisionner les dépôts, gérer la flotte' },
