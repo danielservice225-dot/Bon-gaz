@@ -92,7 +92,7 @@ export default function Home() {
       <section className="bon-hero relative isolate overflow-hidden bg-forest-950 text-white">
         <div className="bon-hero-photo absolute inset-0 -z-20">
           <img
-            src="https://cdn.bestsuppliers.com/seo_products_img/bd19012098196jldy/708a55dded4736e89bfe3c927bd7d6f3.png%21/rotate/180"
+            src={`${import.meta.env.BASE_URL}images/bon-gaz-real-photo.svg`}
             alt="Bouteilles de gaz butane bleues BON GAZ"
             className="h-full w-full object-cover object-[68%_center]"
             loading="eager"
