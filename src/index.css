@@ -248,7 +248,7 @@ iframe, video, canvas { max-width: 100%; }
 .bon-search { position: relative; z-index: 2; }
 @media (max-width: 639px) {
   .bon-hero-photo { opacity: 1; }
-  .bon-hero-photo img { object-position: 70% center; }
+  .bon-hero-photo img { object-position: right center; }
   .bon-hero-copy { max-width: 23rem; }
   .bon-hero-copy h1 { text-shadow: 0 2px 12px rgba(0,0,0,.28); }
   .bon-hero-copy p { text-shadow: 0 1px 8px rgba(0,0,0,.35); }
