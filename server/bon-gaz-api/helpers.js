@@ -7,7 +7,6 @@ const DEMO_ROLE_BY_EMAIL = {
   'depot2@bongaz.ci': 'depot',
   'fournisseur@bongaz.ci': 'fournisseur',
   'chauffeur@bongaz.ci': 'chauffeur',
-  'admin@bongaz.ci': 'admin',
 };
 
 const ASSIGNABLE_ROLES = ['client', 'depot', 'fournisseur', 'chauffeur'];
@@ -44,7 +43,8 @@ export async function getAuth(req) {
   if (error || !data?.user) return null;
   const user = data.user;
 
-  const { data: profile } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle();
+  const { data: profile, error: profileError } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle();
+  if (profileError) throw profileError;
   if (profile) return { user, profile };
 
   // Provisionnement automatique à la première connexion.
@@ -60,7 +60,16 @@ export async function getAuth(req) {
     })
     .select()
     .single();
-  return { user, profile: ins.data || null };
+  if (ins.error) {
+    // Deux requêtes de première connexion peuvent tenter le provisionnement ensemble.
+    if (ins.error.code === '23505') {
+      const retry = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle();
+      if (retry.error) throw retry.error;
+      if (retry.data) return { user, profile: retry.data };
+    }
+    throw ins.error;
+  }
+  return { user, profile: ins.data };
 }
 
 /** Dépôt géré par l'utilisateur courant (par owner_id ou owner_email). */
