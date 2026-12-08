@@ -31,6 +31,11 @@ jobs:
       - name: Install frontend dependencies
         run: npm install --no-audit --no-fund
 
+      - name: Check server API JavaScript syntax
+        run: |
+          node --check 'api/[...path].js'
+          find server/bon-gaz-api -name '*.js' -print0 | xargs -0 -n1 node --check
+
       - name: Run frontend unit tests
         run: npm test
 
