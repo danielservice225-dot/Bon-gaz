@@ -5,6 +5,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import { validEmail, validPhoneCI, cx } from '../lib/utils';
 import { TextInput, SelectInput } from '../components/Field';
+import type { Role } from '../lib/types';
 
 const ROLES = [
   { id: 'client', icon: <UserRound size={20} />, title: 'Client', desc: 'Commander du gaz et suivre mes livraisons' },
@@ -42,7 +43,7 @@ export default function Signup() {
 
     setLoading(true);
     try {
-      const msg = await signUp({ email: form.email, password: form.password, full_name: form.full_name, phone: form.phone, role: role as 'client', city: form.city, ...(role === 'depot' ? { depot: { name: form.depot_name.trim(), commune: form.commune.trim(), quartier: form.quartier.trim(), address: form.address.trim(), opening_hours: form.opening_hours.trim() } } : {}) });
+      const msg = await signUp({ email: form.email, password: form.password, full_name: form.full_name, phone: form.phone, role: role as Role, city: form.city, ...(role === 'depot' ? { depot: { name: form.depot_name.trim(), commune: form.commune.trim(), quartier: form.quartier.trim(), address: form.address.trim(), opening_hours: form.opening_hours.trim() } } : {}) });
       toast('Compte créé', 'success');
       if (msg) setNotice(msg);
       else navigate(role === 'client' ? '/profil' : role === 'depot' ? '/depot' : role === 'fournisseur' ? '/fournisseur' : '/chauffeur');
