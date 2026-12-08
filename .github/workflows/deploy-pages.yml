@@ -31,6 +31,9 @@ jobs:
       - name: Install frontend dependencies
         run: npm install --no-audit --no-fund
 
+      - name: Run frontend unit tests
+        run: npm test
+
       - name: Build frontend only
         env:
           # Temporary valid values let the frontend bundle build before Supabase is configured.
