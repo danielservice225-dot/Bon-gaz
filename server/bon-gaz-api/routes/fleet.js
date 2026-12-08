@@ -11,10 +11,13 @@ export default async function handler(req, res) {
 
   try {
     if (req.method === 'GET') {
-      const { data: trucks } = await supabase.from('trucks').select('*').eq('supplier_id', mine.id).order('created_at');
-      const { data: drivers } = await supabase
-        .from('profiles').select('id, full_name, email, phone, city, is_active, supplier_id')
-        .eq('role', 'chauffeur').or(`supplier_id.eq.${mine.id},supplier_id.is.null`).limit(100);
+      let trucksQuery = supabase.from('trucks').select('*').order('created_at');
+      let driversQuery = supabase.from('profiles').select('id, full_name, email, phone, city, is_active, supplier_id').eq('role', 'chauffeur').limit(100);
+      if (ctx.profile.role !== 'admin') {
+        trucksQuery = trucksQuery.eq('supplier_id', mine.id);
+        driversQuery = driversQuery.or(`supplier_id.eq.${mine.id},supplier_id.is.null`);
+      }
+      const [{ data: trucks }, { data: drivers }] = await Promise.all([trucksQuery, driversQuery]);
       return res.status(200).json({ trucks: trucks || [], drivers: drivers || [], supplier: mine });
     }
 
@@ -38,16 +41,19 @@ export default async function handler(req, res) {
       if (b.action === 'link_driver') {
         const email = String(b.email || '').trim().toLowerCase();
         if (!email) return bad(res, 'Email du chauffeur requis.');
-        const { data: prof } = await supabase.from('profiles').select('id, role, email').eq('email', email).maybeSingle();
+        if (ctx.profile.role !== 'fournisseur') return bad(res, 'Action réservée aux fournisseurs.', 403);
+        const { data: prof } = await supabase.from('profiles').select('id, role, email, supplier_id').eq('email', email).maybeSingle();
         if (!prof) return bad(res, "Aucun compte BON GAZ avec cet email. Le chauffeur doit d'abord s'inscrire.", 404);
         if (prof.role !== 'chauffeur') return bad(res, "Ce compte n'a pas le rôle chauffeur.");
+        if (prof.supplier_id && prof.supplier_id !== mine.id) return bad(res, 'Ce chauffeur est déjà rattaché à une autre entreprise.', 409);
         const { error } = await supabase.from('profiles').update({ supplier_id: mine.id }).eq('id', prof.id);
         if (error) throw error;
         await notifyUser({ userId: prof.id, title: 'Chauffeur lié à une entreprise', body: `Vous êtes maintenant rattaché à ${mine.name}.`, link: '/chauffeur', type: 'info' });
         return res.status(200).json({ ok: true });
       }
       if (b.action === 'unlink_driver') {
-        const { error } = await supabase.from('profiles').update({ supplier_id: null }).eq('id', b.profile_id).eq('role', 'chauffeur');
+        if (ctx.profile.role !== 'fournisseur' || !b.profile_id) return bad(res, 'Action réservée aux fournisseurs.', 403);
+        const { error } = await supabase.from('profiles').update({ supplier_id: null }).eq('id', b.profile_id).eq('role', 'chauffeur').eq('supplier_id', mine.id);
         if (error) throw error;
         return res.status(200).json({ ok: true });
       }
@@ -62,7 +68,13 @@ export default async function handler(req, res) {
       if (b.model !== undefined) upd.model = b.model ? String(b.model).slice(0, 60) : null;
       if (b.capacity_kg !== undefined) upd.capacity_kg = b.capacity_kg != null ? Number(b.capacity_kg) : null;
       if (b.status && ['disponible', 'en_mission', 'maintenance'].includes(b.status)) upd.status = b.status;
-      if (b.driver_id !== undefined) upd.driver_id = b.driver_id || null;
+      if (b.driver_id !== undefined) {
+        if (b.driver_id) {
+          const { data: driver } = await supabase.from('profiles').select('id, role, supplier_id, is_active').eq('id', b.driver_id).maybeSingle();
+          if (!driver || driver.role !== 'chauffeur' || !driver.is_active || driver.supplier_id !== truck.supplier_id) return bad(res, 'Chauffeur invalide ou non rattaché à cette entreprise.', 400);
+        }
+        upd.driver_id = b.driver_id || null;
+      }
       const { data, error } = await supabase.from('trucks').update(upd).eq('id', truck.id).select().single();
       if (error) throw error;
       return res.status(200).json(data);
