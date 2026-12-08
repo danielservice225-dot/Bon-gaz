@@ -84,13 +84,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signUp = useCallback(async (d: { email: string; password: string; full_name: string; phone: string; role: Role; city?: string; depot?: { name: string; commune?: string; quartier?: string; address?: string; opening_hours?: string }; supplier?: { name: string; address?: string; contact_email?: string } }) => {
+    const normalizedEmail = d.email.trim().toLowerCase();
     const { data, error } = await supabase.auth.signUp({
-      email: d.email,
+      email: normalizedEmail,
       password: d.password,
       options: { data: { full_name: d.full_name, phone: d.phone, role: d.role, city: d.city || '', ...(d.depot ? { depot_name: d.depot.name, depot_commune: d.depot.commune || '', depot_quartier: d.depot.quartier || '', depot_address: d.depot.address || '', depot_opening_hours: d.depot.opening_hours || '' } : {}), ...(d.supplier ? { supplier_name: d.supplier.name, supplier_address: d.supplier.address || '', supplier_contact_email: d.supplier.contact_email || '' } : {}) } },
     });
     if (error) throw new Error(
       error.message.includes('already registered') ? 'Un compte existe déjà avec cet email.'
+        : /email_address_invalid|invalid email/i.test(error.message) ? 'Supabase refuse cette adresse e-mail. Vérifiez son orthographe et utilisez une adresse réelle accessible.'
         : /rate limit|too many requests|429/i.test(error.message) ? 'Trop de demandes d’inscription. Attendez quelques minutes avant de réessayer.'
         : error.message
     );
