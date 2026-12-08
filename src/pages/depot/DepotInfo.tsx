@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Crosshair, BadgeCheck, Upload, Save, Crown, Clock, Store } from 'lucide-react';
+import { Crosshair, BadgeCheck, Upload, Save, Store } from 'lucide-react';
 import { api } from '../../lib/api';
-import type { Depot, Plan, Subscription } from '../../lib/types';
-import { formatXOF, cx } from '../../lib/utils';
+import type { Depot } from '../../lib/types';
+
 import { TextInput, TextArea } from '../../components/Field';
 import { FullLoader, ErrorBox } from '../../components/Feedback';
 import { useToast } from '../../contexts/ToastContext';
@@ -19,9 +19,6 @@ export default function DepotInfo() {
   const [form, setForm] = useState<Record<string, string>>({});
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [geoLoading, setGeoLoading] = useState(false);
-  const [plans, setPlans] = useState<Plan[]>([]);
-  const [sub, setSub] = useState<Subscription | null>(null);
-  const [subBusy, setSubBusy] = useState(false);
 
   const load = async () => {
     setLoading(true);
@@ -35,9 +32,6 @@ export default function DepotInfo() {
         opening_hours: prof.depot.opening_hours || '', description: prof.depot.description || '',
       });
       setCoords({ lat: prof.depot.lat, lng: prof.depot.lng });
-      const subRes = await api<{ plans: Plan[]; subscription: Subscription | null }>('/subscriptions');
-      setPlans(subRes.plans || []);
-      setSub(subRes.subscription);
       setError(null);
     } catch (e) {
       setError((e as Error).message);
@@ -96,19 +90,6 @@ export default function DepotInfo() {
     }
   };
 
-  const subscribe = async (plan: Plan) => {
-    setSubBusy(true);
-    try {
-      const res = await api<{ notice: string }>('/subscriptions', { method: 'POST', body: { plan_id: plan.id } });
-      toast(res.notice, 'info');
-      load();
-    } catch (e) {
-      toast((e as Error).message, 'error');
-    } finally {
-      setSubBusy(false);
-    }
-  };
-
   if (loading) return <FullLoader label="Chargement du dépôt…" />;
   if (error || !depot) return <ErrorBox message={error || 'Dépôt introuvable.'} onRetry={load} />;
 
@@ -117,11 +98,10 @@ export default function DepotInfo() {
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="font-display text-2xl font-extrabold">Mon dépôt</h1>
-          <p className="mt-1 max-w-2xl text-sm text-muted">Gérez les informations visibles par les clients, votre localisation et votre abonnement.</p>
+          <p className="mt-1 max-w-2xl text-sm text-muted">Gérez les informations visibles par les clients et la localisation de votre dépôt.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
         {depot.is_verified ? <span className="badge badge-green"><BadgeCheck size={12} /> Vérifié par BON GAZ</span> : <span className="badge badge-orange">En attente de vérification</span>}
-        {depot.is_demo && <span className="badge badge-gray">Données DEMO</span>}
         </div>
       </div>
 
@@ -150,8 +130,8 @@ export default function DepotInfo() {
           <TextInput label="Commune" value={form.commune} onChange={(e) => set('commune', e.target.value)} />
           <TextInput label="Quartier" value={form.quartier} onChange={(e) => set('quartier', e.target.value)} />
           <TextInput label="Adresse" value={form.address} onChange={(e) => set('address', e.target.value)} />
-          <TextInput label="Horaires d'ouverture" value={form.opening_hours} onChange={(e) => set('opening_hours', e.target.value)} placeholder="Lun–Sam : 8h–19h" />
-          <div className="sm:col-span-2"><TextArea label="Description" value={form.description} onChange={(e) => set('description', e.target.value)} placeholder="Spécialités, zone de livraison…" /></div>
+          <TextInput label="Horaires d'ouverture" value={form.opening_hours} onChange={(e) => set('opening_hours', e.target.value)} placeholder="Horaires d’ouverture du dépôt" />
+          <div className="sm:col-span-2"><TextArea label="Description" value={form.description} onChange={(e) => set('description', e.target.value)} placeholder="Présentez votre dépôt et votre zone de livraison" /></div>
         </div>
         <div className="mt-4 rounded-xl bg-mist p-4">
           <p className="text-sm font-semibold">Coordonnées GPS du dépôt</p>
@@ -164,27 +144,8 @@ export default function DepotInfo() {
       </div>
 
       <div className="card mt-6 p-5">
-        <p className="flex items-center gap-2 font-display font-bold"><Crown size={18} className="text-flame-600" /> Abonnement</p>
-        {sub && (
-          <p className="mt-2 flex items-center gap-2 rounded-xl bg-leaf-50 px-4 py-2.5 text-sm text-forest-800">
-            <Clock size={15} /> Formule actuelle : <strong>{sub.plan}</strong> — {formatXOF(sub.amount)} · jusqu'au {new Date(sub.ends_at || '').toLocaleDateString('fr-FR')}
-          </p>
-        )}
-        <div className="mt-4 grid gap-3 sm:grid-cols-3">
-          {plans.map((p) => (
-            <div key={p.id} className={cx('rounded-xl border-2 p-4', sub?.plan === p.name ? 'border-forest-600 bg-leaf-50' : 'border-line')}>
-              <p className="font-display font-bold">{p.name}</p>
-              <p className="mt-1 text-lg font-extrabold text-forest-700">{p.price === 0 ? 'Gratuit' : formatXOF(p.price)}<span className="text-xs font-normal text-muted">{p.price ? ' /mois' : ''}</span></p>
-              <ul className="mt-2 space-y-1 text-xs text-muted">
-                {(p.features || []).map((f, i) => <li key={i}>· {f}</li>)}
-              </ul>
-              <button onClick={() => subscribe(p)} disabled={subBusy} className={cx('btn btn-sm mt-3 w-full', sub?.plan === p.name ? 'btn-ghost' : 'btn-primary')}>
-                {sub?.plan === p.name ? 'Formule actuelle' : 'Souscrire'}
-              </button>
-            </div>
-          ))}
-        </div>
-        <p className="mt-3 text-xs text-muted">La facturation réelle des abonnements nécessite un connecteur de paiement — souscription enregistrée en démonstration.</p>
+        <p className="font-display font-bold">Services professionnels</p>
+        <p className="mt-1 text-sm text-muted">Les conditions commerciales et les éventuels abonnements seront publiés après validation des tarifs et des moyens de règlement.</p>
       </div>
     </div>
   );
