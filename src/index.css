@@ -271,7 +271,6 @@ iframe, video, canvas { max-width: 100%; }
 .grid > *, .flex > * { min-width: 0; }
 a, button { -webkit-tap-highlight-color: transparent; }
 button, [role="button"], a { touch-action: manipulation; }
-img, video, iframe { height: auto; }
 img { max-inline-size: 100%; }
 
 @media (max-width: 639px) {
