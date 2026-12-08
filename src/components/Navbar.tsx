@@ -31,13 +31,14 @@ function useIsActive() {
 
 export function Logo({ light = false }: { light?: boolean }) {
   return (
-    <Link to="/" aria-label="BON GAZ - Accueil">
+    <Link to="/" aria-label="BON GAZ - Accueil" className="flex h-20 w-16 shrink-0 items-center justify-center">
       <img
-        src={`${import.meta.env.BASE_URL}icone-header.svg`}
+        src={`${import.meta.env.BASE_URL}icone-header.svg?v=2`}
         alt="BON GAZ"
-        width={40}
-        height={56}
-        className="h-14 w-10 shrink-0 object-contain"
+        width={64}
+        height={76}
+        className="h-[76px] w-16 shrink-0 object-contain"
+        fetchPriority="high"
       />
     </Link>
   );
@@ -83,7 +84,7 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4">
+      <div className="mx-auto flex h-20 max-w-7xl items-center gap-3 px-4">
         <Logo />
 
         <nav className="ml-4 hidden items-center gap-0.5 xl:flex" aria-label="Navigation principale">
