@@ -8,7 +8,7 @@ export default async function handler(req, res) {
       const { id, meta, city, q } = req.query;
 
       if (id) {
-        const { data: depot, error } = await supabase.from('depots').select('*').eq('id', id).maybeSingle();
+        const { data: depot, error } = await supabase.from('depots').select('id, name, city, commune, quartier, address, phone, lat, lng, opening_hours, photo_url, description, rating, rating_count, is_verified, is_demo, created_at').eq('id', id).maybeSingle();
         if (error) throw error;
         if (!depot) return bad(res, 'Dépôt introuvable.', 404);
         const offers = await supabase
@@ -31,7 +31,7 @@ export default async function handler(req, res) {
         return res.status(200).json({ cities, communes });
       }
 
-      let query = supabase.from('depots').select('*').order('is_verified', { ascending: false }).order('name').limit(200);
+      let query = supabase.from('depots').select('id, name, city, commune, quartier, address, phone, lat, lng, opening_hours, photo_url, description, rating, rating_count, is_verified, is_demo, created_at').order('is_verified', { ascending: false }).order('name').limit(200);
       if (city) query = query.eq('city', city);
       if (q) query = query.or(`name.ilike.%${q}%,quartier.ilike.%${q}%,commune.ilike.%${q}%,city.ilike.%${q}%`);
       const { data, error } = await query;
