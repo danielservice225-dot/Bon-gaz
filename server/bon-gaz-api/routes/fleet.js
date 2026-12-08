@@ -23,11 +23,13 @@ export default async function handler(req, res) {
 
     if (req.method === 'POST') {
       const { plate, model, capacity_kg } = req.body || {};
+      const supplierId = ctx.profile.role === 'admin' ? Number(req.body?.supplier_id) : mine?.id;
+      if (!supplierId) return bad(res, 'Entreprise fournisseur requise.');
       if (!plate) return bad(res, 'Immatriculation requise.');
       if (capacity_kg != null && (Number(capacity_kg) < 0 || Number(capacity_kg) > 100000)) return bad(res, 'Capacité invalide.');
       const { data, error } = await supabase
         .from('trucks')
-        .insert({ supplier_id: mine.id, plate: String(plate).slice(0, 30).toUpperCase(), model: model ? String(model).slice(0, 60) : null, capacity_kg: capacity_kg != null ? Number(capacity_kg) : null, status: 'disponible' })
+        .insert({ supplier_id: supplierId, plate: String(plate).slice(0, 30).toUpperCase(), model: model ? String(model).slice(0, 60) : null, capacity_kg: capacity_kg != null ? Number(capacity_kg) : null, status: 'disponible' })
         .select()
         .single();
       if (error) throw error;
