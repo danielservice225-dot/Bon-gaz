@@ -1,29 +1,22 @@
 import { createClient } from '@supabase/supabase-js';
 
-// Les clés publishable Supabase sont prévues pour être utilisées dans le navigateur.
-// Ne jamais placer ici une clé secret/service_role.
-const configuredUrl =
-  import.meta.env.VITE_SUPABASE_URL ||
-  import.meta.env.NEXT_PUBLIC_SUPABASE_URL;
+// Vite n'expose au navigateur que les variables préfixées par VITE_.
+// La publishable key est conçue pour le client web ; ne jamais utiliser
+// SUPABASE_SECRET_KEY ou SUPABASE_SERVICE_ROLE_KEY dans ce fichier.
+const configuredUrl = import.meta.env.VITE_SUPABASE_URL;
+const configuredKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
-const configuredKey =
-  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
-  import.meta.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
-  import.meta.env.VITE_SUPABASE_ANON_KEY ||
-  import.meta.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+export const isSupabaseConfigured = Boolean(configuredUrl && configuredKey);
 
-const hasSupabaseConfig = Boolean(configuredUrl && configuredKey);
-
-if (!hasSupabaseConfig) {
-  console.warn(
-    '[bongaz] Supabase non configuré : le site reste consultable, mais la connexion et les fonctions liées au compte sont désactivées.'
+if (!isSupabaseConfigured) {
+  console.error(
+    '[BON GAZ] Configuration Supabase manquante. Définissez VITE_SUPABASE_URL et VITE_SUPABASE_PUBLISHABLE_KEY dans Vercel.'
   );
 }
 
 const supabase = createClient(
   configuredUrl || 'https://placeholder.supabase.co',
-  configuredKey || 'public-placeholder-anon-key'
+  configuredKey || 'sb_publishable_placeholder'
 );
 
-export const isSupabaseConfigured = hasSupabaseConfig;
 export default supabase;
