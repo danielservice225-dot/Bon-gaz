@@ -150,8 +150,8 @@ export default function Checkout() {
                   <option value="">Choisir…</option>
                   {cities.map((c) => <option key={c} value={c}>{c}</option>)}
                 </SelectInput>
-                <TextInput label="Commune" value={form.commune} onChange={(e) => set('commune', e.target.value)} placeholder="Ex : Cocody" />
-                <TextInput label="Quartier" value={form.quartier} onChange={(e) => set('quartier', e.target.value)} placeholder="Ex : Angré 7e Tranche" />
+                <TextInput label="Commune" value={form.commune} onChange={(e) => set('commune', e.target.value)} placeholder="Votre commune" />
+                <TextInput label="Quartier" value={form.quartier} onChange={(e) => set('quartier', e.target.value)} placeholder="Votre quartier" />
                 <TextInput label="Adresse complète" required error={errors.delivery_address} value={form.delivery_address} onChange={(e) => set('delivery_address', e.target.value)} placeholder="Villa, immeuble, repère…" />
                 <div className="sm:col-span-2">
                   <button type="button" onClick={request} className="btn btn-ghost btn-sm">
