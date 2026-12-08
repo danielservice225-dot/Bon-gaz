@@ -1,15 +1,17 @@
 import { createClient } from '@supabase/supabase-js';
 
-// Le site public doit pouvoir afficher son interface même avant la configuration
-// du backend. Ces valeurs de secours sont uniquement destinées à permettre
-// l'initialisation du client : l'authentification restera indisponible tant que
-// les vraies variables VITE_SUPABASE_URL et VITE_SUPABASE_ANON_KEY ne sont pas définies.
+// Les clés publishable Supabase sont prévues pour être utilisées dans le navigateur.
+// Ne jamais placer ici une clé secret/service_role.
 const configuredUrl =
-  import.meta.env.VITE_SUPABASE_URL || import.meta.env.NEXT_PUBLIC_SUPABASE_URL;
-const configuredAnonKey =
-  import.meta.env.VITE_SUPABASE_ANON_KEY || import.meta.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  import.meta.env.VITE_SUPABASE_URL ||
+  import.meta.env.NEXT_PUBLIC_SUPABASE_URL;
 
-const hasSupabaseConfig = Boolean(configuredUrl && configuredAnonKey);
+const configuredKey =
+  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+  import.meta.env.VITE_SUPABASE_ANON_KEY ||
+  import.meta.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+const hasSupabaseConfig = Boolean(configuredUrl && configuredKey);
 
 if (!hasSupabaseConfig) {
   console.warn(
@@ -19,7 +21,7 @@ if (!hasSupabaseConfig) {
 
 const supabase = createClient(
   configuredUrl || 'https://placeholder.supabase.co',
-  configuredAnonKey || 'public-placeholder-anon-key'
+  configuredKey || 'public-placeholder-anon-key'
 );
 
 export const isSupabaseConfigured = hasSupabaseConfig;
