@@ -60,13 +60,12 @@ export default function Track() {
         <div className="card p-6">
           <span className="mb-3 inline-flex rounded-xl bg-forest-50 p-3 text-forest-700"><PackageCheck size={26} /></span>
           <h1 className="font-display text-2xl font-extrabold">Suivre ma commande</h1>
-          <p className="mt-1 text-sm text-muted">Entrez la référence reçue à la commande (ex : CMD-DEMO-7D41).</p>
+          <p className="mt-1 text-sm text-muted">Saisissez la référence reçue après validation de votre commande.</p>
           <form onSubmit={submit} className="mt-4 flex gap-2">
             <input className="input flex-1" placeholder="CMD-…" value={ref} onChange={(e) => setRef(e.target.value)} />
             <button className="btn btn-primary" disabled={loading}><SearchIcon size={17} /> Suivre</button>
           </form>
           {error && <p className="mt-3 rounded-xl bg-danger-soft px-4 py-2.5 text-sm text-[#B42318]">{error}</p>}
-          <p className="mt-4 text-xs text-muted">Astuce de démonstration : essayez la référence <button onClick={() => { setRef('CMD-DEMO-7D41'); load('CMD-DEMO-7D41'); }} className="font-bold text-forest-700 underline">CMD-DEMO-7D41</button> (commande en livraison, données DEMO).</p>
         </div>
       </div>
     );
