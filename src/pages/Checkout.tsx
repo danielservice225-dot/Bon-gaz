@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Crosshair, CheckCircle2, Info, ShoppingBag, AlertTriangle } from 'lucide-react';
+import { Crosshair, CheckCircle2, Info, ShoppingBag } from 'lucide-react';
 import { api } from '../lib/api';
 import { useCart } from '../contexts/CartContext';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
-import { formatXOF, PAYMENT_METHODS, useUserPosition } from '../lib/utils';
+import { formatXOF, useUserPosition } from '../lib/utils';
 import { TextInput, SelectInput, TextArea } from '../components/Field';
 import { EmptyState } from '../components/Feedback';
 import type { Order } from '../lib/types';
@@ -27,7 +27,7 @@ export default function Checkout() {
     commune: '',
     quartier: '',
     delivery_address: '',
-    payment_method: 'orange_money',
+    payment_method: 'livraison',
     note: '',
   });
 
@@ -36,7 +36,7 @@ export default function Checkout() {
   }, []);
 
   const groups = byDepot();
-  const fee = form.delivery_type === 'domicile' ? 1000 * Object.keys(groups).length : 0;
+  const fee = 0;
   const total = subtotal + fee;
 
   const set = (k: string, v: string) => setForm((f) => ({ ...f, [k]: v }));
@@ -78,15 +78,6 @@ export default function Checkout() {
     }
   };
 
-  const payNow = async (order: Order) => {
-    try {
-      const res = await api<{ notice: string }>('/payments', { method: 'POST', body: { order_id: order.id, method: order.payment_method } });
-      toast(res.notice, 'info');
-    } catch (e) {
-      toast((e as Error).message, 'error');
-    }
-  };
-
   if (done) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-10">
@@ -107,9 +98,6 @@ export default function Checkout() {
                   <p className="text-xs text-muted">{o.depot_name} · {formatXOF(o.total)} · {o.payment_method === 'livraison' ? 'à la livraison' : o.payment_method}</p>
                 </div>
                 <div className="flex gap-2">
-                  {o.payment_method !== 'livraison' && o.payment_status !== 'paye' && (
-                    <button onClick={() => payNow(o)} className="btn btn-ghost btn-sm">Payer (démo)</button>
-                  )}
                   <Link to={`/suivi/${o.ref}`} className="btn btn-primary btn-sm">Suivre</Link>
                 </div>
               </div>
@@ -142,7 +130,7 @@ export default function Checkout() {
             <h2 className="font-display font-bold">Mode de récupération</h2>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               {[
-                { id: 'domicile', title: 'Livraison à domicile', desc: 'Forfait 1 000 FCFA par dépôt (tarif de démonstration)' },
+                { id: 'domicile', title: 'Livraison à domicile', desc: 'Les frais éventuels sont confirmés par le dépôt avant préparation.' },
                 { id: 'retrait', title: 'Retrait au dépôt', desc: 'Gratuit — récupérez votre commande sur place' },
               ].map((opt) => (
                 <button
@@ -180,17 +168,14 @@ export default function Checkout() {
           <div className="card p-5">
             <h2 className="font-display font-bold">Paiement</h2>
             <div className="mt-3 space-y-2">
-              {PAYMENT_METHODS.map((m) => (
+              {[{ id: 'livraison', label: 'Paiement au dépôt, à la livraison ou au retrait' }].map((m) => (
                 <label key={m.id} className={`flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-sm ${form.payment_method === m.id ? 'border-forest-600 bg-leaf-50 font-semibold' : 'border-line'}`}>
                   <input type="radio" name="pay" className="accent-[#0B5D3B]" checked={form.payment_method === m.id} onChange={() => set('payment_method', m.id)} />
                   {m.label}
                 </label>
               ))}
             </div>
-            <p className="mt-3 flex items-start gap-2 rounded-xl bg-flame-50 px-4 py-2.5 text-xs text-flame-700">
-              <AlertTriangle size={15} className="mt-0.5 shrink-0" />
-              Les intégrations Orange Money, MTN MoMo, Moov Money et Wave ne sont pas encore connectées : aucun montant réel n'est débité. La commande reste « paiement en attente » jusqu'à configuration des connecteurs.
-            </p>
+            <p className="mt-3 rounded-xl bg-leaf-50 px-4 py-2.5 text-xs text-forest-800">Le règlement se fait directement auprès du dépôt. Les paiements numériques ne sont pas activés.</p>
           </div>
 
           <TextArea label="Note pour le dépôt (facultatif)" value={form.note} onChange={(e) => set('note', e.target.value)} placeholder="Repère, étage, horaire souhaité…" />
@@ -212,7 +197,7 @@ export default function Checkout() {
           ))}
           <div className="mt-3 space-y-1.5 text-sm">
             <p className="flex justify-between"><span className="text-muted">Articles</span><span className="font-semibold">{formatXOF(subtotal)}</span></p>
-            <p className="flex justify-between"><span className="text-muted">Frais de livraison</span><span className="font-semibold">{fee ? formatXOF(fee) : 'Gratuit'}</span></p>
+            <p className="flex justify-between"><span className="text-muted">Frais de livraison (confirmés par le dépôt)</span><span className="font-semibold">{fee ? formatXOF(fee) : 'À confirmer'}</span></p>
             <p className="flex justify-between border-t border-line pt-2 text-base"><span className="font-bold">Total</span><span className="font-display font-extrabold text-forest-700">{formatXOF(total)}</span></p>
           </div>
           <button onClick={submit} disabled={submitting} className="btn btn-accent mt-5 w-full btn-lg">
