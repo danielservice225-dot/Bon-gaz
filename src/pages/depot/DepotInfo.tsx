@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Crosshair, BadgeCheck, Upload, Save, Crown, Clock } from 'lucide-react';
+import { Crosshair, BadgeCheck, Upload, Save, Crown, Clock, Store } from 'lucide-react';
 import { api } from '../../lib/api';
 import type { Depot, Plan, Subscription } from '../../lib/types';
 import { formatXOF, cx } from '../../lib/utils';
@@ -76,6 +76,7 @@ export default function DepotInfo() {
 
   const uploadPhoto = async (file: File) => {
     if (!file.type.startsWith('image/')) { toast('Choisissez une image', 'error'); return; }
+    if (file.size > 4 * 1024 * 1024) { toast('La photo doit peser 4 Mo maximum.', 'error'); return; }
     setUploading(true);
     try {
       const base64 = await new Promise<string>((res, rej) => {
@@ -113,21 +114,33 @@ export default function DepotInfo() {
 
   return (
     <div className="max-w-3xl">
-      <h1 className="font-display text-2xl font-extrabold">Mon dépôt</h1>
-      <div className="mt-2 flex flex-wrap items-center gap-2">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="font-display text-2xl font-extrabold">Mon dépôt</h1>
+          <p className="mt-1 max-w-2xl text-sm text-muted">Gérez les informations visibles par les clients, votre localisation et votre abonnement.</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
         {depot.is_verified ? <span className="badge badge-green"><BadgeCheck size={12} /> Vérifié par BON GAZ</span> : <span className="badge badge-orange">En attente de vérification</span>}
         {depot.is_demo && <span className="badge badge-gray">Données DEMO</span>}
+        </div>
       </div>
 
       <div className="card mt-5 p-5">
-        <div className="flex items-center gap-4">
-          <img src={depot.photo_url || '/images/depot-1.jpg'} alt="Photo du dépôt" className="h-24 w-32 rounded-xl object-cover" />
-          <div>
-            <label className="btn btn-ghost btn-sm cursor-pointer">
+        <div className="flex flex-col gap-3 rounded-xl border border-line bg-mist/60 p-3 sm:flex-row sm:items-center sm:p-4">
+          {depot.photo_url ? (
+            <img src={depot.photo_url} alt={`Photo du dépôt ${depot.name}`} className="h-36 w-full rounded-lg object-cover sm:h-24 sm:w-36" />
+          ) : (
+            <div className="flex h-28 w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-line bg-white text-muted sm:h-24 sm:w-36">
+              <Store size={24} />
+              <span className="text-xs font-medium">Aucune photo</span>
+            </div>
+          )}
+          <div className="min-w-0">
+            <label className="btn btn-ghost btn-sm w-full cursor-pointer sm:w-auto">
               <Upload size={15} /> {uploading ? 'Envoi…' : 'Changer la photo'}
-              <input type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && uploadPhoto(e.target.files[0])} />
+              <input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" disabled={uploading} onChange={(e) => { const file = e.target.files?.[0]; e.currentTarget.value = ''; if (file) void uploadPhoto(file); }} />
             </label>
-            <p className="mt-1 text-xs text-muted">JPEG, PNG ou WebP · 4 Mo max</p>
+            <p className="mt-2 text-xs text-muted">Formats JPEG, PNG ou WebP · 4 Mo maximum.</p>
           </div>
         </div>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -147,7 +160,7 @@ export default function DepotInfo() {
             <Crosshair size={15} className={geoLoading ? 'animate-pulse' : ''} /> {geoLoading ? 'Capture…' : 'Capturer ma position actuelle'}
           </button>
         </div>
-        <button onClick={save} disabled={saving} className="btn btn-primary mt-5"><Save size={16} /> {saving ? 'Enregistrement…' : 'Enregistrer les modifications'}</button>
+        <button onClick={save} disabled={saving} className="btn btn-primary mt-5 w-full sm:w-auto"><Save size={16} /> {saving ? 'Enregistrement…' : 'Enregistrer les modifications'}</button>
       </div>
 
       <div className="card mt-6 p-5">
