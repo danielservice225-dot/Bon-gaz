@@ -8,7 +8,7 @@ export default function DepotCard({ depot, distKm }: { depot: Depot; distKm?: nu
   return (
     <Link to={`/depot/${depot.id}`} className="card card-hover flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
       <img
-        src={depot.photo_url || '/images/depot-1.jpg'}
+        src={depot.photo_url || `${import.meta.env.BASE_URL}images/image2.png`}
         alt={depot.name}
         loading="lazy"
         className="h-16 w-16 shrink-0 rounded-xl bg-forest-50 object-cover sm:h-20 sm:w-20"
