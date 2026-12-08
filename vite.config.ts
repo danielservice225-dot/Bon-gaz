@@ -18,7 +18,8 @@ export default defineConfig(async ({ mode }) => {
   }
 
   return {
-    base: '/Bon-gaz/',
+    // GitHub Pages publie sous /Bon-gaz/ ; Vercel sert le site à la racine.
+    base: process.env.GITHUB_ACTIONS === 'true' ? '/Bon-gaz/' : '/',
     plugins,
     envPrefix: ['VITE_', 'NEXT_PUBLIC_'],
     define: processEnvDefines,
