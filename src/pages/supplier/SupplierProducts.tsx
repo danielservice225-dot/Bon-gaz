@@ -22,7 +22,7 @@ export default function SupplierProducts() {
 
   const load = async () => {
     try {
-      const [p, s, me] = await Promise.all([api<Product[]>('/catalog'), api<Supplier[]>('/suppliers'), api<{ supplier: Supplier | null }>('/suppliers?me=1')]);
+      const [p, s, me] = await Promise.all([api<Product[]>('/catalog?mine=1'), api<Supplier[]>('/suppliers'), api<{ supplier: Supplier | null }>('/suppliers?me=1')]);
       setProducts(p);
       setSuppliers(s || []);
       setMineId(me.supplier?.id ?? null);
@@ -80,7 +80,7 @@ export default function SupplierProducts() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-extrabold">Produits</h1>
-          <p className="mt-1 text-sm text-muted">Catalogue national — vos produits sont proposés aux dépôts pour approvisionnement.</p>
+          <p className="mt-1 text-sm text-muted">Votre catalogue professionnel : ajoutez les bouteilles que votre entreprise fournit aux dépôts BON GAZ.</p>
         </div>
         <button onClick={openCreate} className="btn btn-primary btn-sm"><Plus size={15} /> Nouveau produit</button>
       </div>
