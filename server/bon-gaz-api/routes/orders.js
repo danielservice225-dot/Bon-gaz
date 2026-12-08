@@ -1,8 +1,5 @@
 import supabase, { cors, getAuth, getMyDepot, bad, makeRef, notifyUser } from './helpers.js';
 
-const DELIVERY_FEE_DEMO = 1000; // Forfait de démonstration (FCFA)
-const COMMISSION_RATE = 0.03;   // Commission plateforme de démonstration
-
 export default async function handler(req, res) {
   if (cors(req, res)) return;
 
@@ -21,8 +18,8 @@ export default async function handler(req, res) {
       if (deliveryType === 'domicile' && (!b.delivery_address || !b.city)) {
         return bad(res, 'Adresse de livraison requise (ville et adresse).');
       }
-      const paymentMethod = ['orange_money', 'mtn_momo', 'moov_money', 'wave', 'livraison'].includes(b.payment_method)
-        ? b.payment_method : 'livraison';
+      // Seul le règlement direct auprès du dépôt est activé tant qu'aucun prestataire de paiement n'est raccordé.
+      const paymentMethod = 'livraison';
 
       // Chargement des offres + produits + dépôts
       const offerIds = items.map((i) => Number(i.depot_product_id));
@@ -62,7 +59,8 @@ export default async function handler(req, res) {
           return { ...it, offer, prod, line_total: offer.price * Number(it.quantity) };
         });
         const subtotal = enriched.reduce((s, e) => s + e.line_total, 0);
-        const deliveryFee = deliveryType === 'domicile' ? DELIVERY_FEE_DEMO : 0;
+        // Les frais de livraison sont confirmés par le dépôt avant préparation ; aucun forfait fictif n'est ajouté ici.
+        const deliveryFee = 0;
         const total = subtotal + deliveryFee;
         const ref = makeRef('CMD');
 
@@ -109,17 +107,7 @@ export default async function handler(req, res) {
             .eq('id', e.offer.id);
         }
 
-        // Transactions : paiement + commission (démonstration)
-        if (paymentMethod !== 'livraison') {
-          await supabase.from('transactions').insert({
-            order_id: order.id, depot_id: Number(depotId), type: 'paiement', method: paymentMethod,
-            amount: total, status: 'en_attente', reference: makeRef('PAY'), is_demo: true,
-          });
-        }
-        await supabase.from('transactions').insert({
-          order_id: order.id, depot_id: Number(depotId), type: 'commission', method: null,
-          amount: Math.round(subtotal * COMMISSION_RATE), status: 'en_attente', reference: makeRef('COM'), is_demo: true,
-        });
+        // Aucun paiement ni commission fictifs : les transactions sont créées par une intégration de paiement réelle.
 
         // Notifications
         await notifyUser({
@@ -139,7 +127,7 @@ export default async function handler(req, res) {
       }
 
       if (!created.length) return bad(res, 'Création impossible : ' + (errs[0] || 'erreur inconnue'), 500);
-      return res.status(201).json({ orders: created, notice: 'Commande(s) créée(s). Le paiement mobile money est en cours de configuration : aucun montant n\'est débité à ce stade.' });
+      return res.status(201).json({ orders: created, notice: 'Commande(s) enregistrée(s). Le règlement s'effectue directement auprès du dépôt.' });
     }
 
     if (req.method === 'GET') {
