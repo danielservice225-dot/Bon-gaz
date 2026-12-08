@@ -95,11 +95,12 @@ export default function Home() {
           <div className="max-w-2xl">
             <div className="mb-5 flex w-full items-center justify-center sm:justify-start">
               <img
-                src={`${import.meta.env.BASE_URL}images/bon-gaz-photo-homepage.png`}
+                src="https://cdn.bestsuppliers.com/seo_products_img/bd19012098196jldy/708a55dded4736e89bfe3c927bd7d6f3.png%21/rotate/180"
                 alt="Photo promotionnelle de deux bouteilles de gaz butane BON GAZ dans un cadre extérieur"
-                className="h-40 w-full max-w-md object-contain object-center sm:h-48 sm:object-left lg:h-56"
+                className="h-44 w-full max-w-md rounded-2xl bg-white p-2 object-contain object-center shadow-lg sm:h-52 sm:object-left lg:h-60"
                 loading="eager"
                 fetchPriority="high"
+                referrerPolicy="no-referrer"
               />
             </div>
             <h1 className="text-[2rem] font-extrabold leading-[1.1] text-white sm:text-5xl">
