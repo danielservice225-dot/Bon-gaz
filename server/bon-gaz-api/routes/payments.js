@@ -1,4 +1,4 @@
-import supabase, { cors, getAuth, getMyDepot, getMySupplier, bad, notifyUser } from './helpers.js';
+import supabase, { cors, getAuth, getMyDepot, getMySupplier, bad } from './helpers.js';
 
 export default async function handler(req, res) {
   if (cors(req, res)) return;
@@ -40,43 +40,8 @@ export default async function handler(req, res) {
     }
 
     if (req.method === 'POST') {
-      const ctx = await getAuth(req);
-      if (!ctx) return bad(res, 'Authentification requise.', 401);
-      if (ctx.profile.role !== 'client') return bad(res, 'Réservé aux clients.', 403);
-      const { order_id, method } = req.body || {};
-      if (!order_id) return bad(res, 'Commande requise.');
-      const { data: order } = await supabase.from('orders').select('*').eq('id', Number(order_id)).maybeSingle();
-      if (!order) return bad(res, 'Commande introuvable.', 404);
-      if (order.client_id !== ctx.user.id) return bad(res, 'Cette commande ne vous appartient pas.', 403);
-      if (order.payment_status === 'paye') return bad(res, 'Cette commande est déjà marquée payée.');
-
-      // Aucune intégration mobile money réelle : la transaction est enregistrée
-      // en DÉMONSTRATION et la commande reste « à confirmer » côté dépôt.
-      const { data: existing } = await supabase
-        .from('transactions').select('id').eq('order_id', order.id).eq('type', 'paiement').maybeSingle();
-      if (existing) {
-        await supabase.from('transactions')
-          .update({ status: 'paye', method: method || order.payment_method, is_demo: true, reference: 'DEMO-' + Date.now().toString(36).toUpperCase() })
-          .eq('id', existing.id);
-      } else {
-        await supabase.from('transactions').insert({
-          order_id: order.id, depot_id: order.depot_id, type: 'paiement',
-          method: method || order.payment_method, amount: order.total,
-          status: 'paye', reference: 'DEMO-' + Date.now().toString(36).toUpperCase(), is_demo: true,
-        });
-      }
-      await supabase.from('orders').update({ payment_status: 'paye', updated_at: new Date().toISOString() }).eq('id', order.id);
-      const { data: dep } = await supabase.from('depots').select('owner_email').eq('id', order.depot_id).maybeSingle();
-      await notifyUser({
-        email: dep?.owner_email,
-        title: 'Paiement (démonstration) enregistré',
-        body: `Commande ${order.ref} : paiement ${method || order.payment_method} enregistré en mode démonstration. Aucun montant réel n'a été débité.`,
-        link: '/depot/commandes', type: 'payment',
-      });
-      return res.status(200).json({
-        ok: true,
-        notice: 'Mode démonstration : aucun connecteur mobile money n\'est encore configuré, aucun montant n\'a été débité. Le dépôt voit la commande comme « paiement démonstration ».',
-      });
+      // Aucun prestataire de paiement n'est encore raccordé : ne jamais marquer une transaction comme payée sans confirmation réelle.
+      return bad(res, 'Le paiement numérique n’est pas encore disponible. Choisissez le règlement directement auprès du dépôt.', 503);
     }
 
     return bad(res, 'Méthode non autorisée.', 405);
