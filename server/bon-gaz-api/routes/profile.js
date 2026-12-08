@@ -78,6 +78,37 @@ export default async function handler(req, res) {
         }
       }
 
+
+      // Création idempotente de la fiche fournisseur après confirmation email.
+      if (profile?.role === 'fournisseur') {
+        const existingSupplier = await getMySupplier({ user });
+        const metadata = user.user_metadata || {};
+        const supplierName = String(body.supplier_name || metadata.supplier_name || '').trim();
+        const city = String(body.city || metadata.city || '').trim();
+        if (!existingSupplier && supplierName.length >= 3 && city) {
+          const { data: supplier, error: supplierError } = await supabase.from('suppliers').insert({
+            owner_id: user.id,
+            owner_email: user.email,
+            name: supplierName.slice(0, 120),
+            city: city.slice(0, 80),
+            address: String(body.supplier_address || metadata.supplier_address || '').slice(0, 200) || null,
+            phone: String(body.phone || metadata.phone || '').slice(0, 30) || null,
+            contact_email: String(body.supplier_contact_email || metadata.supplier_contact_email || user.email || '').slice(0, 160) || null,
+            is_verified: false,
+            is_demo: false,
+          }).select().single();
+          if (supplierError && supplierError.code !== '23505') throw supplierError;
+          const supplierId = supplier?.id || (await getMySupplier({ user }))?.id;
+          if (supplierId) {
+            const { error: linkError } = await supabase.from('profiles').update({ supplier_id: supplierId }).eq('id', user.id);
+            if (linkError) throw linkError;
+            const refreshed = await supabase.from('profiles').select('*').eq('id', user.id).single();
+            if (refreshed.error) throw refreshed.error;
+            profile = refreshed.data;
+          }
+        }
+      }
+
       return res.status(200).json({ profile });
     }
 
@@ -113,7 +144,6 @@ function DEMO_OR_CHOSEN(email, chosen) {
     'depot2@bongaz.ci': 'depot',
     'fournisseur@bongaz.ci': 'fournisseur',
     'chauffeur@bongaz.ci': 'chauffeur',
-    'admin@bongaz.ci': 'admin',
   };
   if (demo[email]) return demo[email];
   return assignableRole(chosen);
