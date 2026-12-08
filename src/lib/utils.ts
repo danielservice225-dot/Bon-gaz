@@ -133,7 +133,8 @@ export function validPhoneCI(v: string): boolean {
 }
 
 export function validEmail(v: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+  const email = v.trim();
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
 /* ---------- Position utilisateur ---------- */
