@@ -26,8 +26,11 @@ function isUuid(v) {
   return typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 }
 
-/** Vérifie le jeton d'authentification et charge (ou provisionne) le profil. */
-export async function getAuth(req, { createProfile = true } = {}) {
+/** Vérifie le jeton et charge le profil existant.
+ * Aucun profil n'est créé automatiquement : l'inscription doit passer par le questionnaire.
+ * allowPending est réservé à la route /profile qui finalise ce questionnaire.
+ */
+export async function getAuth(req, { allowPending = false } = {}) {
   const token = (req.headers.authorization || '').replace('Bearer ', '');
   if (!token) return null;
   const { data, error } = await supabase.auth.getUser(token);
@@ -37,31 +40,7 @@ export async function getAuth(req, { createProfile = true } = {}) {
   const { data: profile, error: profileError } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle();
   if (profileError) throw profileError;
   if (profile) return { user, profile };
-  if (!createProfile) return { user, profile: null };
-
-  // Provisionnement automatique à la première connexion.
-  const role = 'client';
-  const ins = await supabase
-    .from('profiles')
-    .insert({
-      id: user.id,
-      email: user.email,
-      full_name: user.user_metadata?.full_name || (user.email || 'utilisateur').split('@')[0],
-      phone: user.user_metadata?.phone || null,
-      role,
-    })
-    .select()
-    .single();
-  if (ins.error) {
-    // Deux requêtes de première connexion peuvent tenter le provisionnement ensemble.
-    if (ins.error.code === '23505') {
-      const retry = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle();
-      if (retry.error) throw retry.error;
-      if (retry.data) return { user, profile: retry.data };
-    }
-    throw ins.error;
-  }
-  return { user, profile: ins.data };
+  return allowPending ? { user, profile: null } : null;
 }
 
 /** Dépôt géré par l'utilisateur courant (par owner_id ou owner_email). */
