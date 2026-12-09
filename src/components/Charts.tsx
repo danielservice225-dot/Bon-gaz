@@ -90,12 +90,12 @@ export function KpiCard({ label, value, sub, icon, tone = 'green' }: {
   };
   return (
     <div className="card p-4">
-      <div className="flex items-center justify-between">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted">{label}</p>
-        {icon && <span className={`rounded-lg p-1.5 ${tones[tone]}`}>{icon}</span>}
+      <div className="flex min-w-0 items-start justify-between gap-3">
+        <p className="min-w-0 flex-1 break-words text-xs font-semibold uppercase leading-5 tracking-wide text-muted">{label}</p>
+        {icon && <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${tones[tone]}`}>{icon}</span>}
       </div>
-      <p className="mt-2 font-display text-2xl font-bold tracking-tight">{value}</p>
-      {sub && <p className="mt-0.5 text-xs text-muted">{sub}</p>}
+      <p className="mt-3 break-words font-display text-2xl font-bold leading-tight tracking-tight [overflow-wrap:anywhere]">{value}</p>
+      {sub && <p className="mt-1 break-words text-xs leading-5 text-muted">{sub}</p>
     </div>
   );
 }
