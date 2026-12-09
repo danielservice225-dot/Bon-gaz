@@ -62,8 +62,20 @@ export default function DepotInfo() {
     if (!('geolocation' in navigator)) { toast('Géolocalisation indisponible', 'error'); return; }
     setGeoLoading(true);
     navigator.geolocation.getCurrentPosition(
-      (p) => { setCoords({ lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy, capturedAt: new Date(p.timestamp).toISOString() }); setGeoLoading(false); toast('Position GPS capturée — vérifiez la précision puis enregistrez', 'success'); },
-      () => { setGeoLoading(false); toast('Position refusée ou indisponible', 'error'); },
+      (p) => {
+        const { latitude: lat, longitude: lng, accuracy } = p.coords;
+        const capturedAt = new Date(p.timestamp).toISOString();
+        const age = Date.now() - p.timestamp;
+        if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180 || (lat === 0 && lng === 0) || !Number.isFinite(accuracy) || accuracy <= 0 || !Number.isFinite(age) || age < 0 || age > 60000) {
+          setGeoLoading(false);
+          toast('Le GPS a fourni une position invalide ou trop ancienne. Réessayez.', 'error');
+          return;
+        }
+        setCoords({ lat, lng, accuracy, capturedAt });
+        setGeoLoading(false);
+        toast('Position de cet appareil capturée — vérifiez la précision puis enregistrez', 'success');
+      },
+      (e) => { setGeoLoading(false); toast(e.code === 1 ? 'Autorisation GPS refusée. Vous pouvez conserver votre adresse sans GPS.' : 'Position GPS indisponible. Vérifiez les réglages de localisation.', 'error'); },
       { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 }
     );
   };
