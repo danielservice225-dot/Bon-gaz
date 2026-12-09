@@ -3,7 +3,7 @@ import supabase, { cors, getAuth, getMyDepot, getMySupplier, bad, assignableRole
 export default async function handler(req, res) {
   if (cors(req, res)) return;
 
-  const ctx = await getAuth(req, { createProfile: false });
+  const ctx = await getAuth(req, { allowPending: true });
   if (!ctx) return bad(res, 'Authentification requise.', 401);
   const { user } = ctx;
 
