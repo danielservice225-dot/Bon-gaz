@@ -91,18 +91,23 @@ export default function Profile() {
   return (
     <main className="page py-5 sm:py-7 lg:py-9">
       <header className="card grid min-w-0 gap-4 p-4 sm:p-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
-        <RoleAvatar role={profile?.role} name={profile?.full_name} size="lg" />
-        <div className="min-w-0 flex-1">
-          <h1 className="break-words font-display text-xl font-extrabold sm:text-2xl">{profile?.full_name}</h1>
-          <p className="flex min-w-0 flex-wrap items-center gap-2 text-sm text-muted"><span className="break-all">{profile?.email}</span> <span className="badge badge-green">{roleLabel(profile?.role)}</span></p>
+        <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+          <RoleAvatar role={profile?.role} name={profile?.full_name} size="lg" />
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted">Compte BON GAZ</p>
+            <h1 className="break-words font-display text-xl font-extrabold sm:text-2xl">{profile?.full_name || 'Mon profil'}</h1>
+            <p className="flex min-w-0 flex-wrap items-center gap-2 text-sm text-muted"><span className="break-all">{profile?.email}</span><span className="badge badge-green">{roleLabel(profile?.role)}</span></p>
+          </div>
         </div>
-        {role !== 'client' && (
-          <Link to={role === 'depot' ? '/depot' : role === 'fournisseur' ? '/fournisseur' : role === 'chauffeur' ? '/chauffeur' : '/admin'} className="btn btn-primary btn-sm">
-            <LayoutDashboard size={15} /> Mon espace {role}
-          </Link>
-        )}
-        <button onClick={() => signOut()} className="btn btn-ghost btn-sm w-full md:w-auto">Déconnexion</button>
-      </div>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:flex md:flex-wrap md:justify-end">
+          {role !== 'client' && (
+            <Link to={role === 'depot' ? '/depot' : role === 'fournisseur' ? '/fournisseur' : role === 'chauffeur' ? '/chauffeur' : '/admin'} className="btn btn-primary btn-sm w-full md:w-auto">
+              <LayoutDashboard size={15} /> Mon espace {role}
+            </Link>
+          )}
+          <button onClick={() => signOut()} className="btn btn-ghost btn-sm w-full md:w-auto">Déconnexion</button>
+        </div>
+      </header>
 
       {error && <div className="mt-5"><ErrorBox message={error} onRetry={load} /></div>}
 
