@@ -8,16 +8,22 @@ export default async function handler(req, res) {
     if (req.method === 'GET') {
       const { brand, capacity, color, city, q, max_price, delivery, in_stock, depot_id, product_id, popular } = req.query;
 
-      const [offersRes, productsRes, depotsRes] = await Promise.all([
+      const [offersRes, productsRes, depotsRes, suppliersRes] = await Promise.all([
         supabase.from('depot_products').select('*').limit(2000),
         supabase.from('products').select('*').limit(500),
-        supabase.from('depots').select('id, name, city, commune, quartier, address, phone, lat, lng, opening_hours, photo_url, description, rating, rating_count, is_verified, is_demo, created_at').limit(500),
+        supabase.from('depots').select('id, name, city, commune, quartier, address, phone, lat, lng, opening_hours, photo_url, description, rating, rating_count, is_verified, is_demo, created_at').eq('is_verified', true).limit(500),
+        supabase.from('suppliers').select('id').eq('is_verified', true).limit(500),
       ]);
       if (offersRes.error) throw offersRes.error;
       if (productsRes.error) throw productsRes.error;
       if (depotsRes.error) throw depotsRes.error;
+      if (suppliersRes.error) throw suppliersRes.error;
 
-      const products = Object.fromEntries((productsRes.data || []).map((p) => [p.id, p]));
+      const verifiedSupplierIds = new Set((suppliersRes.data || []).map((supplier) => supplier.id));
+      const visibleProducts = (productsRes.data || []).filter(
+        (product) => product.supplier_id == null || verifiedSupplierIds.has(product.supplier_id),
+      );
+      const products = Object.fromEntries(visibleProducts.map((p) => [p.id, p]));
       const depots = Object.fromEntries((depotsRes.data || []).map((d) => [d.id, d]));
 
       let rows = (offersRes.data || [])
@@ -52,9 +58,9 @@ export default async function handler(req, res) {
       }
 
       const meta = {
-        brands: [...new Set((productsRes.data || []).map((p) => p.brand))].sort(),
-        capacities: [...new Set((productsRes.data || []).map((p) => p.capacity_kg))].sort((a, b) => a - b),
-        colors: [...new Set((productsRes.data || []).map((p) => p.color))].sort(),
+        brands: [...new Set(visibleProducts.map((p) => p.brand))].sort(),
+        capacities: [...new Set(visibleProducts.map((p) => p.capacity_kg))].sort((a, b) => a - b),
+        colors: [...new Set(visibleProducts.map((p) => p.color))].sort(),
         cities: [...new Set((depotsRes.data || []).map((d) => d.city))].sort(),
         communes: [...new Set((depotsRes.data || []).map((d) => d.commune).filter(Boolean))].sort(),
       };
