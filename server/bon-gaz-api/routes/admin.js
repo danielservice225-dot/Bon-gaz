@@ -106,13 +106,23 @@ export default async function handler(req, res) {
         const list = dels || [];
         const truckIds = list.map((d) => d.truck_id).filter(Boolean);
         const driverIds = [...new Set(list.map((d) => d.driver_id).filter(Boolean))];
-        const [trucks, drivers] = await Promise.all([
+        const deliveryIds = list.map((d) => d.id);
+        const [trucks, drivers, gps] = await Promise.all([
           truckIds.length ? supabase.from('trucks').select('*').in('id', truckIds) : Promise.resolve({ data: [] }),
           driverIds.length ? supabase.from('profiles').select('id, full_name, phone').in('id', driverIds) : Promise.resolve({ data: [] }),
+          deliveryIds.length ? supabase.from('gps_points').select('delivery_id, accuracy, recorded_at').in('delivery_id', deliveryIds).order('recorded_at', { ascending: false }).limit(1000) : Promise.resolve({ data: [] }),
         ]);
         const tMap = Object.fromEntries((trucks.data || []).map((t) => [t.id, t]));
         const dMap = Object.fromEntries((drivers.data || []).map((d) => [d.id, d]));
-        return res.status(200).json(list.map((d) => ({ ...d, truck: d.truck_id ? tMap[d.truck_id] || null : null, driver: d.driver_id ? dMap[d.driver_id] || null : null })));
+        const gpsMap = {};
+        for (const point of gps.data || []) if (!gpsMap[point.delivery_id]) gpsMap[point.delivery_id] = point;
+        return res.status(200).json(list.map((d) => ({
+          ...d,
+          truck: d.truck_id ? tMap[d.truck_id] || null : null,
+          driver: d.driver_id ? dMap[d.driver_id] || null : null,
+          gps_last_at: gpsMap[d.id]?.recorded_at || null,
+          gps_accuracy_m: gpsMap[d.id]?.accuracy ?? null,
+        })));
       }
 
       return bad(res, 'Vue inconnue.');
