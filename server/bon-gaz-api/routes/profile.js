@@ -39,8 +39,15 @@ export default async function handler(req, res) {
           })
           .select()
           .single();
-        if (ins.error) throw ins.error;
-        profile = ins.data;
+        if (ins.error?.code === '23505') {
+          const retry = await supabase.from('profiles').select('*').eq('id', user.id).single();
+          if (retry.error) throw retry.error;
+          if (retry.data.role !== chosenRole) return bad(res, 'Un profil existe déjà avec une autre catégorie.', 409);
+          profile = retry.data;
+        } else {
+          if (ins.error) throw ins.error;
+          profile = ins.data;
+        }
       } else if (profile.role !== chosenRole) {
         return bad(res, 'Un profil existe déjà avec une autre catégorie. Contactez BON GAZ pour toute correction.', 409);
       }
