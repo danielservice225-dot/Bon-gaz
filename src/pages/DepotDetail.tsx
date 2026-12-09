@@ -99,7 +99,7 @@ export default function DepotDetail() {
         </div>
         <div>
           <h2 className="mb-4 font-display text-xl font-bold">Localisation</h2>
-          {depot.lat != null && depot.lng != null && depot.location_source === 'device_geolocation' && depot.location_accuracy_m != null ? (
+          {depot.is_verified && !depot.is_demo && depot.lat != null && depot.lng != null && depot.location_source === 'device_geolocation' && depot.location_accuracy_m != null ? (
             <>
               <MapView
                 height={340}
