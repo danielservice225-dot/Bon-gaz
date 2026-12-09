@@ -84,7 +84,7 @@ export default function Search({ defaultTab = 'offres' }: { defaultTab?: 'offres
     return () => { cancelled = true; };
   }, [params.toString()]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const dist = (lat: number, lng: number) => (pos ? haversineKm(pos, { lat, lng }) : null);
+  const dist = (lat: number | null, lng: number | null) => (pos && lat != null && lng != null ? haversineKm(pos, { lat, lng }) : null);
 
   const sortedOffers = useMemo(() => {
     const list = offers.map((o) => ({
