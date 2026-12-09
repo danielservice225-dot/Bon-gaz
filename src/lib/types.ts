@@ -20,6 +20,7 @@ export interface Product {
   image_url: string | null;
   description: string | null;
   supplier_id: number | null;
+  created_by_depot_id?: number | null;
   is_demo: boolean;
   created_at: string;
 }
