@@ -15,6 +15,7 @@ export default function SupplierInfo() {
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState({ name: '', city: '', address: '', phone: '', contact_email: '' });
   const [coords, setCoords] = useState<{ lat: number; lng: number; accuracy: number; capturedAt: string } | null>(null);
+  const [geoLoading, setGeoLoading] = useState(false);
 
   const load = async () => {
     setLoading(true);
@@ -50,9 +51,22 @@ export default function SupplierInfo() {
 
   const grabPosition = () => {
     if (!('geolocation' in navigator)) { toast('Géolocalisation indisponible', 'error'); return; }
+    setGeoLoading(true);
     navigator.geolocation.getCurrentPosition(
-      (p) => { setCoords({ lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy, capturedAt: new Date(p.timestamp).toISOString() }); toast('Position GPS capturée — vérifiez la précision puis enregistrez', 'success'); },
-      () => toast('Position refusée ou indisponible', 'error'),
+      (p) => {
+        const { latitude: lat, longitude: lng, accuracy } = p.coords;
+        const capturedAt = new Date(p.timestamp).toISOString();
+        const age = Date.now() - p.timestamp;
+        if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180 || (lat === 0 && lng === 0) || !Number.isFinite(accuracy) || accuracy <= 0 || !Number.isFinite(age) || age < 0 || age > 60000) {
+          setGeoLoading(false);
+          toast('Le GPS a fourni une position invalide ou trop ancienne. Réessayez.', 'error');
+          return;
+        }
+        setCoords({ lat, lng, accuracy, capturedAt });
+        setGeoLoading(false);
+        toast('Position de cet appareil capturée — vérifiez la précision puis enregistrez', 'success');
+      },
+      (e) => { setGeoLoading(false); toast(e.code === 1 ? 'Autorisation GPS refusée. Vous pouvez conserver votre adresse sans GPS.' : 'Position GPS indisponible. Vérifiez les réglages de localisation.', 'error'); },
       { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 }
     );
   };
@@ -78,7 +92,7 @@ export default function SupplierInfo() {
         <div className="mt-4 rounded-xl bg-mist p-4">
           <p className="text-sm font-semibold">Coordonnées GPS du dépôt de départ</p>
           <p className="mt-0.5 text-xs text-muted">Point de départ des missions de transport. {coords ? <strong>GPS appareil ±{Math.round(coords.accuracy)} m · relevé {new Date(coords.capturedAt).toLocaleString('fr-FR')}</strong> : <strong className="text-flame-700">Aucune position GPS vérifiée enregistrée</strong>}</p>
-          <button onClick={grabPosition} className="btn btn-ghost btn-sm mt-2"><Crosshair size={15} /> Capturer ma position actuelle</button>
+          <button onClick={grabPosition} disabled={geoLoading} className="btn btn-ghost btn-sm mt-2"><Crosshair size={15} /> {geoLoading ? "Capture GPS…" : "Capturer ma position actuelle"}</button>
         </div>
         <button onClick={save} disabled={saving} className="btn btn-primary mt-5"><Save size={16} /> {saving ? 'Enregistrement…' : 'Enregistrer'}</button>
       </div>
