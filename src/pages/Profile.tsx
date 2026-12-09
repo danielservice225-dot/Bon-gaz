@@ -11,9 +11,10 @@ import Modal from '../components/Modal';
 import { TableSkeleton, EmptyState, ErrorBox } from '../components/Feedback';
 import { useToast } from '../contexts/ToastContext';
 import supabase from '../lib/supabase';
+import UserAvatar from '../components/UserAvatar';
 
 export default function Profile() {
-  const { profile, refreshProfile, signOut } = useAuth();
+  const { profile, user, refreshProfile, signOut } = useAuth();
   const { toast } = useToast();
   const [orders, setOrders] = useState<Order[] | null>(null);
   const [complaints, setComplaints] = useState<Complaint[] | null>(null);
@@ -90,9 +91,7 @@ export default function Profile() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-6">
       <div className="card flex flex-wrap items-center gap-4 p-5">
-        <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-forest-700 text-lg font-bold text-white">
-          {profile?.full_name?.slice(0, 2).toUpperCase()}
-        </span>
+        <UserAvatar name={profile?.full_name} role={role} size="lg" src={typeof user?.user_metadata?.avatar_url === 'string' ? user.user_metadata.avatar_url : typeof user?.user_metadata?.picture === 'string' ? user.user_metadata.picture : null} />
         <div className="flex-1">
           <h1 className="font-display text-xl font-extrabold">{profile?.full_name}</h1>
           <p className="text-sm text-muted">{profile?.email} · <span className="badge badge-green capitalize">{role}</span></p>
