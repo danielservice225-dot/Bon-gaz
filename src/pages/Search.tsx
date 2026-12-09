@@ -89,7 +89,7 @@ export default function Search({ defaultTab = 'offres' }: { defaultTab?: 'offres
   const sortedOffers = useMemo(() => {
     const list = offers.map((o) => ({
       ...o,
-      _dist: o.depot ? dist(o.depot.lat, o.depot.lng) : null,
+      _dist: o.depot?.location_source === 'device_geolocation' && o.depot.location_accuracy_m != null ? dist(o.depot.lat, o.depot.lng) : null,
     }));
     if (sort === 'prix_asc') list.sort((a, b) => a.price - b.price);
     if (sort === 'prix_desc') list.sort((a, b) => b.price - a.price);
@@ -219,7 +219,7 @@ export default function Search({ defaultTab = 'offres' }: { defaultTab?: 'offres
           ) : view === 'carte' ? (
             <MapView
               height={460}
-              markers={sortedOffers.filter((o) => o.depot).map((o) => ({
+              markers={sortedOffers.filter((o) => o.depot?.location_source === 'device_geolocation' && o.depot.location_accuracy_m != null && o.depot.lat != null && o.depot.lng != null).map((o) => ({
                 lat: o.depot!.lat, lng: o.depot!.lng,
                 color: o.stock > 0 ? '#0B5D3B' : '#B42318',
                 label: `${o.depot!.name} — ${o.product?.brand} ${o.product?.capacity_kg} kg : ${o.price} FCFA`,
@@ -251,7 +251,7 @@ export default function Search({ defaultTab = 'offres' }: { defaultTab?: 'offres
           ) : view === 'carte' ? (
             <MapView
               height={460}
-              markers={filteredDepots.map((d) => ({ lat: d.lat, lng: d.lng, color: d.is_verified ? '#0B5D3B' : '#E9720F', label: d.name }))}
+              markers={filteredDepots.filter((d) => d.location_source === 'device_geolocation' && d.location_accuracy_m != null && d.lat != null && d.lng != null).map((d) => ({ lat: d.lat!, lng: d.lng!, color: d.is_verified ? '#0B5D3B' : '#E9720F', label: `${d.name} · GPS ±${Math.round(d.location_accuracy_m!)} m` }))}
               center={pos ? [pos.lat, pos.lng] : undefined}
             />
           ) : (
