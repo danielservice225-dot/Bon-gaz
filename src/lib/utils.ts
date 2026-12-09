@@ -137,13 +137,23 @@ export function validEmail(v: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
-/* ---------- Position utilisateur ---------- */
+/* ---------- Position GPS réelle de l'utilisateur ---------- */
 const POS_KEY = 'bongaz_pos';
-export interface UserPos { lat: number; lng: number; }
+export interface UserPos { lat: number; lng: number; accuracy: number; capturedAt: string; }
 export function readStoredPos(): UserPos | null {
   try {
     const raw = sessionStorage.getItem(POS_KEY);
-    return raw ? (JSON.parse(raw) as UserPos) : null;
+    if (!raw) return null;
+    const pos = JSON.parse(raw) as UserPos;
+    const age = Date.now() - new Date(pos.capturedAt).getTime();
+    if (!Number.isFinite(pos.lat) || !Number.isFinite(pos.lng) ||
+        !Number.isFinite(pos.accuracy) || pos.lat < -90 || pos.lat > 90 ||
+        pos.lng < -180 || pos.lng > 180 || (pos.lat === 0 && pos.lng === 0) ||
+        !Number.isFinite(age) || age < 0 || age > 5 * 60 * 1000) {
+      sessionStorage.removeItem(POS_KEY);
+      return null;
+    }
+    return pos;
   } catch { return null; }
 }
 export function storePos(pos: UserPos) {
@@ -158,10 +168,17 @@ export function useUserPosition() {
     if (!('geolocation' in navigator)) { setError('Géolocalisation non disponible sur cet appareil.'); return; }
     setLoading(true);
     navigator.geolocation.getCurrentPosition(
-      (p) => { const np = { lat: p.coords.latitude, lng: p.coords.longitude }; storePos(np); setPos(np); setError(null); setLoading(false); },
-      (e) => { setError(e.code === 1 ? 'Position refusée. Sélectionnez votre ville manuellement.' : 'Position indisponible.'); setLoading(false); },
-      { enableHighAccuracy: true, timeout: 12000 }
+      (p) => {
+        const np: UserPos = { lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy, capturedAt: new Date(p.timestamp).toISOString() };
+        if (!Number.isFinite(np.lat) || !Number.isFinite(np.lng) || np.lat < -90 || np.lat > 90 || np.lng < -180 || np.lng > 180 || (np.lat === 0 && np.lng === 0)) {
+          setError('Le GPS a renvoyé des coordonnées invalides. Réessayez dehors ou vérifiez les réglages GPS.');
+          setPos(null); setLoading(false); return;
+        }
+        storePos(np); setPos(np); setError(null); setLoading(false);
+      },
+      (e) => { setError(e.code === 1 ? 'Autorisation GPS refusée. Vous pouvez saisir votre adresse sans coordonnées GPS.' : 'Position GPS indisponible. Réessayez ou saisissez votre adresse.'); setLoading(false); },
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 }
     );
   }, []);
-  return { pos, error, loading, request };
+  return { pos, request, error, loading };
 }
