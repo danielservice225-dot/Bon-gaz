@@ -12,7 +12,7 @@ const COLOR_MAP: Record<string, string> = {
   bleu: '#2C6FB5', violet: '#6A4C9C', gris: '#7A8580', blanc: '#E8E8E3', noir: '#2B2B28',
 };
 
-interface Detection { color: string; capacity: number | null; confidence: number; aspect: number | null; }
+interface Detection { color: string; coverage: number; }
 
 function rgbToHsv(r: number, g: number, b: number): [number, number, number] {
   r /= 255; g /= 255; b /= 255;
@@ -41,55 +41,42 @@ function classify(h: number, s: number, v: number): string {
 }
 
 async function analyzeImage(file: File): Promise<{ detection: Detection; dataUrl: string }> {
-  const dataUrl = await new Promise<string>((res, rej) => {
-    const fr = new FileReader();
-    fr.onload = () => res(String(fr.result));
-    fr.onerror = () => rej(new Error('Lecture du fichier impossible.'));
-    fr.readAsDataURL(file);
+  const dataUrl = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error("Lecture de l'image impossible."));
+    reader.readAsDataURL(file);
   });
-  const img = await new Promise<HTMLImageElement>((res, rej) => {
-    const im = new Image();
-    im.onload = () => res(im);
-    im.onerror = () => rej(new Error('Image illisible.'));
-    im.src = dataUrl;
+  const image = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const element = new Image();
+    element.onload = () => resolve(element);
+    element.onerror = () => reject(new Error("Image illisible."));
+    element.src = dataUrl;
   });
-  const size = 96;
   const canvas = document.createElement('canvas');
-  canvas.width = size; canvas.height = size;
-  const ctx = canvas.getContext('2d')!;
-  ctx.drawImage(img, 0, 0, size, size);
-  const { data } = ctx.getImageData(0, 0, size, size);
-
+  canvas.width = 120; canvas.height = 160;
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+  if (!context) throw new Error("L'analyse d'image n'est pas disponible sur cet appareil.");
+  const cropWidth = image.width * 0.62, cropHeight = image.height * 0.82;
+  const sx = (image.width - cropWidth) / 2, sy = (image.height - cropHeight) / 2;
+  context.drawImage(image, sx, sy, cropWidth, cropHeight, 0, 0, canvas.width, canvas.height);
+  const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
   const counts: Record<string, number> = {};
-  let opaque = 0;
-  let minX = size, maxX = 0, minY = size, maxY = 0;
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const i = (y * size + x) * 4;
-      const a = data[i + 3];
-      if (a < 60) continue;
-      opaque++;
-      if (a > 200) { if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y; }
-      const [h, s, v] = rgbToHsv(data[i], data[i + 1], data[i + 2]);
-      if (v < 0.15) continue;
-      counts[classify(h, s, v)] = (counts[classify(h, s, v)] || 0) + 1;
+  let sampled = 0;
+  for (let y = 0; y < canvas.height; y += 2) {
+    for (let x = 0; x < canvas.width; x += 2) {
+      const index = (y * canvas.width + x) * 4;
+      if (pixels[index + 3] < 180) continue;
+      const [h, s, v] = rgbToHsv(pixels[index], pixels[index + 1], pixels[index + 2]);
+      if (v < 0.12) continue;
+      const detectedColor = classify(h, s, v);
+      counts[detectedColor] = (counts[detectedColor] || 0) + 1;
+      sampled++;
     }
   }
-  const total = Object.values(counts).reduce((s, c) => s + c, 0) || 1;
-  const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
-  const [color, cCount] = sorted[0] || ['gris', 1];
-  const confidence = Math.round((cCount / total) * 100);
-
-  let capacity: number | null = null;
-  let aspect: number | null = null;
-  if (opaque > 500 && maxX > minX && maxY > minY) {
-    const w = maxX - minX + 1, h2 = maxY - minY + 1;
-    aspect = h2 / w;
-    if (aspect > 1.75) capacity = 35;
-    else if (aspect > 1.35) capacity = 12.5;
-    else capacity = 6;
-  }
-  return { detection: { color, capacity, confidence, aspect }, dataUrl };
+  if (sampled < 100) throw new Error('Photo trop sombre ou inexploitable. Reprenez la bouteille en pleine lumière.');
+  const [color, count] = Object.entries(counts).sort((left, right) => right[1] - left[1])[0] || ['gris', 0];
+  return { detection: { color, coverage: Math.round((count / sampled) * 100) }, dataUrl };
 }
 
 export default function PhotoSearch() {
@@ -120,7 +107,7 @@ export default function PhotoSearch() {
       setPreview(dataUrl);
       setDetection(d);
       setColor(d.color);
-      setCapacity(d.capacity != null ? String(d.capacity) : '');
+      setCapacity('');
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -151,18 +138,16 @@ export default function PhotoSearch() {
   };
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6">
+    <main className="page py-5 sm:py-7 lg:py-9">
       <h1 className="font-display text-2xl font-extrabold sm:text-3xl">Trouver mon gaz par photo</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted">
-        Prenez une photo de votre bouteille ou importez une image. BON GAZ analyse les couleurs et les
-        proportions pour proposer des caractéristiques <strong>indicatives</strong>. Vous pouvez corriger
-        chaque détection avant de lancer la recherche.
+        Prenez une photo nette de votre bouteille ou importez une image. L’analyse traite les pixels de la zone centrale directement sur votre appareil pour estimer sa couleur dominante. Choisissez ensuite la capacité et lancez une recherche parmi les offres réellement disponibles.
       </p>
 
-      <div className="mt-6 grid gap-6 md:grid-cols-2">
+      <div className="mt-5 grid min-w-0 gap-4 sm:mt-6 sm:gap-5 lg:grid-cols-2">
         {/* Zone de dépôt */}
         <div
-          className="card flex flex-col items-center justify-center gap-3 border-2 border-dashed p-8 text-center"
+          className="card flex min-w-0 flex-col items-center justify-center gap-3 border-2 border-dashed p-5 text-center sm:p-8"
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => { e.preventDefault(); if (e.dataTransfer.files?.[0]) pick(e.dataTransfer.files[0]); }}
         >
@@ -190,22 +175,22 @@ export default function PhotoSearch() {
         </div>
 
         {/* Détection */}
-        <div className="card p-5">
-          <p className="flex items-center gap-2 font-display font-bold"><ScanSearch size={18} className="text-forest-600" /> Détection indicative</p>
+        <div className="card min-w-0 p-4 sm:p-5">
+          <p className="flex items-center gap-2 font-display font-bold"><ScanSearch size={18} className="text-forest-600" /> Analyse de la photo</p>
           {analyzing && <p className="mt-4 animate-pulse text-sm text-muted">Analyse de l'image en cours…</p>}
           {!analyzing && !detection && (
-            <p className="mt-4 text-sm text-muted">Importez une photo pour lancer l'analyse. La reconnaissance est expérimentale : elle ne constitue pas un résultat contractuel.</p>
+            <p className="mt-4 text-sm text-muted">Importez une photo pour analyser la couleur dominante de la zone centrale. La capacité et la marque doivent être confirmées manuellement.</p>
           )}
           {detection && (
             <div className="mt-4 space-y-3">
               <div className="flex items-center gap-3 rounded-xl bg-leaf-50 px-4 py-3">
                 <span className="h-8 w-8 rounded-lg border border-line" style={{ background: COLOR_MAP[detection.color] || '#999' }} />
                 <div className="text-sm">
-                  <p className="font-semibold">Couleur dominante : {detection.color}</p>
-                  <p className="text-xs text-muted">Confiance {detection.confidence}%{detection.aspect != null ? ` · ratio hauteur/largeur ${detection.aspect.toFixed(2)}` : ''}</p>
+                  <p className="font-semibold">Couleur dominante estimée : {detection.color}</p>
+                  <p className="text-xs text-muted">{detection.coverage}% des pixels analysés dans la zone centrale appartiennent à cette famille de couleur.</p>
                 </div>
               </div>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <label className="block">
                   <span className="label">Couleur</span>
                   <select className="input py-2 text-sm" value={color} onChange={(e) => setColor(e.target.value)}>
@@ -226,7 +211,7 @@ export default function PhotoSearch() {
                   <input className="input py-2 text-sm" placeholder="Optionnel" value={brand} onChange={(e) => setBrand(e.target.value)} />
                 </label>
               </div>
-              <p className="text-xs text-muted">Caractéristiques détectées modifiables — corrigez avant de rechercher.</p>
+              <p className="text-xs text-muted">La couleur est une estimation visuelle. Sélectionnez vous-même la capacité et la marque si elles sont connues.</p>
               <button onClick={runSearch} disabled={searching} className="btn btn-primary w-full">
                 <SearchIcon size={17} /> {searching ? 'Recherche…' : 'Rechercher des produits similaires'}
               </button>
@@ -239,7 +224,7 @@ export default function PhotoSearch() {
 
       {results !== null && (
         <div className="mt-8">
-          <h2 className="mb-1 font-display text-xl font-bold">Produits similaires disponibles</h2>
+          <h2 className="mb-1 font-display text-xl font-bold">Offres disponibles correspondant à vos critères</h2>
           <p className="mb-4 text-sm text-muted">Offres réellement en stock correspondant aux caractéristiques sélectionnées.</p>
           {results.length === 0 ? (
             <EmptyState title="Aucun produit similaire trouvé" hint="Essayez sans la marque ou avec une autre capacité." />
@@ -272,11 +257,9 @@ export default function PhotoSearch() {
       <div className="mt-8 flex items-start gap-2 rounded-xl border border-dashed border-flame-300 bg-flame-50/60 p-4 text-sm text-muted">
         <AlertTriangle size={17} className="mt-0.5 shrink-0 text-flame-600" />
         <p>
-          La reconnaissance photo de BON GAZ est une aide indicative (démo) basée sur l'analyse des couleurs et des
-          proportions de l'image. Elle n'identifie pas une marque officielle et ne remplace pas la vérification de la
-          bouteille par un professionnel. Aucune image n'est envoyée à un service de reconnaissance externe.
+          BON GAZ effectue une analyse locale des couleurs de l’image et interroge ensuite le catalogue des offres en stock. Cette analyse ne reconnaît pas automatiquement la marque, le modèle ni le poids de la bouteille : vérifiez ces informations avant de commander. La photo reste sur votre appareil et n’est pas envoyée à un service de reconnaissance externe.
         </p>
       </div>
-    </div>
+    </main>
   );
 }
