@@ -38,28 +38,6 @@ export default function Signup() {
 
   const set = (k: string, v: string) => setForm((f) => ({ ...f, [k]: v }));
   useEffect(() => {
-    if (resendCooldown <= 0) return;
-    const timer = window.setTimeout(() => setResendCooldown((seconds) => Math.max(0, seconds - 1)), 1000);
-    return () => window.clearTimeout(timer);
-  }, [resendCooldown]);
-
-  const resendSignupConfirmation = async () => {
-    const targetEmail = form.email.trim().toLowerCase();
-    if (!validEmail(targetEmail) || resendCooldown > 0 || resendingConfirmation) return;
-    setResendingConfirmation(true);
-    try {
-      await resendConfirmation(targetEmail);
-      setNotice('Lien de confirmation renvoyé. Vérifiez votre boîte de réception, ainsi que les dossiers Spam et Promotions.');
-      setResendCooldown(60);
-    } catch (err) {
-      const message = (err as Error).message || '';
-      const seconds = message.match(/after (\d+) seconds?/i);
-      const wait = seconds ? Number(seconds[1]) : /429|trop de demandes|rate limit/i.test(message) ? 60 : 0;
-      if (wait) setResendCooldown(wait);
-      setNotice(wait ? `Trop de demandes de renvoi. Patientez ${wait} secondes avant de réessayer.` : `Impossible de renvoyer le lien : ${message}`);
-    } finally { setResendingConfirmation(false); }
-  };
-  useEffect(() => {
     if (!user || !isGoogleCallback || oauthAttempted.current) return;
     oauthAttempted.current = true;
     setOauthProcessing(true);
