@@ -14,6 +14,7 @@ export default function SupplierProducts() {
   const [products, setProducts] = useState<Product[] | null>(null);
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [mineId, setMineId] = useState<number | null>(null);
+  const [supplierVerified, setSupplierVerified] = useState<boolean | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [modal, setModal] = useState<{ open: boolean; edit?: Product }>({ open: false });
   const [form, setForm] = useState({ brand: '', capacity_kg: '', color: 'rouge', description: '', image_url: '' });
@@ -26,6 +27,7 @@ export default function SupplierProducts() {
       setProducts(p);
       setSuppliers(s || []);
       setMineId(me.supplier?.id ?? null);
+      setSupplierVerified(me.supplier?.is_verified ?? null);
       setError(null);
     } catch (e) { setError((e as Error).message); }
   };
@@ -80,9 +82,15 @@ export default function SupplierProducts() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-extrabold">Produits</h1>
-          <p className="mt-1 text-sm text-muted">Votre catalogue professionnel : ajoutez les bouteilles que votre entreprise fournit aux dépôts BON GAZ.</p>
+          <p className="mt-1 text-sm text-muted">Ajoutez les références de bouteilles que votre entreprise fournit aux dépôts BON GAZ.</p>
         </div>
-        <button onClick={openCreate} className="btn btn-primary btn-sm"><Plus size={15} /> Nouveau produit</button>
+        <button onClick={openCreate} className="btn btn-primary btn-sm"><Plus size={15} /> Ajouter une référence</button>
+      </div>
+
+      <div className="mt-5 rounded-xl border border-forest-200 bg-forest-50 p-4 text-sm text-forest-950">
+        <p className="font-bold">Votre rôle : créer les références de gaz.</p>
+        <p className="mt-1">Renseignez la marque, la capacité, la couleur et la photo. Après vérification de votre entreprise par BON GAZ, ces références seront proposées aux dépôts. Chaque dépôt fixe ensuite son prix de vente au client et gère son propre stock : vous ne modifiez pas les prix de vente des dépôts.</p>
+        {supplierVerified === false && <p className="mt-2 font-semibold text-amber-800">Votre entreprise est en attente de vérification. Vos références ne seront pas visibles dans la recherche publique avant validation.</p>}
       </div>
 
       <div className="card mt-5 overflow-hidden">
