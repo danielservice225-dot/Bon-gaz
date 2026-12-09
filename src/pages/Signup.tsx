@@ -55,7 +55,7 @@ export default function Signup() {
       setResendCooldown(60);
     } catch (err) {
       const message = (err as Error).message || '';
-      const seconds = message.match(/after (\\d+) seconds?/i);
+      const seconds = message.match(/after (\d+) seconds?/i);
       const wait = seconds ? Number(seconds[1]) : /429|trop de demandes|rate limit/i.test(message) ? 60 : 0;
       if (wait) setResendCooldown(wait);
       setNotice(wait ? `Trop de demandes de renvoi. Patientez ${wait} secondes avant de réessayer.` : `Impossible de renvoyer le lien : ${message}`);
