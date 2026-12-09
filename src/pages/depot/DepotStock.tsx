@@ -4,7 +4,7 @@ import { api } from '../../lib/api';
 import type { Depot, Offer, Product } from '../../lib/types';
 import { formatXOF, timeAgo, photoFor, cx } from '../../lib/utils';
 import Modal from '../../components/Modal';
-import { SelectInput, TextInput } from '../../components/Field';
+import { SelectInput, TextInput, TextArea } from '../../components/Field';
 import { FullLoader, ErrorBox, EmptyState } from '../../components/Feedback';
 import { useToast } from '../../contexts/ToastContext';
 
@@ -17,8 +17,10 @@ export default function DepotStock() {
   const [edits, setEdits] = useState<Record<number, { price?: number; stock?: number }>>({});
   const [savingId, setSavingId] = useState<number | null>(null);
   const [addOpen, setAddOpen] = useState(false);
+  const [addMode, setAddMode] = useState<'existing' | 'new'>('existing');
   const [q, setQ] = useState('');
   const [form, setForm] = useState({ product_id: '', price: '', stock: '', delivery_available: true });
+  const [newProduct, setNewProduct] = useState({ brand: '', capacity_kg: '', color: 'rouge', description: '', image_url: '' });
   const { toast } = useToast();
 
   const load = async () => {
@@ -93,6 +95,24 @@ export default function DepotStock() {
     }
   };
 
+  const addNewProduct = async () => {
+    try {
+      const capacity = Number(newProduct.capacity_kg);
+      const price = Number(form.price);
+      const stock = Number(form.stock);
+      if (newProduct.brand.trim().length < 2) throw new Error('Indiquez la marque du produit.');
+      if (!Number.isInteger(capacity) || capacity < 1 || capacity > 100) throw new Error('La capacité doit être comprise entre 1 et 100 kg.');
+      if (!Number.isFinite(price) || price < 100 || price > 1000000) throw new Error('Prix invalide (100 à 1 000 000 FCFA).');
+      if (!Number.isInteger(stock) || stock < 0 || stock > 10000) throw new Error('Stock invalide.');
+      await api('/catalog', { method: 'POST', body: { ...newProduct, brand: newProduct.brand.trim(), capacity_kg: capacity, price, stock, delivery_available: form.delivery_available } });
+      toast('Référence créée et ajoutée à votre dépôt', 'success');
+      setAddOpen(false);
+      setForm({ product_id: '', price: '', stock: '', delivery_available: true });
+      setNewProduct({ brand: '', capacity_kg: '', color: 'rouge', description: '', image_url: '' });
+      load();
+    } catch (err) { toast((err as Error).message, 'error'); }
+  };
+
   if (loading) return <FullLoader label="Chargement du catalogue…" />;
   if (error) return <ErrorBox message={error} onRetry={load} />;
 
@@ -115,14 +135,14 @@ export default function DepotStock() {
             <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
             <input className="input w-52 py-2 pl-9 text-sm" placeholder="Rechercher…" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
-          <button onClick={() => setAddOpen(true)} disabled={catalog.length === 0} title={catalog.length === 0 ? 'Aucune référence validée dans le catalogue' : undefined} className="btn btn-primary btn-sm disabled:cursor-not-allowed disabled:opacity-50"><Plus size={15} /> Ajouter un produit</button>
+          <button onClick={() => { setAddMode(catalog.length ? 'existing' : 'new'); setAddOpen(true); }} className="btn btn-primary btn-sm"><Plus size={15} /> Ajouter un produit</button>
         </div>
       </div>
 
       {catalog.length === 0 && (
         <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
           <p className="font-bold">Aucune référence de gaz n'est encore disponible.</p>
-          <p className="mt-1">Les fournisseurs ajoutent les marques, capacités et couleurs dans leur espace « Produits ». Après validation par BON GAZ, la référence apparaît ici. Vous pourrez alors fixer votre propre prix de vente, déclarer votre stock et activer la livraison.</p>
+          <p className="mt-1">Vous pouvez maintenant créer directement une référence de bouteille absente du catalogue, puis fixer votre prix de vente et votre stock. La référence sera liée à votre dépôt et ne sera pas présentée comme un produit officiel d’un fournisseur.</p>
         </div>
       )}
 
@@ -178,14 +198,35 @@ export default function DepotStock() {
         </div>
       )}
 
-      <Modal open={addOpen} onClose={() => setAddOpen(false)} title="Ajouter un produit au catalogue">
+      <Modal open={addOpen} onClose={() => setAddOpen(false)} title="Ajouter un produit à votre dépôt">
         <div className="space-y-4">
-          <p className="rounded-lg bg-forest-50 p-3 text-xs leading-relaxed text-forest-800">Cette étape ne crée pas une nouvelle marque : elle ajoute à votre dépôt une référence déjà enregistrée par un fournisseur ou BON GAZ. Vous définissez ensuite votre prix de vente et votre stock local.</p>
-          <SelectInput label="Produit du catalogue national" value={form.product_id} onChange={(e) => setForm((f) => ({ ...f, product_id: e.target.value }))}>
-            <option value="">Choisir…</option>
-            {availableProducts.map((p) => <option key={p.id} value={p.id}>{p.brand} — {p.capacity_kg} kg — {p.color}</option>)}
-          </SelectInput>
-          {availableProducts.length === 0 && <p className="text-xs text-muted">Tous les produits du catalogue sont déjà référencés.</p>}
+          <div className="grid grid-cols-2 gap-2 rounded-lg bg-mist p-1">
+            <button type="button" onClick={() => setAddMode('existing')} className={cx('rounded-md px-3 py-2 text-sm font-semibold', addMode === 'existing' ? 'bg-white shadow-sm' : 'text-muted')}>Catalogue existant</button>
+            <button type="button" onClick={() => setAddMode('new')} className={cx('rounded-md px-3 py-2 text-sm font-semibold', addMode === 'new' ? 'bg-white shadow-sm' : 'text-muted')}>Créer une référence</button>
+          </div>
+          {addMode === 'existing' ? (
+            <>
+              <p className="rounded-lg bg-forest-50 p-3 text-xs leading-relaxed text-forest-800">Choisissez une bouteille déjà publiée par BON GAZ ou un fournisseur vérifié. Vous définissez uniquement votre prix et votre stock.</p>
+              <SelectInput label="Produit du catalogue" value={form.product_id} onChange={(e) => setForm((f) => ({ ...f, product_id: e.target.value }))}>
+                <option value="">Choisir…</option>
+                {availableProducts.map((p) => <option key={p.id} value={p.id}>{p.brand} — {p.capacity_kg} kg — {p.color}</option>)}
+              </SelectInput>
+              {availableProducts.length === 0 && <p className="text-xs text-muted">Aucune référence disponible. Utilisez « Créer une référence ».</p>}
+            </>
+          ) : (
+            <>
+              <p className="rounded-lg bg-amber-50 p-3 text-xs leading-relaxed text-amber-950">Cette référence sera attribuée à votre dépôt, pas à un fournisseur. BON GAZ pourra la contrôler avant sa diffusion publique.</p>
+              <TextInput label="Marque / nom du produit" required value={newProduct.brand} onChange={(e) => setNewProduct((p) => ({ ...p, brand: e.target.value }))} placeholder="Ex. : PETROCI" />
+              <div className="grid grid-cols-2 gap-3">
+                <TextInput label="Capacité (kg)" required type="number" min="1" max="100" step="1" value={newProduct.capacity_kg} onChange={(e) => setNewProduct((p) => ({ ...p, capacity_kg: e.target.value }))} placeholder="Ex. : 12" />
+                <SelectInput label="Couleur" value={newProduct.color} onChange={(e) => setNewProduct((p) => ({ ...p, color: e.target.value }))}>
+                  {['rouge', 'bleu', 'vert', 'gris', 'orange', 'blanc', 'jaune', 'noir', 'autre'].map((color) => <option key={color} value={color}>{color}</option>)}
+                </SelectInput>
+              </div>
+              <TextArea label="Description (facultatif)" value={newProduct.description} onChange={(e) => setNewProduct((p) => ({ ...p, description: e.target.value }))} placeholder="Détails utiles pour identifier la bouteille…" />
+              <TextInput label="URL de la photo (facultatif)" value={newProduct.image_url} onChange={(e) => setNewProduct((p) => ({ ...p, image_url: e.target.value }))} placeholder="https://…" />
+            </>
+          )}
           <div className="grid grid-cols-2 gap-3">
             <TextInput label="Prix de vente (FCFA)" type="number" value={form.price} onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))} placeholder="Ex : 7800" />
             <TextInput label="Stock disponible" type="number" value={form.stock} onChange={(e) => setForm((f) => ({ ...f, stock: e.target.value }))} placeholder="Ex : 25" />
@@ -196,7 +237,7 @@ export default function DepotStock() {
           </label>
           <div className="flex justify-end gap-2">
             <button className="btn btn-ghost" onClick={() => setAddOpen(false)}>Annuler</button>
-            <button className="btn btn-primary" onClick={addOffer}>Ajouter</button>
+            <button className="btn btn-primary" onClick={addMode === "existing" ? addOffer : addNewProduct}>Ajouter</button>
           </div>
           <p className="text-xs text-muted">Prix affiché : {form.price ? formatXOF(Number(form.price)) : '—'} · stock : {form.stock || '—'} unités.</p>
         </div>
