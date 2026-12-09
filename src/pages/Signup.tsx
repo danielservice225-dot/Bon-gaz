@@ -2,7 +2,6 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { UserRound, Store, Building2, Truck, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
-import supabase from '../lib/supabase';
 import { api } from '../lib/api';
 import { signInWithGoogle } from '../lib/googleAuth';
 import { useToast } from '../contexts/ToastContext';
