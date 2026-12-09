@@ -8,7 +8,7 @@ export default async function handler(req, res) {
       const { id, meta, city, q } = req.query;
 
       if (id) {
-        const { data: depot, error } = await supabase.from('depots').select('id, name, city, commune, quartier, address, phone, lat, lng, opening_hours, photo_url, description, rating, rating_count, is_verified, is_demo, created_at').eq('id', id).maybeSingle();
+        const { data: depot, error } = await supabase.from('depots').select('id, name, city, commune, quartier, address, phone, lat, lng, location_source, location_accuracy_m, location_captured_at, opening_hours, photo_url, description, rating, rating_count, is_verified, is_demo, created_at').eq('id', id).maybeSingle();
         if (error) throw error;
         if (!depot) return bad(res, 'Dépôt introuvable.', 404);
         const offers = await supabase
@@ -52,8 +52,11 @@ export default async function handler(req, res) {
       if (b.photo_url !== undefined) upd.photo_url = b.photo_url || null;
       if (b.lat !== undefined && b.lng !== undefined) {
         const lat = Number(b.lat), lng = Number(b.lng);
-        if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return bad(res, 'Coordonnées GPS invalides.');
-        upd.lat = lat; upd.lng = lng;
+        if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180 || (lat === 0 && lng === 0)) return bad(res, 'Coordonnées GPS invalides.');
+        const accuracy = Number(b.location_accuracy_m);
+        const capturedAt = Date.parse(b.location_captured_at || '');
+        if (!Number.isFinite(accuracy) || accuracy <= 0 || accuracy > 10000 || !Number.isFinite(capturedAt) || capturedAt > Date.now() + 60000 || Date.now() - capturedAt > 10 * 60 * 1000) return bad(res, 'Capture GPS invalide ou trop ancienne : reprenez votre position.');
+        upd.lat = lat; upd.lng = lng; upd.location_source = 'device_geolocation'; upd.location_accuracy_m = accuracy; upd.location_captured_at = new Date(capturedAt).toISOString();
       }
       const { data, error } = await supabase.from('depots').update(upd).eq('id', mine.id).select().single();
       if (error) throw error;
