@@ -220,7 +220,7 @@ export default function Search({ defaultTab = 'offres' }: { defaultTab?: 'offres
             <MapView
               height={460}
               markers={sortedOffers.filter((o) => o.depot?.location_source === 'device_geolocation' && o.depot.location_accuracy_m != null && o.depot.lat != null && o.depot.lng != null).map((o) => ({
-                lat: o.depot!.lat, lng: o.depot!.lng,
+                lat: o.depot!.lat!, lng: o.depot!.lng!,
                 color: o.stock > 0 ? '#0B5D3B' : '#B42318',
                 label: `${o.depot!.name} — ${o.product?.brand} ${o.product?.capacity_kg} kg : ${o.price} FCFA`,
               }))}
