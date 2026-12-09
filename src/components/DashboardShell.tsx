@@ -4,7 +4,8 @@ import { Menu, X, LogOut, Bell, Flame, ChevronDown, UserRound, ShieldCheck, Home
 import { useAuth } from '../contexts/AuthContext';
 import { api } from '../lib/api';
 import type { Notif } from '../lib/types';
-import { initials, cx, timeAgo } from '../lib/utils';
+import { cx, timeAgo } from '../lib/utils';
+import RoleAvatar, { roleLabel } from './RoleAvatar';
 
 export const NAV_CONFIG: Record<string, { base: string; label: string; items: { to: string; label: string }[] }> = {
   depot: {
@@ -177,9 +178,12 @@ export default function DashboardShell() {
           {links}
         </div>
         <div className="mt-6 space-y-2">
-          <div className="rounded-xl bg-white/5 p-3">
-            <p className="truncate text-sm font-semibold text-white">{profile?.full_name}</p>
-            <p className="truncate text-xs text-leaf-300">{profile?.email}</p>
+          <div className="flex items-center gap-3 rounded-xl bg-white/5 p-3">
+            <RoleAvatar role={profile?.role} name={profile?.full_name} size="sm" className="ring-offset-[#102b50]" />
+            <span className="min-w-0">
+              <span className="block truncate text-sm font-semibold text-white">{profile?.full_name}</span>
+              <span className="block truncate text-xs text-leaf-300">{profile?.email}</span>
+            </span>
           </div>
           <Link to="/" className="block rounded-xl px-3.5 py-2 text-sm font-medium text-leaf-200/80 hover:bg-white/10">← Retour au site</Link>
           <button onClick={logout} className="flex w-full items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium text-flame-300 hover:bg-white/10">
@@ -206,10 +210,7 @@ export default function DashboardShell() {
                 aria-expanded={profileMenu}
                 className="group flex min-h-11 items-center gap-2.5 rounded-full border border-[#e8e1d2] bg-white py-1 pl-1 pr-2.5 text-left shadow-sm transition hover:border-[#c9a85b] hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c9a85b] sm:gap-3 sm:pl-1.5 sm:pr-3"
               >
-                <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#102b50] via-[#173c68] to-[#071a33] text-[12px] font-extrabold tracking-[.08em] text-[#f5d98c] shadow-[0_2px_10px_rgba(9,30,57,.28)] ring-2 ring-[#d7bd79]/70 ring-offset-1 ring-offset-white">
-                  {role === 'admin' ? 'DA' : initials(profile?.full_name)}
-                  <span className="absolute inset-0 rounded-full bg-gradient-to-tr from-transparent via-white/10 to-white/20" />
-                </span>
+                <RoleAvatar role={profile?.role} name={profile?.full_name} size="sm" />
                 <span className="hidden min-w-0 flex-col sm:flex">
                   <span className="max-w-36 truncate text-[13px] font-bold leading-4 text-[#172b46]">{profile?.full_name || 'Mon compte'}</span>
                   <span className="max-w-40 truncate text-[11px] leading-4 text-slate-500">{profile?.email || ''}</span>
@@ -221,14 +222,12 @@ export default function DashboardShell() {
                   <button type="button" aria-label="Fermer le menu du compte" className="fixed inset-0 z-40 cursor-default" onClick={() => setProfileMenu(false)} />
                   <div role="menu" className="fade-up absolute right-0 z-50 mt-3 w-[min(19rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border border-[#e8e1d2] bg-white p-2 shadow-[0_18px_55px_rgba(9,30,57,.18)]">
                     <div className="flex items-center gap-3 rounded-xl bg-gradient-to-br from-[#0b2341] to-[#173d68] px-3.5 py-3.5">
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#e4c879]/70 bg-gradient-to-br from-[#173d68] to-[#071a33] text-sm font-extrabold tracking-widest text-[#f5d98c] shadow-inner">
-                        {role === 'admin' ? 'DA' : initials(profile?.full_name)}
-                      </span>
+                      <RoleAvatar role={profile?.role} name={profile?.full_name} size="md" className="ring-offset-[#102b50]" />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-bold text-white">{profile?.full_name || 'Mon compte'}</span>
                         <span className="mt-0.5 block truncate text-xs text-blue-100/75">{profile?.email || ''}</span>
                         <span className="mt-2 inline-flex items-center gap-1 rounded-full border border-[#e4c879]/35 bg-[#e4c879]/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-[#f5d98c]">
-                          <ShieldCheck size={11} /> {role === 'admin' ? 'Administrateur' : role}
+                          <ShieldCheck size={11} /> {roleLabel(profile?.role)}
                         </span>
                       </span>
                     </div>
@@ -271,9 +270,12 @@ export default function DashboardShell() {
               {links}
             </div>
             <div className="mt-6 space-y-1">
-              <div className="mb-2 rounded-xl bg-white/5 p-3">
-                <p className="truncate text-sm font-semibold text-white">{profile?.full_name}</p>
-                <p className="truncate text-xs text-leaf-300">{profile?.email}</p>
+              <div className="mb-2 flex items-center gap-3 rounded-xl bg-white/5 p-3">
+                <RoleAvatar role={profile?.role} name={profile?.full_name} size="sm" className="ring-offset-[#102b50]" />
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-semibold text-white">{profile?.full_name}</span>
+                  <span className="block truncate text-xs text-leaf-300">{profile?.email}</span>
+                </span>
               </div>
               <Link to="/" className="block rounded-xl px-3.5 py-2.5 text-sm text-leaf-200/80 hover:bg-white/10">← Retour au site</Link>
               <button onClick={logout} className="flex w-full items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-medium text-flame-300 hover:bg-white/10">
