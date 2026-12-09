@@ -3,7 +3,7 @@ import supabase, { cors, getAuth, getMyDepot, getMySupplier, bad, assignableRole
 export default async function handler(req, res) {
   if (cors(req, res)) return;
 
-  const ctx = await getAuth(req);
+  const ctx = await getAuth(req, { createProfile: false });
   if (!ctx) return bad(res, 'Authentification requise.', 401);
   const { user } = ctx;
 
@@ -11,8 +11,18 @@ export default async function handler(req, res) {
     if (req.method === 'POST') {
       // Provisionnement du profil et du rôle choisi à l'inscription.
       const body = req.body || {};
+      const allowedRoles = ['client', 'depot', 'fournisseur', 'chauffeur'];
+      const chosenRole = typeof body.role === 'string' ? body.role : '';
+      const fullName = String(body.full_name || '').trim();
+      const phone = String(body.phone || '').trim();
+      const city = String(body.city || '').trim();
+      if (!allowedRoles.includes(chosenRole)) return bad(res, 'Choisissez une catégorie valide avant de créer votre profil.', 400);
+      if (fullName.length < 3) return bad(res, 'Le nom complet doit contenir au moins 3 caractères.', 400);
+      if (phone.replace(/\\D/g, '').length !== 10) return bad(res, 'Un numéro ivoirien valide est requis.', 400);
+      if (!city) return bad(res, 'La ville est obligatoire.', 400);
+      if (chosenRole === 'depot' && String(body.depot_name || '').trim().length < 3) return bad(res, 'Le nom du dépôt doit contenir au moins 3 caractères.', 400);
+      if (chosenRole === 'fournisseur' && String(body.supplier_name || '').trim().length < 3) return bad(res, 'La raison sociale doit contenir au moins 3 caractères.', 400);
       let { data: profile } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle();
-      const chosenRole = body.role || user.user_metadata?.role;
 
       if (!profile) {
         const role = assignableRole(chosenRole);
@@ -21,54 +31,35 @@ export default async function handler(req, res) {
           .insert({
             id: user.id,
             email: user.email,
-            full_name: body.full_name || user.user_metadata?.full_name || (user.email || 'utilisateur').split('@')[0],
-            phone: body.phone || user.user_metadata?.phone || null,
-            city: body.city || user.user_metadata?.city || null,
+            full_name: fullName,
+            phone,
+            city,
             role,
           })
           .select()
           .single();
         if (ins.error) throw ins.error;
         profile = ins.data;
-      } else if (chosenRole && profile.role === 'client' && user.user_metadata?.role === chosenRole) {
-        // Répare le profil par défaut créé par le premier événement de connexion.
-        // Le rôle reste limité par assignableRole : un compte admin ne peut pas être choisi.
-        const created = new Date(user.created_at).getTime();
-        if (Date.now() - created < 15 * 60 * 1000) {
-          const upd = await supabase
-            .from('profiles')
-            .update({
-              role: assignableRole(chosenRole),
-              full_name: body.full_name || user.user_metadata?.full_name || profile.full_name,
-              phone: body.phone || user.user_metadata?.phone || profile.phone,
-              city: body.city || user.user_metadata?.city || profile.city,
-            })
-            .eq('id', user.id)
-            .select()
-            .single();
-          if (upd.error) throw upd.error;
-          profile = upd.data;
-        }
+      } else if (profile.role !== chosenRole) {
+        return bad(res, 'Un profil existe déjà avec une autre catégorie. Contactez BON GAZ pour toute correction.', 409);
       }
 
       // Création idempotente de la fiche dépôt. Les métadonnées Supabase
       // permettent de terminer l'inscription après confirmation de l'email.
       if (profile?.role === 'depot') {
         const existingDepot = await getMyDepot({ user });
-        const metadata = user.user_metadata || {};
-        const depotName = String(body.depot_name || metadata.depot_name || '').trim();
-        const city = String(body.city || metadata.city || '').trim();
+        const depotName = String(body.depot_name || '').trim();
         if (!existingDepot && depotName.length >= 3 && city) {
           const { error: depotError } = await supabase.from('depots').insert({
             owner_id: user.id,
             owner_email: user.email,
             name: depotName.slice(0, 120),
             city: city.slice(0, 80),
-            commune: String(body.depot_commune || metadata.depot_commune || '').slice(0, 80) || null,
-            quartier: String(body.depot_quartier || metadata.depot_quartier || '').slice(0, 120) || null,
-            address: String(body.depot_address || metadata.depot_address || '').slice(0, 200) || null,
-            phone: String(body.phone || metadata.phone || '').slice(0, 30) || null,
-            opening_hours: String(body.depot_opening_hours || metadata.depot_opening_hours || '').slice(0, 120) || null,
+            commune: String(body.depot_commune || '').slice(0, 80) || null,
+            quartier: String(body.depot_quartier || '').slice(0, 120) || null,
+            address: String(body.depot_address || '').slice(0, 200) || null,
+            phone: String(phone || '').slice(0, 30) || null,
+            opening_hours: String(body.depot_opening_hours || '').slice(0, 120) || null,
             lat: 0,
             lng: 0,
             is_verified: false,
@@ -82,18 +73,16 @@ export default async function handler(req, res) {
       // Création idempotente de la fiche fournisseur après confirmation email.
       if (profile?.role === 'fournisseur') {
         const existingSupplier = await getMySupplier({ user });
-        const metadata = user.user_metadata || {};
-        const supplierName = String(body.supplier_name || metadata.supplier_name || '').trim();
-        const city = String(body.city || metadata.city || '').trim();
+        const supplierName = String(body.supplier_name || '').trim();
         if (!existingSupplier && supplierName.length >= 3 && city) {
           const { data: supplier, error: supplierError } = await supabase.from('suppliers').insert({
             owner_id: user.id,
             owner_email: user.email,
             name: supplierName.slice(0, 120),
             city: city.slice(0, 80),
-            address: String(body.supplier_address || metadata.supplier_address || '').slice(0, 200) || null,
-            phone: String(body.phone || metadata.phone || '').slice(0, 30) || null,
-            contact_email: String(body.supplier_contact_email || metadata.supplier_contact_email || user.email || '').slice(0, 160) || null,
+            address: String(body.supplier_address || '').slice(0, 200) || null,
+            phone: String(phone || '').slice(0, 30) || null,
+            contact_email: String(body.supplier_contact_email || user.email || '').slice(0, 160) || null,
             is_verified: false,
             is_demo: false,
           }).select().single();
