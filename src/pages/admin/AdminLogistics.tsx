@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Truck, UserRound, MapPin, Timer, RefreshCw, Info } from 'lucide-react';
 import { api } from '../../lib/api';
-import type { Delivery } from '../../lib/types';
+import type { Delivery, Depot, Supplier } from '../../lib/types';
 import { timeAgo } from '../../lib/utils';
 import MapView from '../../components/MapView';
 import StatusBadge from '../../components/StatusBadge';
@@ -9,10 +9,20 @@ import { FullLoader, ErrorBox, EmptyState } from '../../components/Feedback';
 
 export default function AdminLogistics() {
   const [deliveries, setDeliveries] = useState<Delivery[] | null>(null);
+  const [depots, setDepots] = useState<Depot[]>([]);
+  const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   const load = async () => {
-    try { setDeliveries(await api<Delivery[]>('/admin?view=logistics')); setError(null); } catch (e) { setError((e as Error).message); }
+    try {
+      const [deliveryRows, depotRows, supplierRows] = await Promise.all([
+        api<Delivery[]>('/admin?view=logistics'), api<Depot[]>('/depots'), api<Supplier[]>('/suppliers'),
+      ]);
+      setDeliveries(deliveryRows || []);
+      setDepots((depotRows || []).filter((d) => d.is_verified && !d.is_demo && d.location_source === 'device_geolocation' && d.location_accuracy_m != null && d.lat != null && d.lng != null));
+      setSuppliers((supplierRows || []).filter((s) => s.is_verified && !s.is_demo && s.location_source === 'device_geolocation' && s.location_accuracy_m != null && s.lat != null && s.lng != null));
+      setError(null);
+    } catch (e) { setError((e as Error).message); }
   };
   useEffect(() => { load(); }, []);
   useEffect(() => {
@@ -70,14 +80,18 @@ export default function AdminLogistics() {
           <div>
             <MapView
               height={480}
-              markers={deliveries.flatMap((d) => {
-                const pts: { lat: number; lng: number; color?: string; label?: string }[] = [];
-                if (d.current_lat != null && d.current_lng != null) pts.push({ lat: d.current_lat, lng: d.current_lng, color: d.type === 'approvisionnement' ? '#2C6FB5' : '#E9720F', label: `${d.truck?.plate || d.ref} — ${d.gps_last_at && Date.now() - new Date(d.gps_last_at).getTime() <= 120000 ? 'GPS récent' : 'dernière position connue'} — ${d.dest_name}` });
-                else if (d.dest_lat && d.dest_lng) pts.push({ lat: d.dest_lat, lng: d.dest_lng, color: '#B42318', label: `${d.ref} — sans position (destination : ${d.dest_name})` });
-                return pts;
-              })}
+              markers={[
+                ...depots.map((d) => ({ lat: d.lat!, lng: d.lng!, color: '#0B5D3B', label: `Dépôt : ${d.name} · GPS ±${Math.round(d.location_accuracy_m!)} m` })),
+                ...suppliers.map((s) => ({ lat: s.lat!, lng: s.lng!, color: '#2C6FB5', label: `Fournisseur : ${s.name} · GPS ±${Math.round(s.location_accuracy_m!)} m` })),
+                ...deliveries.flatMap((d) => {
+                  const pts: { lat: number; lng: number; color?: string; label?: string }[] = [];
+                  if (d.current_lat != null && d.current_lng != null) pts.push({ lat: d.current_lat, lng: d.current_lng, color: d.type === 'approvisionnement' ? '#2C6FB5' : '#E9720F', label: `${d.truck?.plate || d.ref} — ${d.gps_last_at && Date.now() - new Date(d.gps_last_at).getTime() <= 120000 ? 'GPS récent' : 'dernière position connue'} — ${d.dest_name}` });
+                  else if (d.dest_lat != null && d.dest_lng != null) pts.push({ lat: d.dest_lat, lng: d.dest_lng, color: '#B42318', label: `${d.ref} — destination client GPS` });
+                  return pts;
+                }),
+              ]}
             />
-            <p className="mt-2 text-xs text-muted">Bleu : approvisionnement (fournisseur → dépôt) · Orange : livraison client · Rouge : en attente de position. Carte © OpenStreetMap (MapLibre).</p>
+            <p className="mt-2 text-xs text-muted">Vert : dépôts GPS · Bleu : fournisseurs GPS / approvisionnements · Orange : chauffeurs en livraison · Rouge : destination GPS client. Seules les coordonnées capturées par GPS sont affichées. Carte © OpenStreetMap (MapLibre).</p>
           </div>
         </div>
       )}
