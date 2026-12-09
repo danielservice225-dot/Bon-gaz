@@ -18,6 +18,14 @@ export default async function handler(req, res) {
       if (deliveryType === 'domicile' && (!b.delivery_address || !b.city)) {
         return bad(res, 'Adresse de livraison requise (ville et adresse).');
       }
+      const hasDestLat = b.dest_lat != null, hasDestLng = b.dest_lng != null;
+      if (hasDestLat !== hasDestLng) return bad(res, 'Les deux coordonnées GPS sont nécessaires.');
+      if (hasDestLat) {
+        const lat = Number(b.dest_lat), lng = Number(b.dest_lng), accuracy = Number(b.dest_accuracy_m);
+        const capturedAt = Date.parse(b.dest_location_captured_at || '');
+        if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180 || (lat === 0 && lng === 0)) return bad(res, 'Coordonnées GPS de livraison invalides.');
+        if (b.dest_location_source !== 'device_geolocation' || !Number.isFinite(accuracy) || accuracy <= 0 || accuracy > 10000 || !Number.isFinite(capturedAt) || capturedAt > Date.now() + 60000 || Date.now() - capturedAt > 10 * 60 * 1000) return bad(res, 'Capture GPS de livraison invalide ou trop ancienne. Reprenez votre position.');
+      }
       // Seul le règlement direct auprès du dépôt est activé tant qu'aucun prestataire de paiement n'est raccordé.
       const paymentMethod = 'livraison';
 
@@ -78,6 +86,9 @@ export default async function handler(req, res) {
             quartier: b.quartier || null,
             dest_lat: b.dest_lat != null ? Number(b.dest_lat) : null,
             dest_lng: b.dest_lng != null ? Number(b.dest_lng) : null,
+            dest_accuracy_m: b.dest_accuracy_m != null ? Number(b.dest_accuracy_m) : null,
+            dest_location_source: b.dest_location_source || null,
+            dest_location_captured_at: b.dest_location_captured_at || null,
             delivery_fee: deliveryFee,
             subtotal,
             total,
