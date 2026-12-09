@@ -1,12 +1,12 @@
 import { useEffect, useState, ReactNode, useCallback } from 'react';
 import { NavLink, Outlet, useNavigate, Link } from 'react-router-dom';
-import { Menu, X, LogOut, Bell, Flame } from 'lucide-react';
+import { Menu, X, LogOut, Bell, Flame, LayoutDashboard, Users, Store, Building2, Package, ShoppingBag, Truck, Wallet, CreditCard, MessageSquareWarning } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { api } from '../lib/api';
 import type { Notif } from '../lib/types';
 import { initials, cx, timeAgo } from '../lib/utils';
 
-export const NAV_CONFIG: Record<string, { base: string; label: string; items: { to: string; label: string }[] }> = {
+export const NAV_CONFIG: Record<string, { base: string; label: string; items: { to: string; label: string; icon?: ReactNode }[] }> = {
   depot: {
     base: '/depot', label: 'Espace Dépôt',
     items: [
@@ -34,16 +34,16 @@ export const NAV_CONFIG: Record<string, { base: string; label: string; items: { 
   admin: {
     base: '/admin', label: 'Administration nationale',
     items: [
-      { to: '/admin', label: 'Tableau de bord national' },
-      { to: '/admin/utilisateurs', label: 'Utilisateurs' },
-      { to: '/admin/depots', label: 'Dépôts' },
-      { to: '/admin/fournisseurs', label: 'Fournisseurs' },
-      { to: '/admin/produits', label: 'Catalogue des gaz' },
-      { to: '/admin/commandes', label: 'Commandes' },
-      { to: '/admin/logistique', label: 'Logistique & camions' },
-      { to: '/admin/transactions', label: 'Transactions' },
-      { to: '/admin/abonnements', label: 'Abonnements' },
-      { to: '/admin/reclamations', label: 'Réclamations' },
+      { to: '/admin', label: 'Tableau de bord national', icon: <LayoutDashboard size={17} /> },
+      { to: '/admin/utilisateurs', label: 'Utilisateurs', icon: <Users size={17} /> },
+      { to: '/admin/depots', label: 'Dépôts', icon: <Store size={17} /> },
+      { to: '/admin/fournisseurs', label: 'Fournisseurs', icon: <Building2 size={17} /> },
+      { to: '/admin/produits', label: 'Catalogue des gaz', icon: <Package size={17} /> },
+      { to: '/admin/commandes', label: 'Commandes', icon: <ShoppingBag size={17} /> },
+      { to: '/admin/logistique', label: 'Logistique & camions', icon: <Truck size={17} /> },
+      { to: '/admin/transactions', label: 'Transactions', icon: <Wallet size={17} /> },
+      { to: '/admin/abonnements', label: 'Abonnements', icon: <CreditCard size={17} /> },
+      { to: '/admin/reclamations', label: 'Réclamations', icon: <MessageSquareWarning size={17} /> },
     ],
   },
 };
@@ -141,19 +141,20 @@ export default function DashboardShell() {
           to={it.to}
           end={it.to === nav.base}
           className={({ isActive }) =>
-            cx('block rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors',
+            cx('flex min-w-0 items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold leading-5 transition-colors',
               isActive ? 'bg-leaf-500 text-white shadow-sm' : 'text-leaf-100/80 hover:bg-white/10 hover:text-white')
           }
           onClick={() => setDrawer(false)}
         >
-          {it.label}
+          {it.icon && <span className="flex h-5 w-5 shrink-0 items-center justify-center">{it.icon}</span>}
+          <span className="min-w-0 flex-1">{it.label}</span>
         </NavLink>
       ))}
     </nav>
   );
 
   return (
-    <div className="flex min-h-dvh bg-mist">
+    <div className={cx("flex min-h-dvh bg-mist", role === "admin" && "admin-shell")}>
       {/* Sidebar desktop */}
       <aside className="fixed left-0 top-0 hidden h-dvh w-64 flex-col justify-between overflow-y-auto bg-forest-950 p-4 scroll-thin lg:flex">
         <div className="min-h-0">
