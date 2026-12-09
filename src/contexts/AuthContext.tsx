@@ -44,8 +44,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const loadSession = useCallback(async (u: User | null) => {
     setUser(u);
-    if (u) {
-      await ensureProfile();
+    const googleQuestionnairePending = typeof window !== 'undefined'
+      && window.location.pathname.endsWith('/inscription')
+      && new URLSearchParams(window.location.search).get('oauth') === 'google';
+    if (u && googleQuestionnairePending) {
+      // Ne pas provisionner de profil tant que l'utilisateur n'a pas validé le questionnaire.
+      setProfile(null);
+    } else if (u) {
+      const metadata = u.user_metadata || {};
+      const allowedRoles: Role[] = ['client', 'depot', 'fournisseur', 'chauffeur'];
+      const role = allowedRoles.includes(metadata.role as Role) ? metadata.role as Role : undefined;
+      await ensureProfile(role ? {
+        full_name: metadata.full_name || metadata.name || '',
+        phone: metadata.phone || '',
+        role,
+        city: metadata.city || '',
+      } : undefined);
     } else {
       setProfile(null);
     }
