@@ -7,6 +7,7 @@ import { timeAgo, DELIVERY_STATUS_META, cx } from '../../lib/utils';
 import StatusBadge from '../../components/StatusBadge';
 import { FullLoader, ErrorBox, EmptyState } from '../../components/Feedback';
 import { useAuth } from '../../contexts/AuthContext';
+import RoleAvatar from '../../components/RoleAvatar';
 
 export default function DriverApp() {
   const [deliveries, setDeliveries] = useState<Delivery[] | null>(null);
@@ -43,7 +44,10 @@ export default function DriverApp() {
               <span className="block text-[10px] text-leaf-300">{profile?.full_name}</span>
             </span>
           </Link>
-          <button onClick={logout} className="rounded-lg p-2 hover:bg-white/10" aria-label="Déconnexion"><LogOut size={18} /></button>
+          <div className="flex items-center gap-3">
+            <RoleAvatar role={profile?.role} name={profile?.full_name} size="sm" className="ring-offset-[#102b50]" />
+            <button onClick={logout} className="rounded-lg p-2 hover:bg-white/10" aria-label="Déconnexion"><LogOut size={18} /></button>
+          </div>
         </div>
       </header>
 
