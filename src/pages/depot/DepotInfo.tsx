@@ -17,7 +17,7 @@ export default function DepotInfo() {
   const [error, setError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [form, setForm] = useState<Record<string, string>>({});
-  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [coords, setCoords] = useState<{ lat: number; lng: number; accuracy: number; capturedAt: string } | null>(null);
   const [geoLoading, setGeoLoading] = useState(false);
 
   const load = async () => {
@@ -31,7 +31,7 @@ export default function DepotInfo() {
         quartier: prof.depot.quartier || '', address: prof.depot.address || '', phone: prof.depot.phone || '',
         opening_hours: prof.depot.opening_hours || '', description: prof.depot.description || '',
       });
-      setCoords({ lat: prof.depot.lat, lng: prof.depot.lng });
+      setCoords(prof.depot.lat != null && prof.depot.lng != null && prof.depot.location_accuracy_m != null && prof.depot.location_captured_at ? { lat: prof.depot.lat, lng: prof.depot.lng, accuracy: prof.depot.location_accuracy_m, capturedAt: prof.depot.location_captured_at } : null);
       setError(null);
     } catch (e) {
       setError((e as Error).message);
@@ -47,7 +47,7 @@ export default function DepotInfo() {
     if (!form.name || !form.city) { toast('Nom et ville obligatoires', 'error'); return; }
     setSaving(true);
     try {
-      await api('/depots', { method: 'PATCH', body: { ...form, ...(coords ? { lat: coords.lat, lng: coords.lng } : {}) } });
+      await api('/depots', { method: 'PATCH', body: { ...form, ...(coords ? { lat: coords.lat, lng: coords.lng, location_accuracy_m: coords.accuracy, location_source: 'device_geolocation', location_captured_at: coords.capturedAt } : {}) } });
       toast('Informations du dépôt mises à jour', 'success');
       refreshProfile();
       load();
@@ -62,9 +62,9 @@ export default function DepotInfo() {
     if (!('geolocation' in navigator)) { toast('Géolocalisation indisponible', 'error'); return; }
     setGeoLoading(true);
     navigator.geolocation.getCurrentPosition(
-      (p) => { setCoords({ lat: p.coords.latitude, lng: p.coords.longitude }); setGeoLoading(false); toast('Position GPS capturée — pensez à enregistrer', 'success'); },
+      (p) => { setCoords({ lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy, capturedAt: new Date(p.timestamp).toISOString() }); setGeoLoading(false); toast('Position GPS capturée — vérifiez la précision puis enregistrez', 'success'); },
       () => { setGeoLoading(false); toast('Position refusée ou indisponible', 'error'); },
-      { enableHighAccuracy: true, timeout: 12000 }
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 }
     );
   };
 
@@ -135,7 +135,7 @@ export default function DepotInfo() {
         </div>
         <div className="mt-4 rounded-xl bg-mist p-4">
           <p className="text-sm font-semibold">Coordonnées GPS du dépôt</p>
-          <p className="mt-0.5 text-xs text-muted">Utilisées pour la carte et le calcul des distances clients. {coords && <strong>({coords.lat.toFixed(5)}, {coords.lng.toFixed(5)})</strong>}</p>
+          <p className="mt-0.5 text-xs text-muted">Utilisées pour la carte et le calcul des distances clients. {coords ? <strong>GPS appareil ±{Math.round(coords.accuracy)} m · relevé {new Date(coords.capturedAt).toLocaleString('fr-FR')}</strong> : <strong className="text-flame-700">Aucune position GPS vérifiée enregistrée</strong>}</p>
           <button onClick={grabPosition} disabled={geoLoading} className="btn btn-ghost btn-sm mt-2">
             <Crosshair size={15} className={geoLoading ? 'animate-pulse' : ''} /> {geoLoading ? 'Capture…' : 'Capturer ma position actuelle'}
           </button>
