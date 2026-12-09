@@ -38,7 +38,7 @@ export default function DriverMission() {
   const [proofFile, setProofFile] = useState<File | null>(null);
   const [proofUploading, setProofUploading] = useState(false);
   const watchId = useRef<number | null>(null);
-  const lastPosRef = useRef<{ lat: number; lng: number; at: number } | null>(null);
+  const lastPosRef = useRef<{ lat: number; lng: number; accuracy: number; at: number } | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const load = useCallback(async () => {
@@ -74,18 +74,18 @@ export default function DriverMission() {
     setSharing(true);
     toast('Partage GPS activé — vos positions réelles sont transmises', 'success');
     watchId.current = navigator.geolocation.watchPosition(
-      (p) => { lastPosRef.current = { lat: p.coords.latitude, lng: p.coords.longitude, at: Date.now() }; },
+      (p) => { lastPosRef.current = { lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy, at: p.timestamp }; },
       (e) => { if (e.code === 1) { stopSharing(); toast('Autorisation GPS refusée', 'error'); } },
-      { enableHighAccuracy: true, maximumAge: 8000, timeout: 15000 }
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 }
     );
     timerRef.current = setInterval(() => {
       const pos = lastPosRef.current;
-      if (pos) sendPosition(pos.lat, pos.lng, null, null);
+      if (pos && Date.now() - pos.at <= 30000) sendPosition(pos.lat, pos.lng, null, pos.accuracy);
     }, 10000);
     navigator.geolocation.getCurrentPosition(
       (p) => sendPosition(p.coords.latitude, p.coords.longitude, p.coords.speed, p.coords.accuracy),
       () => {},
-      { enableHighAccuracy: true }
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 }
     );
   }, [sendPosition, stopSharing, toast]);
 
@@ -181,7 +181,7 @@ export default function DriverMission() {
                 {sharing ? <SignalHigh size={16} /> : <WifiOff size={16} />} {sharing ? 'GPS partagé' : 'GPS arrêté'}
               </p>
               <p className="mt-0.5 text-[11px] text-muted">
-                {sharing ? `Envoi toutes les 10 s${lastSent ? ` · dernier envoi ${lastSent}` : ''} · ${gps.length} position(s) transmise(s)` : 'Activez uniquement pendant votre mission'}
+                {sharing ? `Envoi toutes les 10 s${lastSent ? ` · dernier envoi ${lastSent}` : ''} · précision GPS ±${Math.round(lastPosRef.current?.accuracy || 0)} m · ${gps.length} position(s) transmise(s)` : 'Activez uniquement pendant votre mission'}
               </p>
             </div>
             <button
