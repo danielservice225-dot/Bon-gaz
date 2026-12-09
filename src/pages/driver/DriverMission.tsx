@@ -32,6 +32,7 @@ export default function DriverMission() {
   const [error, setError] = useState<string | null>(null);
   const [sharing, setSharing] = useState(false);
   const [lastSent, setLastSent] = useState<string | null>(null);
+  const [currentPos, setCurrentPos] = useState<{ lat: number; lng: number; accuracy: number; at: number } | null>(null);
   const [busy, setBusy] = useState(false);
   const [proofOpen, setProofOpen] = useState(false);
   const [recipient, setRecipient] = useState('');
@@ -74,8 +75,8 @@ export default function DriverMission() {
     setSharing(true);
     toast('Partage GPS activé — vos positions réelles sont transmises', 'success');
     watchId.current = navigator.geolocation.watchPosition(
-      (p) => { lastPosRef.current = { lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy, at: p.timestamp }; },
-      (e) => { if (e.code === 1) { stopSharing(); toast('Autorisation GPS refusée', 'error'); } },
+      (p) => { const fix = { lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy, at: p.timestamp }; lastPosRef.current = fix; setCurrentPos(fix); },
+      (e) => { stopSharing(); toast(e.code === 1 ? 'Autorisation GPS refusée' : 'Signal GPS indisponible : partage arrêté', 'error'); },
       { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 }
     );
     timerRef.current = setInterval(() => {
@@ -83,7 +84,7 @@ export default function DriverMission() {
       if (pos && Date.now() - pos.at <= 30000) sendPosition(pos.lat, pos.lng, null, pos.accuracy);
     }, 10000);
     navigator.geolocation.getCurrentPosition(
-      (p) => sendPosition(p.coords.latitude, p.coords.longitude, p.coords.speed, p.coords.accuracy),
+      (p) => { const fix = { lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy, at: p.timestamp }; lastPosRef.current = fix; setCurrentPos(fix); sendPosition(p.coords.latitude, p.coords.longitude, p.coords.speed, p.coords.accuracy); },
       () => {},
       { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 }
     );
@@ -171,7 +172,7 @@ export default function DriverMission() {
             markers={[
               ...(delivery.origin_lat && delivery.origin_lng ? [{ lat: delivery.origin_lat, lng: delivery.origin_lng, color: '#0B5D3B', label: `Départ : ${delivery.origin_name}` }] : []),
               ...(delivery.dest_lat && delivery.dest_lng ? [{ lat: delivery.dest_lat, lng: delivery.dest_lng, color: '#E9720F', label: `Arrivée : ${delivery.dest_name}` }] : []),
-              ...(lastPosRef.current ? [{ lat: lastPosRef.current.lat, lng: lastPosRef.current.lng, color: '#2C6FB5', label: 'Ma position' }] : []),
+              ...(currentPos ? [{ lat: currentPos.lat, lng: currentPos.lng, color: '#2C6FB5', label: `Ma position GPS · ±${Math.round(currentPos.accuracy)} m` }] : []),
             ]}
             route={gps.map((g) => ({ lat: g.lat, lng: g.lng }))}
           />
@@ -181,7 +182,7 @@ export default function DriverMission() {
                 {sharing ? <SignalHigh size={16} /> : <WifiOff size={16} />} {sharing ? 'GPS partagé' : 'GPS arrêté'}
               </p>
               <p className="mt-0.5 text-[11px] text-muted">
-                {sharing ? `Envoi toutes les 10 s${lastSent ? ` · dernier envoi ${lastSent}` : ''} · précision GPS ±${Math.round(lastPosRef.current?.accuracy || 0)} m · ${gps.length} position(s) transmise(s)` : 'Activez uniquement pendant votre mission'}
+                {sharing ? `Envoi toutes les 10 s${lastSent ? ` · dernier envoi ${lastSent}` : ''} · précision GPS ±${Math.round(currentPos?.accuracy || 0)} m · ${gps.length} position(s) transmise(s)` : 'Activez uniquement pendant votre mission'}
               </p>
             </div>
             <button
