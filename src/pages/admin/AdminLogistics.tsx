@@ -49,11 +49,13 @@ export default function AdminLogistics() {
         Aucune position n'est simulée. Un camion sans partage actif apparaît sans position temps réel.
       </p>
 
-      {deliveries.length === 0 ? (
+      {deliveries.length === 0 && depots.length === 0 && suppliers.length === 0 ? (
         <div className="mt-5"><EmptyState icon={<Truck size={32} />} title="Aucun transport actif" hint="Les missions apparaîtront dès qu'un transport sera planifié." /></div>
       ) : (
         <div className="mt-5 grid gap-5 lg:grid-cols-[1fr_460px]">
           <div className="space-y-3">
+            {depots.length > 0 && <p className="text-xs font-bold uppercase tracking-wide text-forest-700">Dépôts GPS : {depots.length}</p>}
+            {suppliers.length > 0 && <p className="text-xs font-bold uppercase tracking-wide text-blue-700">Fournisseurs GPS : {suppliers.length}</p>}
             {deliveries.map((d) => (
               <div key={d.id} className="card p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
