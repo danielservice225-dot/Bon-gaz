@@ -1,22 +1,28 @@
 import { Building2, ShieldCheck, Store, Truck, UserRound } from 'lucide-react';
 import type { Role } from '../lib/types';
 
-const ROLE_META: Record<Role, { label: string; Icon: typeof UserRound; palette: string; ring: string }> = {
-  client: { label: 'Client', Icon: UserRound, palette: 'from-[#176b59] via-[#21866d] to-[#0d493d]', ring: 'ring-[#79c9ad]' },
-  depot: { label: 'Dépôt', Icon: Store, palette: 'from-[#b66b22] via-[#d18a38] to-[#814514]', ring: 'ring-[#e7bd82]' },
-  fournisseur: { label: 'Fournisseur', Icon: Building2, palette: 'from-[#285a91] via-[#3979b5] to-[#173b66]', ring: 'ring-[#9bc5e9]' },
-  chauffeur: { label: 'Livreur', Icon: Truck, palette: 'from-[#5c4c9d] via-[#7967bd] to-[#392d70]', ring: 'ring-[#c1b5f0]' },
-  admin: { label: 'Administrateur', Icon: ShieldCheck, palette: 'from-[#102b50] via-[#1c4778] to-[#071a33]', ring: 'ring-[#d7bd79]' },
+const ROLE_META: Record<Role, { label: string; Icon: typeof UserRound }> = {
+  client: { label: 'Client', Icon: UserRound },
+  depot: { label: 'Dépôt', Icon: Store },
+  fournisseur: { label: 'Fournisseur', Icon: Building2 },
+  chauffeur: { label: 'Livreur', Icon: Truck },
+  admin: { label: 'Administrateur', Icon: ShieldCheck },
 };
 
 const SIZES = {
-  sm: { outer: 'h-9 w-9', icon: 17, badge: 'h-2.5 w-2.5' },
-  md: { outer: 'h-11 w-11', icon: 20, badge: 'h-3 w-3' },
-  lg: { outer: 'h-16 w-16', icon: 29, badge: 'h-3.5 w-3.5' },
+  sm: { outer: 'h-9 w-9', text: 'text-xs', icon: 17 },
+  md: { outer: 'h-11 w-11', text: 'text-sm', icon: 20 },
+  lg: { outer: 'h-16 w-16', text: 'text-lg', icon: 27 },
 };
 
 export function roleLabel(role: Role | null | undefined): string {
   return ROLE_META[role || 'client']?.label || 'Client';
+}
+
+function initials(name?: string | null): string {
+  const parts = (name || '').trim().split(/\\s+/).filter(Boolean);
+  if (!parts.length) return '';
+  return parts.slice(0, 2).map((part) => Array.from(part)[0]).join('').toLocaleUpperCase();
 }
 
 export default function RoleAvatar({ role, name, size = 'md', className = '' }: {
@@ -28,17 +34,16 @@ export default function RoleAvatar({ role, name, size = 'md', className = '' }: 
   const meta = ROLE_META[role || 'client'] || ROLE_META.client;
   const { Icon } = meta;
   const dimensions = SIZES[size];
+  const letters = initials(name);
 
   return (
     <span
       role="img"
       aria-label={name ? `Avatar de ${name} — ${meta.label}` : `Avatar ${meta.label}`}
       title={meta.label}
-      className={`relative inline-flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${meta.palette} ${dimensions.outer} ring-[2.5px] ${meta.ring} ring-offset-2 ring-offset-white shadow-[0_4px_12px_rgba(15,35,55,.18)] ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center rounded-full border border-[#d9e2dd] bg-[#edf2ef] font-semibold tracking-wide text-[#285344] ${dimensions.outer} ${dimensions.text} ${className}`}
     >
-      <span className="absolute inset-[2px] rounded-full border border-white/25" />
-      <Icon size={dimensions.icon} strokeWidth={1.9} className="relative text-white drop-shadow-sm" />
-      <span className={`absolute bottom-0 right-0 rounded-full border-2 border-white bg-[#f4d58a] ${dimensions.badge}`} />
+      {letters || <Icon size={dimensions.icon} strokeWidth={1.8} aria-hidden="true" />}
     </span>
   );
 }
