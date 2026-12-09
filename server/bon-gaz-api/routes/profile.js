@@ -11,6 +11,9 @@ export default async function handler(req, res) {
     if (req.method === 'POST') {
       // Provisionnement du profil et du rôle choisi à l'inscription.
       const body = req.body || {};
+      let { data: profile } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle();
+      // Un profil déjà existant peut être relu sans envoyer de nouveau questionnaire.
+      if (profile && !body.role) return res.status(200).json({ profile });
       const allowedRoles = ['client', 'depot', 'fournisseur', 'chauffeur'];
       const chosenRole = typeof body.role === 'string' ? body.role : '';
       const fullName = String(body.full_name || '').trim();
@@ -22,8 +25,6 @@ export default async function handler(req, res) {
       if (!city) return bad(res, 'La ville est obligatoire.', 400);
       if (chosenRole === 'depot' && String(body.depot_name || '').trim().length < 3) return bad(res, 'Le nom du dépôt doit contenir au moins 3 caractères.', 400);
       if (chosenRole === 'fournisseur' && String(body.supplier_name || '').trim().length < 3) return bad(res, 'La raison sociale doit contenir au moins 3 caractères.', 400);
-      let { data: profile } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle();
-
       if (!profile) {
         const role = assignableRole(chosenRole);
         const ins = await supabase
