@@ -75,7 +75,7 @@ export default function Login() {
       setConfirmationNotice('Un nouveau lien de confirmation vient d’être envoyé. Vérifie aussi les dossiers Spam et Promotions.');
       setError(null);
     } catch (err) {
-      setError((err as Error).message);
+      setError((err as Error).message || 'Impossible de renvoyer l’e-mail de confirmation.');
     } finally {
       setResending(false);
     }
