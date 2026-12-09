@@ -72,6 +72,7 @@ export default function Signup() {
     }
     setErrors(errs);
     if (Object.keys(errs).length) return;
+    if (!role) return;
 
     setLoading(true);
     try {
