@@ -99,16 +99,24 @@ export default function DepotDetail() {
         </div>
         <div>
           <h2 className="mb-4 font-display text-xl font-bold">Localisation</h2>
-          <MapView
-            height={340}
-            markers={[
-              { lat: depot.lat, lng: depot.lng, color: '#0B5D3B', label: depot.name },
-              ...(pos ? [{ lat: pos.lat, lng: pos.lng, color: '#E9720F', label: 'Votre position' }] : []),
-            ]}
-            center={[depot.lat, depot.lng]}
-            zoom={14}
-          />
-          <p className="mt-2 text-xs text-muted">Carte © Contributeurs OpenStreetMap (MapLibre).</p>
+          {depot.lat != null && depot.lng != null && depot.location_source === 'device_geolocation' && depot.location_accuracy_m != null ? (
+            <>
+              <MapView
+                height={340}
+                markers={[
+                  { lat: depot.lat, lng: depot.lng, color: '#0B5D3B', label: `${depot.name} · GPS ±${Math.round(depot.location_accuracy_m)} m` },
+                  ...(pos ? [{ lat: pos.lat, lng: pos.lng, color: '#E9720F', label: 'Votre position GPS' }] : []),
+                ]}
+                center={[depot.lat, depot.lng]}
+                zoom={14}
+              />
+              <p className="mt-2 text-xs text-muted">Position fournie par l’appareil du dépôt · précision annoncée ±{Math.round(depot.location_accuracy_m)} m · relevée le {depot.location_captured_at ? new Date(depot.location_captured_at).toLocaleDateString('fr-FR') : 'date inconnue'}.</p>
+            </>
+          ) : (
+            <div className="rounded-xl border border-dashed border-line bg-mist p-5 text-sm text-muted">
+              Aucune position GPS réelle n’a encore été enregistrée pour ce dépôt. Son adresse reste disponible, mais aucune épingle n’est affichée.
+            </div>
+          )}
         </div>
       </div>
     </div>
