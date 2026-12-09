@@ -14,6 +14,17 @@ export default async function handler(req, res) {
         const supplier = await getMySupplier(ctx);
         if (!supplier) return bad(res, 'Aucune entreprise fournisseur associée à votre compte.', 403);
         q = q.eq('supplier_id', supplier.id);
+      } else {
+        const ctx = await getAuth(req);
+        if (ctx?.profile?.role !== 'admin') {
+          const { data: verifiedSuppliers, error: supplierError } = await supabase
+            .from('suppliers').select('id').eq('is_verified', true);
+          if (supplierError) throw supplierError;
+          const ids = (verifiedSuppliers || []).map((supplier) => supplier.id);
+          q = ids.length
+            ? q.or(`supplier_id.is.null,supplier_id.in.(${ids.join(',')})`)
+            : q.is('supplier_id', null);
+        }
       }
       if (brand) q = q.eq('brand', brand);
       if (capacity) q = q.eq('capacity_kg', capacity);
