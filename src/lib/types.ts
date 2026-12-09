@@ -145,6 +145,8 @@ export interface Delivery {
   cargo: string | null;
   current_lat: number | null;
   current_lng: number | null;
+  gps_last_at?: string | null;
+  gps_accuracy_m?: number | null;
   eta_minutes: number | null;
   recipient_name: string | null;
   proof_url: string | null;
