@@ -14,7 +14,7 @@ export default function SupplierInfo() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState({ name: '', city: '', address: '', phone: '', contact_email: '' });
-  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [coords, setCoords] = useState<{ lat: number; lng: number; accuracy: number; capturedAt: string } | null>(null);
 
   const load = async () => {
     setLoading(true);
@@ -26,7 +26,7 @@ export default function SupplierInfo() {
         name: me.supplier.name || '', city: me.supplier.city || '', address: me.supplier.address || '',
         phone: me.supplier.phone || '', contact_email: me.supplier.contact_email || '',
       });
-      setCoords(me.supplier.lat != null && me.supplier.lng != null ? { lat: me.supplier.lat, lng: me.supplier.lng } : null);
+      setCoords(me.supplier.lat != null && me.supplier.lng != null && me.supplier.location_accuracy_m != null && me.supplier.location_captured_at ? { lat: me.supplier.lat, lng: me.supplier.lng, accuracy: me.supplier.location_accuracy_m, capturedAt: me.supplier.location_captured_at } : null);
       setError(null);
     } catch (e) {
       setError((e as Error).message);
@@ -42,7 +42,7 @@ export default function SupplierInfo() {
     if (!form.name || !form.city) { toast('Nom et ville obligatoires', 'error'); return; }
     setSaving(true);
     try {
-      await api('/suppliers', { method: 'PATCH', body: { ...form, ...(coords ? { lat: coords.lat, lng: coords.lng } : {}) } });
+      await api('/suppliers', { method: 'PATCH', body: { ...form, ...(coords ? { lat: coords.lat, lng: coords.lng, location_accuracy_m: coords.accuracy, location_source: 'device_geolocation', location_captured_at: coords.capturedAt } : {}) } });
       toast('Entreprise mise à jour — utilisée comme point de départ des transports', 'success');
       load();
     } catch (e) { toast((e as Error).message, 'error'); } finally { setSaving(false); }
@@ -51,9 +51,9 @@ export default function SupplierInfo() {
   const grabPosition = () => {
     if (!('geolocation' in navigator)) { toast('Géolocalisation indisponible', 'error'); return; }
     navigator.geolocation.getCurrentPosition(
-      (p) => { setCoords({ lat: p.coords.latitude, lng: p.coords.longitude }); toast('Position capturée — pensez à enregistrer', 'success'); },
+      (p) => { setCoords({ lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy, capturedAt: new Date(p.timestamp).toISOString() }); toast('Position GPS capturée — vérifiez la précision puis enregistrez', 'success'); },
       () => toast('Position refusée ou indisponible', 'error'),
-      { enableHighAccuracy: true, timeout: 12000 }
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 }
     );
   };
 
@@ -77,7 +77,7 @@ export default function SupplierInfo() {
         </div>
         <div className="mt-4 rounded-xl bg-mist p-4">
           <p className="text-sm font-semibold">Coordonnées GPS du dépôt de départ</p>
-          <p className="mt-0.5 text-xs text-muted">Point de départ des missions de transport. {coords && <strong>({coords.lat.toFixed(5)}, {coords.lng.toFixed(5)})</strong>}</p>
+          <p className="mt-0.5 text-xs text-muted">Point de départ des missions de transport. {coords ? <strong>GPS appareil ±{Math.round(coords.accuracy)} m · relevé {new Date(coords.capturedAt).toLocaleString('fr-FR')}</strong> : <strong className="text-flame-700">Aucune position GPS vérifiée enregistrée</strong>}</p>
           <button onClick={grabPosition} className="btn btn-ghost btn-sm mt-2"><Crosshair size={15} /> Capturer ma position actuelle</button>
         </div>
         <button onClick={save} disabled={saving} className="btn btn-primary mt-5"><Save size={16} /> {saving ? 'Enregistrement…' : 'Enregistrer'}</button>
