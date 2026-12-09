@@ -79,8 +79,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const resendConfirmation = useCallback(async (email: string) => {
-    const { error } = await supabase.auth.resend({ type: 'signup', email: email.trim() });
-    if (error) throw new Error(error.status === 429 ? 'Trop de demandes. Réessayez dans quelques minutes.' : error.message);
+    const { error } = await supabase.auth.resend({ type: 'signup', email: email.trim().toLowerCase() });
+    if (!error) return;
+    const detail = `${error.message || ''} ${error.status || ''}`;
+    if (error.status === 429 || /rate limit|too many requests/i.test(detail)) {
+      throw new Error('Trop de demandes de confirmation. Attendez quelques minutes avant de réessayer.');
+    }
+    if (/535|525|authentication failed|unauthorized ip|smtp/i.test(detail)) {
+      throw new Error('Le serveur e-mail refuse l’authentification SMTP. La confirmation n’a pas été envoyée. Vérifiez la clé SMTP Brevo enregistrée dans Supabase (clé SMTP, pas clé API) et ses autorisations.');
+    }
+    throw new Error('Impossible d’envoyer l’e-mail de confirmation. Réessayez plus tard ou contactez le support.');
   }, []);
 
   const signUp = useCallback(async (d: { email: string; password: string; full_name: string; phone: string; role: Role; city?: string; depot?: { name: string; commune?: string; quartier?: string; address?: string; opening_hours?: string }; supplier?: { name: string; address?: string; contact_email?: string } }) => {
