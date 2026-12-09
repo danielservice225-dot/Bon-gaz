@@ -11,6 +11,9 @@ export default async function handler(req, res) {
       if (ctx.profile.role !== 'chauffeur') return bad(res, 'Réservé aux chauffeurs autorisés.', 403);
       const { delivery_id, lat, lng, speed, accuracy } = req.body || {};
       if (!delivery_id || lat == null || lng == null) return bad(res, 'Livraison et coordonnées requises.');
+      const latitude = Number(lat), longitude = Number(lng), gpsAccuracy = accuracy == null ? null : Number(accuracy);
+      if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180 || (latitude === 0 && longitude === 0)) return bad(res, 'Coordonnées GPS invalides.');
+      if (gpsAccuracy != null && (!Number.isFinite(gpsAccuracy) || gpsAccuracy <= 0 || gpsAccuracy > 10000)) return bad(res, 'Précision GPS invalide.');
       const { data: delivery } = await supabase.from('deliveries').select('id, driver_id, status').eq('id', Number(delivery_id)).maybeSingle();
       if (!delivery) return bad(res, 'Livraison introuvable.', 404);
       if (delivery.driver_id !== ctx.user.id) return bad(res, 'Vous n\'êtes pas affecté à cette livraison.', 403);
@@ -18,15 +21,15 @@ export default async function handler(req, res) {
       const { error } = await supabase.from('gps_points').insert({
         delivery_id: Number(delivery_id),
         driver_id: ctx.user.id,
-        lat: Number(lat),
-        lng: Number(lng),
+        lat: latitude,
+        lng: longitude,
         speed: speed != null ? Number(speed) : null,
-        accuracy: accuracy != null ? Number(accuracy) : null,
+        accuracy: gpsAccuracy,
       });
       if (error) throw error;
       await supabase
         .from('deliveries')
-        .update({ current_lat: Number(lat), current_lng: Number(lng), updated_at: new Date().toISOString() })
+        .update({ current_lat: latitude, current_lng: longitude, updated_at: new Date().toISOString() })
         .eq('id', Number(delivery_id));
       return res.status(201).json({ ok: true });
     }
