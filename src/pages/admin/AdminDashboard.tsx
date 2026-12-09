@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Users, Store, Building2, ShoppingBag, Truck, MessageSquareWarning, Wallet, PieChart } from 'lucide-react';
+import { Users, Store, Building2, ShoppingBag, Truck, MessageSquareWarning, Wallet, PieChart, ArrowUpRight, MapPinned, Send } from 'lucide-react';
 import { api } from '../../lib/api';
 import { formatXOF, dateFr } from '../../lib/utils';
 import { Bars, Donut, KpiCard } from '../../components/Charts';
@@ -73,10 +73,10 @@ export default function AdminDashboard() {
         <div className="card p-5">
           <p className="font-display font-bold">Actions rapides</p>
           <div className="mt-3 grid gap-2">
-            <Link to="/admin/depots" className="btn btn-ghost justify-start">Vérifier les dépôts</Link>
-            <Link to="/admin/logistique" className="btn btn-ghost justify-start">Carte logistique nationale</Link>
-            <Link to="/admin/reclamations" className="btn btn-ghost justify-start">Traiter les réclamations</Link>
-            <Link to="/admin/transactions" className="btn btn-ghost justify-start">Transactions & commissions</Link>
+            <Link to="/admin/depots" className="btn btn-ghost w-full justify-start gap-3 text-left"><Store size={17} className="shrink-0 text-forest-600" /><span className="min-w-0 flex-1">Vérifier les dépôts</span><ArrowUpRight size={15} className="shrink-0 text-muted" /></Link>
+            <Link to="/admin/logistique" className="btn btn-ghost w-full justify-start gap-3 text-left"><MapPinned size={17} className="shrink-0 text-forest-600" /><span className="min-w-0 flex-1">Carte logistique nationale</span><ArrowUpRight size={15} className="shrink-0 text-muted" /></Link>
+            <Link to="/admin/reclamations" className="btn btn-ghost w-full justify-start gap-3 text-left"><MessageSquareWarning size={17} className="shrink-0 text-forest-600" /><span className="min-w-0 flex-1">Traiter les réclamations</span><ArrowUpRight size={15} className="shrink-0 text-muted" /></Link>
+            <Link to="/admin/transactions" className="btn btn-ghost w-full justify-start gap-3 text-left"><Wallet size={17} className="shrink-0 text-forest-600" /><span className="min-w-0 flex-1">Transactions & commissions</span><ArrowUpRight size={15} className="shrink-0 text-muted" /></Link>
           </div>
           <p className="mt-3 text-xs text-muted">Données consolidées le {dateFr(new Date().toISOString(), true)}.</p>
         </div>
