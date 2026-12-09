@@ -215,7 +215,7 @@ export default function DepotStock() {
             </>
           ) : (
             <>
-              <p className="rounded-lg bg-amber-50 p-3 text-xs leading-relaxed text-amber-950">Cette référence sera attribuée à votre dépôt, pas à un fournisseur. BON GAZ pourra la contrôler avant sa diffusion publique.</p>
+              <p className="rounded-lg bg-amber-50 p-3 text-xs leading-relaxed text-amber-950">Cette référence sera liée à votre dépôt, pas à un fournisseur. Elle sera visible publiquement selon le statut de vérification de votre dépôt.</p>
               <TextInput label="Marque / nom du produit" required value={newProduct.brand} onChange={(e) => setNewProduct((p) => ({ ...p, brand: e.target.value }))} placeholder="Ex. : PETROCI" />
               <div className="grid grid-cols-2 gap-3">
                 <TextInput label="Capacité (kg)" required type="number" min="1" max="100" step="1" value={newProduct.capacity_kg} onChange={(e) => setNewProduct((p) => ({ ...p, capacity_kg: e.target.value }))} placeholder="Ex. : 12" />
