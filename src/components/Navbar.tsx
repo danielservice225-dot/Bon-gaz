@@ -3,7 +3,8 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Flame, ShoppingCart, Menu, X, LayoutDashboard, LogOut, UserRound, Camera, MapPinned, Search, Home, PackageSearch, CircleHelp } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useCart } from '../contexts/CartContext';
-import { initials, cx } from '../lib/utils';
+import { cx } from '../lib/utils';
+import RoleAvatar, { roleLabel } from './RoleAvatar';
 
 const LINKS = [
   { to: '/', label: 'Accueil', icon: Home },
@@ -116,19 +117,20 @@ export default function Navbar() {
                 aria-label="Mon compte"
                 className="flex h-11 items-center gap-2 rounded-xl border border-line bg-white pl-1.5 pr-1.5 hover:border-forest-300 sm:pr-3"
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-forest-700 text-xs font-bold text-white">
-                  {initials(profile.full_name)}
-                </span>
+                <RoleAvatar role={profile.role} name={profile.full_name} size="sm" />
                 <span className="hidden max-w-[120px] truncate text-sm font-semibold md:block">{profile.full_name}</span>
               </button>
               {menu && (
                 <>
                   <div className="fixed inset-0 z-10" onClick={() => setMenu(false)} />
                   <div role="menu" className="fade-up absolute right-0 z-20 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-xl border border-line bg-white p-2 shadow-xl">
-                    <div className="border-b border-line px-3 pb-2 pt-1">
-                      <p className="truncate text-sm font-semibold">{profile.full_name}</p>
-                      <p className="truncate text-xs text-muted">{profile.email}</p>
-                      <span className="badge badge-green mt-1.5 capitalize">{profile.role}</span>
+                    <div className="flex items-center gap-3 border-b border-line px-3 pb-3 pt-2">
+                      <RoleAvatar role={profile.role} name={profile.full_name} size="md" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-bold">{profile.full_name}</span>
+                        <span className="mt-0.5 block truncate text-xs text-muted">{profile.email}</span>
+                        <span className="mt-1.5 inline-flex rounded-full bg-forest-50 px-2.5 py-1 text-[10px] font-bold tracking-wide text-forest-700">{roleLabel(profile.role)}</span>
+                      </span>
                     </div>
                     <Link to="/profil" onClick={() => setMenu(false)} className="mt-1 flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-mist">
                       <UserRound size={16} /> Mon profil
