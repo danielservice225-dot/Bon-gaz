@@ -174,8 +174,31 @@ button, input, select, textarea { max-width: 100%; }
 input, select, textarea { min-width: 0; }
 svg { flex-shrink: 0; }
 iframe, video, canvas { max-width: 100%; }
-.table-bon { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-.table-bon th, .table-bon td { white-space: nowrap; }
+.table-bon {
+  display: table;
+  width: max-content;
+  min-width: 100%;
+  max-width: none;
+  overflow: visible;
+  table-layout: auto;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.table-bon th { white-space: nowrap; }
+.table-bon td { white-space: normal; }
+.table-bon td > .flex { align-items: center; gap: .55rem; }
+.table-bon td .badge { vertical-align: middle; }
+.admin-shell .table-bon { font-size: .875rem; }
+.admin-shell .table-bon th { padding: .8rem 1rem; font-size: .72rem; letter-spacing: .035em; }
+.admin-shell .table-bon td { padding: .9rem 1rem; line-height: 1.45; }
+.admin-shell .table-bon td svg { display: inline-block; vertical-align: middle; }
+.admin-shell .btn svg { flex: 0 0 auto; }
+.admin-shell .btn { gap: .6rem; }
+.admin-shell nav a { min-height: 2.7rem; }
+.admin-shell main { min-width: 0; }
+.admin-shell main > div { min-width: 0; }
+.admin-shell .card { min-width: 0; }
+.admin-shell .card > .flex { min-width: 0; }
 .maplibregl-map { max-width: 100%; }
 
 /* Téléphones et petits appareils */
@@ -286,8 +309,9 @@ img { max-inline-size: 100%; }
   .bon-search button[type="submit"] { min-height: 3.1rem; }
   .section-head { align-items: flex-start; }
   .section-head > * { min-width: 0; }
-  .table-bon { width: 100%; }
-  .table-bon table { min-width: 36rem; }
+  .table-bon { min-width: 40rem; }
+  .admin-shell .table-bon { font-size: .8rem; }
+  .admin-shell .table-bon th, .admin-shell .table-bon td { padding: .7rem .75rem; }
   .maplibregl-map { width: 100% !important; }
   .mobile-auth-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
   .safe-bottom { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
