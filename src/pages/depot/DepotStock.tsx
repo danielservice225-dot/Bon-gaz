@@ -108,19 +108,26 @@ export default function DepotStock() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-extrabold">Catalogue & stocks</h1>
-          <p className="mt-1 text-sm text-muted">{depot?.name} — {offers.length} référence(s). Modifiez vos prix et stocks en direct.</p>
+          <p className="mt-1 text-sm text-muted">{depot?.name} — {offers.length} référence(s). Vous gérez ici vos prix de vente, votre stock et la livraison.</p>
         </div>
         <div className="flex gap-2">
           <div className="relative">
             <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
             <input className="input w-52 py-2 pl-9 text-sm" placeholder="Rechercher…" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
-          <button onClick={() => setAddOpen(true)} className="btn btn-primary btn-sm"><Plus size={15} /> Ajouter un produit</button>
+          <button onClick={() => setAddOpen(true)} disabled={catalog.length === 0} title={catalog.length === 0 ? 'Aucune référence validée dans le catalogue' : undefined} className="btn btn-primary btn-sm disabled:cursor-not-allowed disabled:opacity-50"><Plus size={15} /> Ajouter un produit</button>
         </div>
       </div>
 
+      {catalog.length === 0 && (
+        <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+          <p className="font-bold">Aucune référence de gaz n'est encore disponible.</p>
+          <p className="mt-1">Les fournisseurs ajoutent les marques, capacités et couleurs dans leur espace « Produits ». Après validation par BON GAZ, la référence apparaît ici. Vous pourrez alors fixer votre propre prix de vente, déclarer votre stock et activer la livraison.</p>
+        </div>
+      )}
+
       {filtered.length === 0 ? (
-        <div className="mt-6"><EmptyState icon={<Boxes size={32} />} title="Catalogue vide" hint="Ajoutez vos premiers produits pour apparaître dans la recherche." action={<button className="btn btn-primary btn-sm" onClick={() => setAddOpen(true)}><Plus size={15} /> Ajouter un produit</button>} /></div>
+        <div className="mt-6"><EmptyState icon={<Boxes size={32} />} title={offers.length ? 'Aucun résultat' : 'Aucun gaz dans votre catalogue'} hint={catalog.length === 0 ? 'Attendez qu’un fournisseur ou BON GAZ publie une référence de bouteille. Aucun prix n’est inventé : chaque dépôt fixe son propre tarif.' : 'Choisissez une référence existante, puis indiquez votre prix et votre stock.'} action={catalog.length > 0 ? <button className="btn btn-primary btn-sm" onClick={() => setAddOpen(true)}><Plus size={15} /> Ajouter un produit</button> : undefined} /></div>
       ) : (
         <div className="card mt-5 overflow-hidden">
           <div className="overflow-x-auto scroll-thin">
@@ -173,6 +180,7 @@ export default function DepotStock() {
 
       <Modal open={addOpen} onClose={() => setAddOpen(false)} title="Ajouter un produit au catalogue">
         <div className="space-y-4">
+          <p className="rounded-lg bg-forest-50 p-3 text-xs leading-relaxed text-forest-800">Cette étape ne crée pas une nouvelle marque : elle ajoute à votre dépôt une référence déjà enregistrée par un fournisseur ou BON GAZ. Vous définissez ensuite votre prix de vente et votre stock local.</p>
           <SelectInput label="Produit du catalogue national" value={form.product_id} onChange={(e) => setForm((f) => ({ ...f, product_id: e.target.value }))}>
             <option value="">Choisir…</option>
             {availableProducts.map((p) => <option key={p.id} value={p.id}>{p.brand} — {p.capacity_kg} kg — {p.color}</option>)}
