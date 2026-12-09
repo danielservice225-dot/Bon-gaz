@@ -3,7 +3,8 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Flame, ShoppingCart, Menu, X, LayoutDashboard, LogOut, UserRound, Camera, MapPinned, Search, Home, PackageSearch, CircleHelp } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useCart } from '../contexts/CartContext';
-import { initials, cx } from '../lib/utils';
+import { cx } from '../lib/utils';
+import UserAvatar from './UserAvatar';
 
 const LINKS = [
   { to: '/', label: 'Accueil', icon: Home },
@@ -47,7 +48,7 @@ const roleHome: Record<string, string> = {
 };
 
 export default function Navbar() {
-  const { profile, signOut } = useAuth();
+  const { profile, user, signOut } = useAuth();
   const { count } = useCart();
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState(false);
@@ -116,9 +117,7 @@ export default function Navbar() {
                 aria-label="Mon compte"
                 className="flex h-11 items-center gap-2 rounded-xl border border-line bg-white pl-1.5 pr-1.5 hover:border-forest-300 sm:pr-3"
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-forest-700 text-xs font-bold text-white">
-                  {initials(profile.full_name)}
-                </span>
+                <UserAvatar name={profile.full_name} role={profile.role} size="sm" src={typeof user?.user_metadata?.avatar_url === 'string' ? user.user_metadata.avatar_url : typeof user?.user_metadata?.picture === 'string' ? user.user_metadata.picture : null} />
                 <span className="hidden max-w-[120px] truncate text-sm font-semibold md:block">{profile.full_name}</span>
               </button>
               {menu && (
