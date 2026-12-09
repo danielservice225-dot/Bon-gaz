@@ -42,7 +42,7 @@ export default function ProductDetail() {
   useEffect(() => { load(); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const sorted = useMemo(() => {
-    const list = offers.map((o) => ({ ...o, _dist: o.depot && pos ? haversineKm(pos, o.depot) : null }));
+    const list = offers.map((o) => ({ ...o, _dist: o.depot && pos && o.depot.location_source === 'device_geolocation' && o.depot.lat != null && o.depot.lng != null ? haversineKm(pos, { lat: o.depot.lat, lng: o.depot.lng }) : null }));
     if (pos) list.sort((a, b) => (a._dist ?? 1e9) - (b._dist ?? 1e9));
     else list.sort((a, b) => a.price - b.price);
     return list;
@@ -129,7 +129,7 @@ export default function ProductDetail() {
           <div>
             <MapView
               height={380}
-              markers={sorted.filter((o) => o.depot).map((o) => ({ lat: o.depot!.lat, lng: o.depot!.lng, color: o.stock > 0 ? '#0B5D3B' : '#B42318', label: `${o.depot!.name} — ${formatXOF(o.price)}` }))}
+              markers={sorted.filter((o) => o.depot?.location_source === 'device_geolocation' && o.depot.lat != null && o.depot.lng != null && o.depot.location_accuracy_m != null).map((o) => ({ lat: o.depot!.lat!, lng: o.depot!.lng!, color: o.stock > 0 ? '#0B5D3B' : '#B42318', label: `${o.depot!.name} · GPS ±${Math.round(o.depot!.location_accuracy_m!)} m — ${formatXOF(o.price)}` }))}
               center={pos ? [pos.lat, pos.lng] : undefined}
             />
             <p className="mt-2 text-xs text-muted">Carte © Contributeurs OpenStreetMap (MapLibre).</p>
