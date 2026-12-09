@@ -63,6 +63,9 @@ export default function Checkout() {
           delivery_address: form.delivery_type === 'retrait' ? undefined : form.delivery_address,
           dest_lat: form.delivery_type === 'domicile' ? pos?.lat : undefined,
           dest_lng: form.delivery_type === 'domicile' ? pos?.lng : undefined,
+          dest_accuracy_m: form.delivery_type === 'domicile' ? pos?.accuracy : undefined,
+          dest_location_source: form.delivery_type === 'domicile' && pos ? 'device_geolocation' : undefined,
+          dest_location_captured_at: form.delivery_type === 'domicile' ? pos?.capturedAt : undefined,
           payment_method: form.payment_method,
           note: form.note || undefined,
         },
@@ -155,9 +158,9 @@ export default function Checkout() {
                 <TextInput label="Adresse complète" required error={errors.delivery_address} value={form.delivery_address} onChange={(e) => set('delivery_address', e.target.value)} placeholder="Villa, immeuble, repère…" />
                 <div className="sm:col-span-2">
                   <button type="button" onClick={request} className="btn btn-ghost btn-sm">
-                    <Crosshair size={15} /> Utiliser ma position GPS actuelle comme point de livraison
+                    <Crosshair size={15} /> Obtenir ma position GPS actuelle
                   </button>
-                  {pos && <p className="mt-1 text-xs text-forest-700">Position enregistrée ({pos.lat.toFixed(4)}, {pos.lng.toFixed(4)}) — utilisée pour le suivi cartographique.</p>}
+                  {pos && <p className="mt-1 text-xs text-forest-700">GPS de l’appareil : précision annoncée ±{Math.round(pos.accuracy)} m · relevé {new Date(pos.capturedAt).toLocaleTimeString('fr-FR')} · coordonnées transmises au livreur.</p>}
                   {geoError && <p className="mt-1 text-xs text-flame-700">{geoError}</p>}
                 </div>
               </div>
