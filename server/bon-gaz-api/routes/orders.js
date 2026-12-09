@@ -127,7 +127,7 @@ export default async function handler(req, res) {
       }
 
       if (!created.length) return bad(res, 'Création impossible : ' + (errs[0] || 'erreur inconnue'), 500);
-      return res.status(201).json({ orders: created, notice: 'Commande(s) enregistrée(s). Le règlement s'effectue directement auprès du dépôt.' });
+      return res.status(201).json({ orders: created, notice: "Commande(s) enregistrée(s). Le règlement s'effectue directement auprès du dépôt." });
     }
 
     if (req.method === 'GET') {
