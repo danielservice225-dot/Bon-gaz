@@ -115,7 +115,7 @@ export default function Navbar() {
                 aria-expanded={menu}
                 aria-haspopup="menu"
                 aria-label="Mon compte"
-                className="flex h-11 items-center gap-2 rounded-xl border border-line bg-white pl-1.5 pr-1.5 hover:border-forest-300 sm:pr-3"
+                className="flex items-center gap-2 border-0 bg-transparent p-0 hover:opacity-80"
               >
                 <RoleAvatar role={profile.role} name={profile.full_name} size="sm" />
                 <span className="hidden max-w-[120px] truncate text-sm font-semibold md:block">{profile.full_name}</span>
