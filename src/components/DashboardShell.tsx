@@ -1,6 +1,6 @@
 import { useEffect, useState, ReactNode, useCallback } from 'react';
 import { NavLink, Outlet, useNavigate, Link } from 'react-router-dom';
-import { Menu, X, LogOut, Bell, Flame, ChevronDown, UserRound, ShieldCheck, Home } from 'lucide-react';
+import { Menu, X, LogOut, Bell, ChevronDown, UserRound, ShieldCheck, Home } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { api } from '../lib/api';
 import type { Notif } from '../lib/types';
@@ -166,14 +166,13 @@ export default function DashboardShell() {
       {/* Sidebar desktop */}
       <aside className="fixed left-0 top-0 hidden h-dvh w-64 flex-col justify-between overflow-y-auto bg-forest-950 p-4 scroll-thin lg:flex">
         <div className="min-h-0">
-          <Link to="/" className="mb-6 flex items-center gap-2.5 px-2 pt-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-leaf-500">
-              <Flame size={20} className="text-white" fill="currentColor" />
-            </span>
-            <span>
-              <span className="block font-display text-lg font-extrabold text-white">BON GAZ</span>
-              <span className="block text-xs text-leaf-300">{nav.label}</span>
-            </span>
+          <Link to="/" aria-label="BON GAZ - Accueil" className="mb-6 flex flex-col items-start gap-2 px-2 pt-2">
+            <img
+              src={`${import.meta.env.BASE_URL}images/logo1.jpeg`}
+              alt="Logo BON GAZ"
+              className="h-14 w-full max-w-[190px] object-contain object-left"
+            />
+            <span className="block text-xs font-semibold text-leaf-300">{nav.label}</span>
           </Link>
           {links}
         </div>
@@ -261,9 +260,13 @@ export default function DashboardShell() {
           <aside className="fade-up absolute left-0 top-0 flex h-full w-72 max-w-[85vw] flex-col justify-between overflow-y-auto bg-forest-950 p-4 safe-bottom">
             <div>
               <div className="mb-6 flex items-center justify-between px-1">
-                <span>
-                  <span className="block font-display text-lg font-extrabold text-white">BON GAZ</span>
-                  <span className="block text-xs text-leaf-300">{nav.label}</span>
+                <span className="flex min-w-0 flex-col gap-1.5">
+                  <img
+                    src={`${import.meta.env.BASE_URL}images/logo1.jpeg`}
+                    alt="Logo BON GAZ"
+                    className="h-11 w-36 object-contain object-left"
+                  />
+                  <span className="block text-xs font-semibold text-leaf-300">{nav.label}</span>
                 </span>
                 <button onClick={() => setDrawer(false)} className="flex h-11 w-11 items-center justify-center rounded-lg text-white hover:bg-white/10" aria-label="Fermer le menu"><X size={20} /></button>
               </div>
