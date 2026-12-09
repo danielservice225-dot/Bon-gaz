@@ -20,7 +20,7 @@ const ROLES: { id: Role; icon: ReactNode; title: string; desc: string }[] = [
 const CITIES = ['Abidjan', 'Bouaké', 'Yamoussoukro', 'San-Pédro', 'Daloa', 'Korhogo', 'Man', 'Gagnoa', 'Abengourou', 'Autre'];
 
 export default function Signup() {
-  const { signUp, resendConfirmation, user } = useAuth();
+  const { signUp, user } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -29,8 +29,6 @@ export default function Signup() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const [resendCooldown, setResendCooldown] = useState(0);
-  const [resendingConfirmation, setResendingConfirmation] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [oauthProcessing, setOauthProcessing] = useState(false);
   const [oauthRetryCount, setOauthRetryCount] = useState(0);
@@ -152,7 +150,7 @@ export default function Signup() {
     setLoading(true);
     try {
       const msg = await signUp({ email: form.email, password: form.password, full_name: form.full_name, phone: form.phone, role, city: form.city, ...(role === 'depot' ? { depot: { name: form.depot_name.trim(), commune: form.commune.trim(), quartier: form.quartier.trim(), address: form.address.trim(), opening_hours: form.opening_hours.trim() } } : {}), ...(role === 'fournisseur' ? { supplier: { name: form.supplier_name.trim(), address: form.supplier_address.trim(), contact_email: form.supplier_contact_email.trim() } } : {}) });
-      toast('Compte créé', 'success');
+      toast(role === 'depot' || role === 'fournisseur' ? 'Compte créé — votre fiche professionnelle reste à vérifier par BON GAZ.' : 'Compte créé', 'success');
       if (msg) setNotice(msg);
       else navigate(role === 'client' ? '/profil' : role === 'depot' ? '/depot' : role === 'fournisseur' ? '/fournisseur' : '/chauffeur');
     } catch (err) {
@@ -238,7 +236,7 @@ export default function Signup() {
             <TextInput label="Mot de passe" type="password" required value={form.password} error={errors.password} onChange={(e) => set('password', e.target.value)} placeholder="Créez un mot de passe" />
             <TextInput label="Confirmation" type="password" required value={form.confirm} error={errors.confirm} onChange={(e) => set('confirm', e.target.value)} placeholder="Confirmez votre mot de passe" />
           </div>
-          {notice && <div className="rounded-xl bg-leaf-50 px-4 py-3 text-sm text-forest-800" role="status"><p>{notice}</p>{/Compte créé|confirmation|confirmation/i.test(notice) && validEmail(form.email) && <button type="button" onClick={resendSignupConfirmation} disabled={resendingConfirmation || resendCooldown > 0} className="mt-2 font-semibold underline disabled:opacity-50">{resendingConfirmation ? 'Renvoi en cours…' : resendCooldown > 0 ? `Réessayer dans ${resendCooldown} s` : 'Renvoyer le lien de confirmation'}</button>}</div>}
+          {notice && <div className="rounded-xl bg-leaf-50 px-4 py-3 text-sm text-forest-800" role="status">{notice}</div>}
           <button className="btn btn-primary btn-lg w-full" disabled={loading}>{loading ? 'Création…' : 'Créer mon compte'}</button>
 
           <button type="button" onClick={startGoogleSignup} disabled={googleLoading || loading || oauthProcessing} className="btn btn-ghost w-full disabled:opacity-60">
