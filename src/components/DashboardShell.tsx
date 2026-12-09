@@ -1,6 +1,6 @@
 import { useEffect, useState, ReactNode, useCallback } from 'react';
 import { NavLink, Outlet, useNavigate, Link } from 'react-router-dom';
-import { Menu, X, LogOut, Bell, Flame } from 'lucide-react';
+import { Menu, X, LogOut, Bell, Flame, ChevronDown, UserRound, ShieldCheck, Home } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { api } from '../lib/api';
 import type { Notif } from '../lib/types';
@@ -117,7 +117,15 @@ export default function DashboardShell() {
   const { profile, signOut } = useAuth();
   const navigate = useNavigate();
   const [drawer, setDrawer] = useState(false);
+  const [profileMenu, setProfileMenu] = useState(false);
   const role = profile?.role || 'depot';
+
+  useEffect(() => {
+    if (!profileMenu) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setProfileMenu(false); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [profileMenu]);
 
   useEffect(() => {
     if (!drawer) return;
@@ -187,12 +195,57 @@ export default function DashboardShell() {
             <Menu size={20} />
           </button>
           <p className="min-w-0 truncate font-display text-sm font-bold text-forest-800 lg:hidden">{nav.label}</p>
-          <div className="ml-auto flex items-center gap-1.5">
-            <span className="badge badge-green capitalize hidden sm:inline-flex">{role}</span>
+          <div className="ml-auto flex items-center gap-2">
             <NotificationBell />
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-forest-700 text-xs font-bold text-white">
-              {initials(profile?.full_name)}
-            </span>
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setProfileMenu((open) => !open)}
+                aria-label="Ouvrir le menu du compte"
+                aria-haspopup="menu"
+                aria-expanded={profileMenu}
+                className="group flex min-h-11 items-center gap-2.5 rounded-full border border-[#e8e1d2] bg-white py-1 pl-1 pr-2.5 text-left shadow-sm transition hover:border-[#c9a85b] hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c9a85b] sm:gap-3 sm:pl-1.5 sm:pr-3"
+              >
+                <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#102b50] via-[#173c68] to-[#071a33] text-[12px] font-extrabold tracking-[.08em] text-[#f5d98c] shadow-[0_2px_10px_rgba(9,30,57,.28)] ring-2 ring-[#d7bd79]/70 ring-offset-1 ring-offset-white">
+                  {role === 'admin' ? 'DA' : initials(profile?.full_name)}
+                  <span className="absolute inset-0 rounded-full bg-gradient-to-tr from-transparent via-white/10 to-white/20" />
+                </span>
+                <span className="hidden min-w-0 flex-col sm:flex">
+                  <span className="max-w-36 truncate text-[13px] font-bold leading-4 text-[#172b46]">{profile?.full_name || 'Mon compte'}</span>
+                  <span className="max-w-40 truncate text-[11px] leading-4 text-slate-500">{profile?.email || ''}</span>
+                </span>
+                <ChevronDown size={15} className={`hidden text-slate-400 transition-transform sm:block ${profileMenu ? 'rotate-180' : ''}`} />
+              </button>
+              {profileMenu && (
+                <>
+                  <button type="button" aria-label="Fermer le menu du compte" className="fixed inset-0 z-40 cursor-default" onClick={() => setProfileMenu(false)} />
+                  <div role="menu" className="fade-up absolute right-0 z-50 mt-3 w-[min(19rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border border-[#e8e1d2] bg-white p-2 shadow-[0_18px_55px_rgba(9,30,57,.18)]">
+                    <div className="flex items-center gap-3 rounded-xl bg-gradient-to-br from-[#0b2341] to-[#173d68] px-3.5 py-3.5">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#e4c879]/70 bg-gradient-to-br from-[#173d68] to-[#071a33] text-sm font-extrabold tracking-widest text-[#f5d98c] shadow-inner">
+                        {role === 'admin' ? 'DA' : initials(profile?.full_name)}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-bold text-white">{profile?.full_name || 'Mon compte'}</span>
+                        <span className="mt-0.5 block truncate text-xs text-blue-100/75">{profile?.email || ''}</span>
+                        <span className="mt-2 inline-flex items-center gap-1 rounded-full border border-[#e4c879]/35 bg-[#e4c879]/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-[#f5d98c]">
+                          <ShieldCheck size={11} /> {role === 'admin' ? 'Administrateur' : role}
+                        </span>
+                      </span>
+                    </div>
+                    <Link to="/profil" role="menuitem" onClick={() => setProfileMenu(false)} className="mt-2 flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50 hover:text-[#173d68]">
+                      <UserRound size={17} className="text-slate-400" /> Mon profil
+                    </Link>
+                    <Link to="/" role="menuitem" onClick={() => setProfileMenu(false)} className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50 hover:text-[#173d68]">
+                      <Home size={17} className="text-slate-400" /> Retour au site
+                    </Link>
+                    <div className="my-1 border-t border-slate-100" />
+                    <button type="button" role="menuitem" onClick={() => { setProfileMenu(false); void logout(); }} className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-rose-600 transition hover:bg-rose-50">
+                      <LogOut size={17} /> Déconnexion
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
           </div>
         </header>
         <main className="flex-1 p-4 sm:p-5 lg:p-7">
