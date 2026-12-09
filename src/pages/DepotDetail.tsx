@@ -54,7 +54,7 @@ export default function DepotDetail() {
   if (loading) return <FullLoader label="Chargement du dépôt…" />;
   if (error || !depot) return <div className="mx-auto max-w-3xl px-4 py-10"><ErrorBox message={error || 'Dépôt introuvable.'} onRetry={load} /></div>;
 
-  const dist = pos ? haversineKm(pos, depot) : null;
+  const dist = pos && depot.location_source === 'device_geolocation' && depot.lat != null && depot.lng != null ? haversineKm(pos, { lat: depot.lat, lng: depot.lng }) : null;
   const inStock = offers.filter((o) => o.stock > 0).length;
 
   return (
