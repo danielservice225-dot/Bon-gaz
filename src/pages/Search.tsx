@@ -251,7 +251,7 @@ export default function Search({ defaultTab = 'offres' }: { defaultTab?: 'offres
           ) : view === 'carte' ? (
             <MapView
               height={460}
-              markers={filteredDepots.filter((d) => d.location_source === 'device_geolocation' && d.location_accuracy_m != null && d.lat != null && d.lng != null).map((d) => ({ lat: d.lat!, lng: d.lng!, color: d.is_verified ? '#0B5D3B' : '#E9720F', label: `${d.name} · GPS ±${Math.round(d.location_accuracy_m!)} m` }))}
+              markers={filteredDepots.filter((d) => d.is_verified && !d.is_demo && d.location_source === 'device_geolocation' && d.location_accuracy_m != null && d.lat != null && d.lng != null).map((d) => ({ lat: d.lat!, lng: d.lng!, color: d.is_verified ? '#0B5D3B' : '#E9720F', label: `${d.name} · GPS ±${Math.round(d.location_accuracy_m!)} m` }))}
               center={pos ? [pos.lat, pos.lng] : undefined}
             />
           ) : (
