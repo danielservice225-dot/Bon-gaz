@@ -194,6 +194,6 @@ export default function Profile() {
           </div>
         </div>
       </Modal>
-    </div>
+    </main>
   );
 }
