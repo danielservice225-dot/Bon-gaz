@@ -104,7 +104,7 @@ export default function Search({ defaultTab = 'offres' }: { defaultTab?: 'offres
       const s = f.q.toLowerCase();
       list = list.filter((d) => [d.name, d.commune, d.quartier, d.city].filter(Boolean).join(' ').toLowerCase().includes(s));
     }
-    list.forEach((d) => { (d as Depot & { _dist?: number })._dist = dist(d.lat, d.lng) ?? undefined; });
+    list.forEach((d) => { (d as Depot & { _dist?: number })._dist = d.location_source === 'device_geolocation' && d.location_accuracy_m != null ? dist(d.lat, d.lng) ?? undefined : undefined; });
     if (pos) list.sort((a, b) => ((a as Depot & { _dist?: number })._dist ?? 1e9) - ((b as Depot & { _dist?: number })._dist ?? 1e9));
     return list;
   }, [depots, f.ville, f.q, pos]); // eslint-disable-line react-hooks/exhaustive-deps
