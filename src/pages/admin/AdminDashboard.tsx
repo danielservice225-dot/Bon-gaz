@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Users, Store, Building2, ShoppingBag, Truck, MessageSquareWarning, Wallet, PieChart, ArrowUpRight, MapPinned, Send } from 'lucide-react';
+import { Users, Store, Building2, ShoppingBag, Truck, MessageSquareWarning, Wallet, PieChart, ArrowUpRight, MapPinned } from 'lucide-react';
 import { api } from '../../lib/api';
 import { formatXOF, dateFr } from '../../lib/utils';
 import { Bars, Donut, KpiCard } from '../../components/Charts';
