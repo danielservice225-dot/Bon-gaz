@@ -180,8 +180,8 @@ export default function Profile() {
               </ul>
             )}
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
 
       <Modal open={!!modalOrder} onClose={() => setModalOrder(null)} title={`Réclamation — ${modalOrder?.ref || ''}`}>
         <div className="space-y-4">
