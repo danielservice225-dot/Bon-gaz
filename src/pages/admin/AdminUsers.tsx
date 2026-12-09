@@ -4,6 +4,7 @@ import type { Profile } from '../../lib/types';
 import { dateFr, cx } from '../../lib/utils';
 import { FullLoader, ErrorBox, TableSkeleton, EmptyState } from '../../components/Feedback';
 import { useToast } from '../../contexts/ToastContext';
+import UserAvatar from '../../components/UserAvatar';
 
 export default function AdminUsers() {
   const [users, setUsers] = useState<Profile[] | null>(null);
@@ -53,8 +54,13 @@ export default function AdminUsers() {
                 {filtered.map((u) => (
                   <tr key={u.id}>
                     <td>
-                      <p className="font-semibold">{u.full_name}</p>
-                      <p className="text-xs text-muted">{u.email}{u.phone ? ` · ${u.phone}` : ''}</p>
+                      <div className="flex min-w-[220px] items-center gap-3">
+                        <UserAvatar name={u.full_name} role={u.role} size="md" />
+                        <div className="min-w-0">
+                          <p className="truncate font-semibold">{u.full_name}</p>
+                          <p className="truncate text-xs text-muted">{u.email}{u.phone ? ` · ${u.phone}` : ''}</p>
+                        </div>
+                      </div>
                     </td>
                     <td><span className="badge badge-green capitalize">{u.role}</span></td>
                     <td className="text-muted">{u.city || '—'}</td>
