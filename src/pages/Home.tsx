@@ -59,11 +59,15 @@ export default function Home() {
 
   const nearDepots = useMemo(() => {
     const list = [...depots];
-    if (pos) list.sort((a, b) => haversineKm(pos, a) - haversineKm(pos, b));
+    if (pos) list.sort((a, b) => {
+      const da = a.location_source === 'device_geolocation' && a.lat != null && a.lng != null ? haversineKm(pos, { lat: a.lat, lng: a.lng }) : Number.POSITIVE_INFINITY;
+      const db = b.location_source === 'device_geolocation' && b.lat != null && b.lng != null ? haversineKm(pos, { lat: b.lat, lng: b.lng }) : Number.POSITIVE_INFINITY;
+      return da - db;
+    });
     return list.slice(0, 4);
   }, [depots, pos]);
 
-  const dist = (d: Depot) => (pos ? haversineKm(pos, d) : null);
+  const dist = (d: Depot) => (pos && d.location_source === 'device_geolocation' && d.lat != null && d.lng != null ? haversineKm(pos, { lat: d.lat, lng: d.lng }) : null);
 
   const search = () => {
     const params = new URLSearchParams();
