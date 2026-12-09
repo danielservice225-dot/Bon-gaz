@@ -21,7 +21,7 @@ export default async function handler(req, res) {
       const city = String(body.city || '').trim();
       if (!allowedRoles.includes(chosenRole)) return bad(res, 'Choisissez une catégorie valide avant de créer votre profil.', 400);
       if (fullName.length < 3) return bad(res, 'Le nom complet doit contenir au moins 3 caractères.', 400);
-      if (phone.replace(/\\D/g, '').length !== 10) return bad(res, 'Un numéro ivoirien valide est requis.', 400);
+      if (phone.replace(/\D/g, '').length !== 10) return bad(res, 'Un numéro ivoirien valide est requis.', 400);
       if (!city) return bad(res, 'La ville est obligatoire.', 400);
       if (chosenRole === 'depot' && String(body.depot_name || '').trim().length < 3) return bad(res, 'Le nom du dépôt doit contenir au moins 3 caractères.', 400);
       if (chosenRole === 'fournisseur' && String(body.supplier_name || '').trim().length < 3) return bad(res, 'La raison sociale doit contenir au moins 3 caractères.', 400);
@@ -45,8 +45,7 @@ export default async function handler(req, res) {
         return bad(res, 'Un profil existe déjà avec une autre catégorie. Contactez BON GAZ pour toute correction.', 409);
       }
 
-      // Création idempotente de la fiche dépôt. Les métadonnées Supabase
-      // permettent de terminer l'inscription après confirmation de l'email.
+      // Création idempotente de la fiche dépôt après validation du questionnaire.
       if (profile?.role === 'depot') {
         const existingDepot = await getMyDepot({ user });
         const depotName = String(body.depot_name || '').trim();
@@ -71,7 +70,7 @@ export default async function handler(req, res) {
       }
 
 
-      // Création idempotente de la fiche fournisseur après confirmation email.
+      // Création idempotente de la fiche fournisseur après validation du questionnaire.
       if (profile?.role === 'fournisseur') {
         const existingSupplier = await getMySupplier({ user });
         const supplierName = String(body.supplier_name || '').trim();
