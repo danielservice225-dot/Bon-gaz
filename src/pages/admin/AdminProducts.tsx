@@ -64,7 +64,7 @@ export default function AdminProducts() {
     const text = `${p.brand} ${p.capacity_kg} ${p.color} ${p.description || ''}`.toLowerCase();
     const matchesText = text.includes(query.toLowerCase().trim());
     const matchesSupplier = supplierFilter === 'all'
-      || (supplierFilter === 'none' ? p.supplier_id == null : p.supplier_id === Number(supplierFilter));
+      || (supplierFilter === 'none' ? p.supplier_id == null && p.created_by_depot_id == null : p.supplier_id === Number(supplierFilter));
     return matchesText && matchesSupplier;
   }), [products, query, supplierFilter]);
 
@@ -223,6 +223,7 @@ export default function AdminProducts() {
               <tbody>
                 {filtered.map((product) => {
                   const supplier = suppliers.find((item) => item.id === product.supplier_id);
+                  const depotOrigin = product.created_by_depot_id != null;
                   return (
                     <tr key={product.id}>
                       <td>
@@ -233,8 +234,8 @@ export default function AdminProducts() {
                       </td>
                       <td className="font-semibold">{product.capacity_kg} kg</td>
                       <td><span className="badge badge-gray capitalize">{product.color}</span></td>
-                      <td>{supplier?.name || <span className="text-muted">Catalogue BON GAZ</span>}</td>
-                      <td>{supplier ? <span className="badge badge-green">Fournisseur associé</span> : <span className="badge badge-gray">À attribuer</span>}</td>
+                      <td>{supplier?.name || (depotOrigin ? <span className="text-muted">Dépôt #{product.created_by_depot_id}</span> : <span className="text-muted">Catalogue BON GAZ</span>)}</td>
+                      <td>{supplier ? <span className="badge badge-green">Fournisseur associé</span> : depotOrigin ? <span className="badge badge-gray">Proposé par un dépôt</span> : <span className="badge badge-gray">À attribuer</span>}</td>
                       <td><div className="flex justify-end gap-1.5">
                         <button onClick={() => openEdit(product)} className="btn btn-ghost btn-sm" aria-label="Modifier"><Pencil size={14} /></button>
                         <button onClick={() => remove(product)} className="btn btn-danger btn-sm" aria-label="Supprimer"><Trash2 size={14} /></button>
