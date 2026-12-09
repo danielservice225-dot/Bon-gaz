@@ -10,7 +10,7 @@ interface AuthCtx {
   role: Role | null;
   loading: boolean;
   refreshProfile: () => Promise<void>;
-  ensureProfile: (data?: { full_name?: string; phone?: string; role?: Role; city?: string }) => Promise<Profile | null>;
+  ensureProfile: (data?: { full_name?: string; phone?: string; role?: Role; city?: string; depot_name?: string; depot_commune?: string; depot_quartier?: string; depot_address?: string; depot_opening_hours?: string; supplier_name?: string; supplier_address?: string; supplier_contact_email?: string }) => Promise<Profile | null>;
   signIn: (email: string, password: string) => Promise<void>;
   resendConfirmation: (email: string) => Promise<void>;
   signUp: (data: { email: string; password: string; full_name: string; phone: string; role: Role; city?: string; depot?: { name: string; commune?: string; quartier?: string; address?: string; opening_hours?: string }; supplier?: { name: string; address?: string; contact_email?: string } }) => Promise<string | null>;
@@ -32,7 +32,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const ensureProfile = useCallback(async (data?: { full_name?: string; phone?: string; role?: Role; city?: string }) => {
+  const ensureProfile = useCallback(async (data?: { full_name?: string; phone?: string; role?: Role; city?: string; depot_name?: string; depot_commune?: string; depot_quartier?: string; depot_address?: string; depot_opening_hours?: string; supplier_name?: string; supplier_address?: string; supplier_contact_email?: string }) => {
     try {
       const res = await api<{ profile: Profile }>('/profile', { method: 'POST', body: data || {} });
       if (res?.profile) { setProfile(res.profile); return res.profile; }
@@ -59,6 +59,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         phone: metadata.phone || '',
         role,
         city: metadata.city || '',
+        depot_name: metadata.depot_name || '',
+        depot_commune: metadata.depot_commune || '',
+        depot_quartier: metadata.depot_quartier || '',
+        depot_address: metadata.depot_address || '',
+        depot_opening_hours: metadata.depot_opening_hours || '',
+        supplier_name: metadata.supplier_name || '',
+        supplier_address: metadata.supplier_address || '',
+        supplier_contact_email: metadata.supplier_contact_email || '',
       } : undefined);
     } else {
       setProfile(null);
