@@ -122,12 +122,12 @@ export default function Profile() {
               <button onClick={saveInfo} disabled={saving} className="btn btn-primary btn-sm w-full">{saving ? 'Enregistrement…' : 'Enregistrer'}</button>
             </div>
           </div>
-          <div className="card p-5">
+          <div className="card min-w-0 p-4 sm:p-5">
             <p className="mb-3 flex items-center gap-2 font-display font-bold"><KeyRound size={17} className="text-forest-600" /> Sécurité</p>
             <TextInput label="Nouveau mot de passe" type="password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="8 caractères minimum" />
             <button onClick={savePw} disabled={pwSaving} className="btn btn-ghost btn-sm mt-3 w-full">{pwSaving ? 'Modification…' : 'Modifier le mot de passe'}</button>
           </div>
-        </div>
+        </section>
 
         <section className="grid min-w-0 gap-4 sm:gap-5">
           <div className="card p-5">
@@ -181,7 +181,7 @@ export default function Profile() {
             )}
           </div>
         </div>
-      </div>
+      </section>
 
       <Modal open={!!modalOrder} onClose={() => setModalOrder(null)} title={`Réclamation — ${modalOrder?.ref || ''}`}>
         <div className="space-y-4">
