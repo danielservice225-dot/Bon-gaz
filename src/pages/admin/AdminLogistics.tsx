@@ -58,11 +58,11 @@ export default function AdminLogistics() {
                     </p>
                   </div>
                   <span className={d.current_lat != null ? 'badge badge-green' : 'badge badge-gray'}>
-                    {d.current_lat != null ? 'GPS temps réel' : 'Sans position'}
+                    {d.current_lat != null && d.gps_last_at && Date.now() - new Date(d.gps_last_at).getTime() <= 120000 ? 'GPS récent' : d.current_lat != null && d.gps_last_at ? 'Dernière position connue' : 'Sans position GPS'}
                   </span>
                 </div>
                 {d.current_lat != null && d.current_lng != null && (
-                  <p className="mt-2 text-xs font-semibold text-forest-700">Dernière position transmise : ({d.current_lat.toFixed(4)}, {d.current_lng.toFixed(4)})</p>
+                  <p className="mt-2 text-xs font-semibold text-forest-700">Dernière position GPS connue : ({d.current_lat.toFixed(5)}, {d.current_lng.toFixed(5)}){d.gps_accuracy_m != null ? ` · précision annoncée ±${Math.round(d.gps_accuracy_m)} m` : ''}{d.gps_last_at ? ` · relevé ${new Date(d.gps_last_at).toLocaleString('fr-FR')}` : ' · date GPS inconnue'}</p>
                 )}
               </div>
             ))}
@@ -72,7 +72,7 @@ export default function AdminLogistics() {
               height={480}
               markers={deliveries.flatMap((d) => {
                 const pts: { lat: number; lng: number; color?: string; label?: string }[] = [];
-                if (d.current_lat && d.current_lng) pts.push({ lat: d.current_lat, lng: d.current_lng, color: d.type === 'approvisionnement' ? '#2C6FB5' : '#E9720F', label: `${d.truck?.plate || d.ref} — ${d.dest_name}` });
+                if (d.current_lat != null && d.current_lng != null) pts.push({ lat: d.current_lat, lng: d.current_lng, color: d.type === 'approvisionnement' ? '#2C6FB5' : '#E9720F', label: `${d.truck?.plate || d.ref} — ${d.gps_last_at && Date.now() - new Date(d.gps_last_at).getTime() <= 120000 ? 'GPS récent' : 'dernière position connue'} — ${d.dest_name}` });
                 else if (d.dest_lat && d.dest_lng) pts.push({ lat: d.dest_lat, lng: d.dest_lng, color: '#B42318', label: `${d.ref} — sans position (destination : ${d.dest_name})` });
                 return pts;
               })}
