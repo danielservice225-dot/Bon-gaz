@@ -27,7 +27,7 @@ function isUuid(v) {
 }
 
 /** Vérifie le jeton d'authentification et charge (ou provisionne) le profil. */
-export async function getAuth(req) {
+export async function getAuth(req, { createProfile = true } = {}) {
   const token = (req.headers.authorization || '').replace('Bearer ', '');
   if (!token) return null;
   const { data, error } = await supabase.auth.getUser(token);
@@ -37,6 +37,7 @@ export async function getAuth(req) {
   const { data: profile, error: profileError } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle();
   if (profileError) throw profileError;
   if (profile) return { user, profile };
+  if (!createProfile) return { user, profile: null };
 
   // Provisionnement automatique à la première connexion.
   const role = 'client';
