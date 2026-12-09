@@ -13,6 +13,15 @@ import { TextInput } from '../../components/Field';
 import { FullLoader, ErrorBox } from '../../components/Feedback';
 import { useToast } from '../../contexts/ToastContext';
 
+function isValidDeviceFix(lat: number, lng: number, accuracy: number, timestamp: number): boolean {
+  const age = Date.now() - timestamp;
+  return Number.isFinite(lat) && Number.isFinite(lng) &&
+    lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180 &&
+    !(lat === 0 && lng === 0) && Number.isFinite(accuracy) &&
+    accuracy > 0 && accuracy <= 100000 &&
+    Number.isFinite(age) && age >= 0 && age <= 60000;
+}
+
 const NEXT_LABEL: Record<string, string> = {
   planifiee: 'Confirmer le chargement',
   chargement: 'Départ du dépôt',
@@ -57,7 +66,7 @@ export default function DriverMission() {
   useEffect(() => { load(); }, [load]);
 
   const sendPosition = useCallback(async (lat: number, lng: number, speed: number | null, accuracy: number | null) => {
-    if (!id) return;
+    if (!id || !Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180 || (lat === 0 && lng === 0) || (accuracy != null && (!Number.isFinite(accuracy) || accuracy <= 0))) return;
     try {
       await api('/gps', { method: 'POST', body: { delivery_id: Number(id), lat, lng, speed, accuracy } });
       setLastSent(new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
@@ -68,6 +77,8 @@ export default function DriverMission() {
     if (watchId.current != null) { navigator.geolocation.clearWatch(watchId.current); watchId.current = null; }
     if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null; }
     setSharing(false);
+    lastPosRef.current = null;
+    setCurrentPos(null);
   }, []);
 
   const startSharing = useCallback(() => {
@@ -75,7 +86,16 @@ export default function DriverMission() {
     setSharing(true);
     toast('Partage GPS activé — vos positions réelles sont transmises', 'success');
     watchId.current = navigator.geolocation.watchPosition(
-      (p) => { const fix = { lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy, at: p.timestamp }; lastPosRef.current = fix; setCurrentPos(fix); },
+      (p) => {
+        const fix = { lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy, at: p.timestamp };
+        if (!isValidDeviceFix(fix.lat, fix.lng, fix.accuracy, fix.at)) {
+          stopSharing();
+          toast('Le GPS a fourni une position invalide ou trop ancienne. Partage arrêté.', 'error');
+          return;
+        }
+        lastPosRef.current = fix;
+        setCurrentPos(fix);
+      },
       (e) => { stopSharing(); toast(e.code === 1 ? 'Autorisation GPS refusée' : 'Signal GPS indisponible : partage arrêté', 'error'); },
       { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 }
     );
@@ -84,7 +104,17 @@ export default function DriverMission() {
       if (pos && Date.now() - pos.at <= 30000) sendPosition(pos.lat, pos.lng, null, pos.accuracy);
     }, 10000);
     navigator.geolocation.getCurrentPosition(
-      (p) => { const fix = { lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy, at: p.timestamp }; lastPosRef.current = fix; setCurrentPos(fix); sendPosition(p.coords.latitude, p.coords.longitude, p.coords.speed, p.coords.accuracy); },
+      (p) => {
+        const fix = { lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy, at: p.timestamp };
+        if (!isValidDeviceFix(fix.lat, fix.lng, fix.accuracy, fix.at)) {
+          stopSharing();
+          toast('Le GPS a fourni une position invalide ou trop ancienne. Partage arrêté.', 'error');
+          return;
+        }
+        lastPosRef.current = fix;
+        setCurrentPos(fix);
+        sendPosition(fix.lat, fix.lng, p.coords.speed, fix.accuracy);
+      },
       () => {},
       { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 }
     );
