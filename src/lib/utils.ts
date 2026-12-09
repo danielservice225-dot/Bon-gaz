@@ -176,7 +176,7 @@ export function useUserPosition() {
         }
         storePos(np); setPos(np); setError(null); setLoading(false);
       },
-      (e) => { setError(e.code === 1 ? 'Autorisation GPS refusée. Vous pouvez saisir votre adresse sans coordonnées GPS.' : 'Position GPS indisponible. Réessayez ou saisissez votre adresse.'); setLoading(false); },
+      (e) => { setPos(null); try { sessionStorage.removeItem(POS_KEY); } catch { /* ignore */ } setError(e.code === 1 ? 'Autorisation GPS refusée. Vous pouvez saisir votre adresse sans coordonnées GPS.' : 'Position GPS indisponible. Réessayez ou saisissez votre adresse.'); setLoading(false); },
       { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 }
     );
   }, []);
