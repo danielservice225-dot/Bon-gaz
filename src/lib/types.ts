@@ -35,8 +35,11 @@ export interface Depot {
   quartier: string | null;
   address: string | null;
   phone: string | null;
-  lat: number;
-  lng: number;
+  lat: number | null;
+  lng: number | null;
+  location_source?: string | null;
+  location_accuracy_m?: number | null;
+  location_captured_at?: string | null;
   opening_hours: string | null;
   photo_url: string | null;
   description: string | null;
@@ -58,6 +61,9 @@ export interface Supplier {
   contact_email: string | null;
   lat: number | null;
   lng: number | null;
+  location_source?: string | null;
+  location_accuracy_m?: number | null;
+  location_captured_at?: string | null;
   is_verified: boolean;
   is_demo: boolean;
   created_at: string;
@@ -100,6 +106,9 @@ export interface Order {
   quartier: string | null;
   dest_lat: number | null;
   dest_lng: number | null;
+  dest_accuracy_m?: number | null;
+  dest_location_source?: string | null;
+  dest_location_captured_at?: string | null;
   delivery_fee: number;
   subtotal: number;
   total: number;
