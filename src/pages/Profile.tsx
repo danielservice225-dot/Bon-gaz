@@ -89,26 +89,26 @@ export default function Profile() {
   const role = profile?.role || 'client';
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6">
-      <div className="card flex flex-wrap items-center gap-4 p-5">
+    <main className="page py-5 sm:py-7 lg:py-9">
+      <header className="card grid min-w-0 gap-4 p-4 sm:p-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
         <RoleAvatar role={profile?.role} name={profile?.full_name} size="lg" />
-        <div className="flex-1">
-          <h1 className="font-display text-xl font-extrabold">{profile?.full_name}</h1>
-          <p className="text-sm text-muted">{profile?.email} · <span className="badge badge-green">{roleLabel(profile?.role)}</span></p>
+        <div className="min-w-0 flex-1">
+          <h1 className="break-words font-display text-xl font-extrabold sm:text-2xl">{profile?.full_name}</h1>
+          <p className="flex min-w-0 flex-wrap items-center gap-2 text-sm text-muted"><span className="break-all">{profile?.email}</span> <span className="badge badge-green">{roleLabel(profile?.role)}</span></p>
         </div>
         {role !== 'client' && (
           <Link to={role === 'depot' ? '/depot' : role === 'fournisseur' ? '/fournisseur' : role === 'chauffeur' ? '/chauffeur' : '/admin'} className="btn btn-primary btn-sm">
             <LayoutDashboard size={15} /> Mon espace {role}
           </Link>
         )}
-        <button onClick={() => signOut()} className="btn btn-ghost btn-sm">Déconnexion</button>
+        <button onClick={() => signOut()} className="btn btn-ghost btn-sm w-full md:w-auto">Déconnexion</button>
       </div>
 
       {error && <div className="mt-5"><ErrorBox message={error} onRetry={load} /></div>}
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[340px_1fr]">
-        <div className="space-y-5">
-          <div className="card p-5">
+      <div className="mt-5 grid min-w-0 grid-cols-1 items-start gap-4 sm:mt-6 sm:gap-5 xl:grid-cols-[minmax(18rem,22rem)_minmax(0,1fr)] xl:gap-6">
+        <section className="grid min-w-0 gap-4 sm:gap-5">
+          <div className="card min-w-0 p-4 sm:p-5">
             <p className="mb-3 flex items-center gap-2 font-display font-bold"><UserRound size={17} className="text-forest-600" /> Mes informations</p>
             <div className="space-y-3">
               <TextInput label="Nom complet" value={form.full_name} onChange={(e) => setForm((f) => ({ ...f, full_name: e.target.value }))} />
@@ -124,7 +124,7 @@ export default function Profile() {
           </div>
         </div>
 
-        <div className="space-y-5">
+        <section className="grid min-w-0 gap-4 sm:gap-5">
           <div className="card p-5">
             <p className="mb-3 flex items-center gap-2 font-display font-bold"><ShoppingBag size={17} className="text-forest-600" /> Historique des commandes</p>
             {!orders ? <TableSkeleton rows={4} /> : orders.length === 0 ? (
