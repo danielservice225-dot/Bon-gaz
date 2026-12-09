@@ -20,8 +20,12 @@ export default async function handler(req, res) {
       if (suppliersRes.error) throw suppliersRes.error;
 
       const verifiedSupplierIds = new Set((suppliersRes.data || []).map((supplier) => supplier.id));
+      const verifiedDepotIds = new Set((depotsRes.data || []).map((depot) => depot.id));
       const visibleProducts = (productsRes.data || []).filter(
-        (product) => product.supplier_id == null || verifiedSupplierIds.has(product.supplier_id),
+        (product) =>
+          (product.supplier_id == null && product.created_by_depot_id == null) ||
+          verifiedSupplierIds.has(product.supplier_id) ||
+          verifiedDepotIds.has(product.created_by_depot_id),
       );
       const products = Object.fromEntries(visibleProducts.map((p) => [p.id, p]));
       const depots = Object.fromEntries((depotsRes.data || []).map((d) => [d.id, d]));
@@ -80,8 +84,18 @@ export default async function handler(req, res) {
       if (!product_id) return bad(res, 'Produit requis.');
       if (!Number.isFinite(Number(price)) || Number(price) < 100 || Number(price) > 1000000) return bad(res, 'Prix invalide (100 à 1 000 000 FCFA).');
       if (!Number.isInteger(Number(stock)) || Number(stock) < 0 || Number(stock) > 10000) return bad(res, 'Stock invalide.');
-      const { data: prod } = await supabase.from('products').select('id').eq('id', product_id).maybeSingle();
+      const { data: prod } = await supabase.from('products').select('id, supplier_id, created_by_depot_id').eq('id', product_id).maybeSingle();
       if (!prod) return bad(res, 'Produit introuvable.', 404);
+      if (ctx.profile.role !== 'admin') {
+        const [{ data: supplier }, { data: sourceDepot }] = await Promise.all([
+          prod.supplier_id == null ? Promise.resolve({ data: null }) : supabase.from('suppliers').select('id,is_verified').eq('id', prod.supplier_id).maybeSingle(),
+          prod.created_by_depot_id == null ? Promise.resolve({ data: null }) : supabase.from('depots').select('id,is_verified').eq('id', prod.created_by_depot_id).maybeSingle(),
+        ]);
+        const isPublicReference = prod.supplier_id == null && prod.created_by_depot_id == null;
+        const isVerifiedReference = !!supplier?.is_verified || !!sourceDepot?.is_verified;
+        const isOwnReference = prod.created_by_depot_id === mine.id;
+        if (!isPublicReference && !isVerifiedReference && !isOwnReference) return bad(res, 'Cette référence n’est pas encore autorisée pour votre dépôt.', 403);
+      }
       const { data: dup } = await supabase
         .from('depot_products').select('id').eq('depot_id', mine.id).eq('product_id', product_id).maybeSingle();
       if (dup) return bad(res, 'Ce produit est déjà référencé dans votre dépôt.');
