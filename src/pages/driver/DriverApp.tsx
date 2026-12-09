@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Flame, MapPin, Truck, PackageCheck, Crosshair, LogOut, ChevronRight, SignalHigh, WifiOff } from 'lucide-react';
+import { MapPin, Truck, PackageCheck, Crosshair, LogOut, ChevronRight, SignalHigh, WifiOff } from 'lucide-react';
 import { api } from '../../lib/api';
 import type { Delivery } from '../../lib/types';
 import { timeAgo, DELIVERY_STATUS_META, cx } from '../../lib/utils';
@@ -38,7 +38,7 @@ export default function DriverApp() {
       <header className="sticky top-0 z-40 bg-forest-950 px-4 py-3.5 text-white">
         <div className="flex items-center justify-between">
           <Link to="/chauffeur" className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-leaf-500"><Flame size={17} fill="currentColor" /></span>
+            <img src={`${import.meta.env.BASE_URL}images/logo1.jpeg`} alt="Logo BON GAZ" className="h-10 w-28 rounded-md bg-white object-contain p-1" />
             <span>
               <span className="block font-display text-sm font-extrabold">BON GAZ Chauffeur</span>
               <span className="block text-[10px] text-leaf-300">{profile?.full_name}</span>
