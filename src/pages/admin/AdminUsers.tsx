@@ -42,35 +42,52 @@ export default function AdminUsers() {
         <input className="input max-w-xs" placeholder="Rechercher nom, email, rôle, ville…" value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
 
-      <div className="card mt-5 overflow-hidden">
+      <div className="mt-5 space-y-3 sm:hidden">
+        {!users ? <div className="card p-4"><TableSkeleton rows={3} /></div> : filtered.length === 0 ? (
+          <div className="card p-6"><EmptyState title="Aucun utilisateur" /></div>
+        ) : filtered.map((u) => (
+          <article key={u.id} className="card min-w-0 p-4">
+            <div className="flex min-w-0 items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="break-words font-bold text-ink">{u.full_name}</p>
+                <p className="mt-1 break-all text-xs text-muted">{u.email}</p>
+                {u.phone && <p className="mt-1 text-xs text-muted">{u.phone}</p>}
+              </div>
+              <span className={cx('badge shrink-0', u.is_active !== false ? 'badge-green' : 'badge-red')}>
+                {u.is_active !== false ? 'Actif' : 'Désactivé'}
+              </span>
+            </div>
+            <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-3 border-t border-line pt-3 text-sm">
+              <div className="min-w-0"><p className="text-xs text-muted">Rôle</p><span className="badge badge-green mt-1 capitalize">{u.role}</span></div>
+              <div className="min-w-0"><p className="text-xs text-muted">Ville</p><p className="mt-1 break-words font-medium">{u.city || '—'}</p></div>
+              <div className="col-span-2 min-w-0"><p className="text-xs text-muted">Inscription</p><p className="mt-1 font-medium">{dateFr(u.created_at)}</p></div>
+            </div>
+            <button onClick={() => toggle(u)} className={cx('btn mt-4 w-full', u.is_active !== false ? 'btn-danger' : 'btn-primary')}>
+              {u.is_active !== false ? 'Désactiver le compte' : 'Réactiver le compte'}
+            </button>
+          </article>
+        ))}
+      </div>
+
+      <div className="card mt-5 hidden overflow-hidden sm:block">
         {!users ? <TableSkeleton rows={6} /> : filtered.length === 0 ? (
           <div className="p-6"><EmptyState title="Aucun utilisateur" /></div>
         ) : (
-          <div className="overflow-x-auto scroll-thin">
-            <table className="table-bon">
+          <div className="w-full overflow-x-auto scroll-thin">
+            <table className="table-bon min-w-[760px]">
               <thead><tr><th>Utilisateur</th><th>Rôle</th><th>Ville</th><th>Inscription</th><th>Statut</th><th className="text-right">Action</th></tr></thead>
               <tbody>
                 {filtered.map((u) => (
                   <tr key={u.id}>
-                    <td>
+                    <td className="min-w-[220px]">
                       <p className="font-semibold">{u.full_name}</p>
                       <p className="text-xs text-muted">{u.email}{u.phone ? ` · ${u.phone}` : ''}</p>
                     </td>
                     <td><span className="badge badge-green capitalize">{u.role}</span></td>
                     <td className="text-muted">{u.city || '—'}</td>
                     <td className="text-muted">{dateFr(u.created_at)}</td>
-                    <td>
-                      <span className={cx('badge', u.is_active !== false ? 'badge-green' : 'badge-red')}>
-                        {u.is_active !== false ? 'Actif' : 'Désactivé'}
-                      </span>
-                    </td>
-                    <td>
-                      <div className="flex justify-end">
-                        <button onClick={() => toggle(u)} className={cx('btn btn-sm', u.is_active !== false ? 'btn-danger' : 'btn-ghost')}>
-                          {u.is_active !== false ? 'Désactiver' : 'Réactiver'}
-                        </button>
-                      </div>
-                    </td>
+                    <td><span className={cx('badge', u.is_active !== false ? 'badge-green' : 'badge-red')}>{u.is_active !== false ? 'Actif' : 'Désactivé'}</span></td>
+                    <td><div className="flex justify-end"><button onClick={() => toggle(u)} className={cx('btn btn-sm whitespace-nowrap', u.is_active !== false ? 'btn-danger' : 'btn-ghost')}>{u.is_active !== false ? 'Désactiver' : 'Réactiver'}</button></div></td>
                   </tr>
                 ))}
               </tbody>
