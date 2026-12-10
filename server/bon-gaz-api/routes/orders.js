@@ -29,116 +29,90 @@ export default async function handler(req, res) {
       // Seul le règlement direct auprès du dépôt est activé tant qu'aucun prestataire de paiement n'est raccordé.
       const paymentMethod = 'livraison';
 
-      // Chargement des offres + produits + dépôts
-      const offerIds = items.map((i) => Number(i.depot_product_id));
-      const { data: offers, error: e1 } = await supabase.from('depot_products').select('*').in('id', offerIds);
-      if (e1) throw e1;
-      const offerMap = Object.fromEntries((offers || []).map((o) => [o.id, o]));
+      // Préparer les groupes par dépôt. La réservation et la création des commandes
+      // sont exécutées dans une seule transaction PostgreSQL (verrouillage FOR UPDATE).
+      const offerIds = [...new Set(items.map((i) => Number(i.depot_product_id)))];
+      const { data: offers, error: offersError } = await supabase.from('depot_products').select('*').in('id', offerIds);
+      if (offersError) throw offersError;
+      const offerMap = Object.fromEntries((offers || []).map((o) => [String(o.id), o]));
+      if (Object.keys(offerMap).length !== offerIds.length) return bad(res, "Un article du panier n'est plus disponible.");
       const productIds = [...new Set((offers || []).map((o) => o.product_id))];
       const depotIds = [...new Set((offers || []).map((o) => o.depot_id))];
-      const { data: products } = await supabase.from('products').select('*').in('id', productIds);
-      const { data: depots } = await supabase.from('depots').select('id, name, city, commune, quartier, address, phone, lat, lng, opening_hours, photo_url, description, rating, rating_count, is_verified, is_demo, created_at').in('id', depotIds);
+      const [{ data: products, error: productsError }, { data: depots, error: depotsError }] = await Promise.all([
+        supabase.from('products').select('*').in('id', productIds),
+        supabase.from('depots').select('id, name, city, owner_email').in('id', depotIds),
+      ]);
+      if (productsError) throw productsError;
+      if (depotsError) throw depotsError;
       const prodMap = Object.fromEntries((products || []).map((p) => [p.id, p]));
       const depotMap = Object.fromEntries((depots || []).map((d) => [d.id, d]));
-
-      // Vérification des stocks et groupement par dépôt
-      for (const it of items) {
-        const offer = offerMap[it.depot_product_id];
-        if (!offer) return bad(res, 'Un article du panier n\'est plus disponible.');
-        if (Number(it.quantity) > offer.stock) {
-          const prod = prodMap[offer.product_id];
-          return bad(res, `Stock insuffisant pour ${prod ? prod.brand + ' ' + prod.capacity_kg + ' kg' : 'un produit'} (${offer.stock} disponible(s)).`);
-        }
-      }
-
-      const groups = {};
-      for (const it of items) {
-        const offer = offerMap[it.depot_product_id];
-        (groups[offer.depot_id] ||= []).push(it);
-      }
-
-      const created = [];
-      const errs = [];
-      for (const [depotId, group] of Object.entries(groups)) {
-        const depot = depotMap[depotId];
-        const enriched = group.map((it) => {
-          const offer = offerMap[it.depot_product_id];
-          const prod = prodMap[offer.product_id];
-          return { ...it, offer, prod, line_total: offer.price * Number(it.quantity) };
+      const groups = new Map();
+      for (const item of items) {
+        const offer = offerMap[String(Number(item.depot_product_id))];
+        if (!offer) return bad(res, "Un article du panier n'est plus disponible.");
+        if (!groups.has(offer.depot_id)) groups.set(offer.depot_id, []);
+        groups.get(offer.depot_id).push({
+          depot_product_id: offer.id,
+          quantity: Number(item.quantity),
         });
-        const subtotal = enriched.reduce((s, e) => s + e.line_total, 0);
-        // Les frais de livraison sont confirmés par le dépôt avant préparation ; aucun forfait fictif n'est ajouté ici.
-        const deliveryFee = 0;
-        const total = subtotal + deliveryFee;
-        const ref = makeRef('CMD');
+      }
 
-        const { data: order, error } = await supabase
-          .from('orders')
-          .insert({
-            ref,
-            client_id: ctx.user.id,
-            depot_id: Number(depotId),
-            status: 'en_attente',
-            delivery_type: deliveryType,
-            delivery_address: b.delivery_address || null,
-            city: b.city || depot?.city || '—',
-            commune: b.commune || null,
-            quartier: b.quartier || null,
-            dest_lat: b.dest_lat != null ? Number(b.dest_lat) : null,
-            dest_lng: b.dest_lng != null ? Number(b.dest_lng) : null,
-            dest_accuracy_m: b.dest_accuracy_m != null ? Number(b.dest_accuracy_m) : null,
-            dest_location_source: b.dest_location_source || null,
-            dest_location_captured_at: b.dest_location_captured_at || null,
-            delivery_fee: deliveryFee,
-            subtotal,
-            total,
-            payment_method: paymentMethod,
-            payment_status: 'en_attente',
-            note: b.note ? String(b.note).slice(0, 300) : null,
-          })
-          .select()
-          .single();
-        if (error) { errs.push(error.message); continue; }
+      const payload = [...groups.entries()].map(([depotId, group]) => ({
+        ref: makeRef('CMD'),
+        client_id: ctx.user.id,
+        depot_id: depotId,
+        delivery_type: deliveryType,
+        delivery_address: b.delivery_address || null,
+        city: b.city || depotMap[depotId]?.city || '—',
+        commune: b.commune || null,
+        quartier: b.quartier || null,
+        dest_lat: b.dest_lat != null ? Number(b.dest_lat) : null,
+        dest_lng: b.dest_lng != null ? Number(b.dest_lng) : null,
+        dest_accuracy_m: b.dest_accuracy_m != null ? Number(b.dest_accuracy_m) : null,
+        dest_location_source: b.dest_location_source || null,
+        dest_location_captured_at: b.dest_location_captured_at || null,
+        note: b.note ? String(b.note).slice(0, 300) : null,
+        items: group,
+      }));
 
-        await supabase.from('order_items').insert(
-          enriched.map((e) => ({
-            order_id: order.id,
-            product_id: e.offer.product_id,
-            depot_product_id: e.offer.id,
-            quantity: Number(e.quantity),
-            unit_price: e.offer.price,
-          }))
-        );
+      const { data: createdRows, error: createError } = await supabase.rpc('bon_gaz_create_orders_atomic', { p_orders: payload });
+      if (createError) {
+        const message = /Stock insuffisant|Offre introuvable/i.test(createError.message)
+          ? createError.message
+          : "Impossible d'enregistrer la commande. Aucun stock n'a été réservé.";
+        return bad(res, message, 409);
+      }
+      const created = (createdRows || []).map((order) => ({
+        ...order,
+        depot_name: depotMap[order.depot_id]?.name || null,
+      }));
 
-        // Décrément du stock (réservation)
-        for (const e of enriched) {
-          await supabase
-            .from('depot_products')
-            .update({ stock: Math.max(0, e.offer.stock - Number(e.quantity)), updated_at: new Date().toISOString() })
-            .eq('id', e.offer.id);
-        }
-
-        // Aucun paiement ni commission fictifs : les transactions sont créées par une intégration de paiement réelle.
-
-        // Notifications
+      // Les notifications sont envoyées après validation de la transaction.
+      for (const order of created) {
+        const depot = depotMap[order.depot_id];
+        const group = groups.get(order.depot_id) || [];
+        const shortItems = group.map((it) => {
+          const offer = offerMap[String(it.depot_product_id)];
+          const product = prodMap[offer?.product_id];
+          return `${it.quantity}× ${product?.brand || ''} ${product?.capacity_kg || ''}kg`;
+        }).join(', ');
         await notifyUser({
           email: depot?.owner_email,
           title: 'Nouvelle commande reçue',
-          body: `Commande ${ref} · ${formatShort(enriched)} · total ${total} FCFA`,
+          body: `Commande ${order.ref} · ${shortItems} · total ${order.total} FCFA`,
           link: '/depot/commandes', type: 'order',
         });
         await notifyUser({
           userId: ctx.user.id,
           title: 'Commande enregistrée',
-          body: `Votre commande ${ref} chez ${depot?.name || 'dépôt'} est en attente de confirmation.`,
-          link: `/suivi/${ref}`, type: 'order',
+          body: `Votre commande ${order.ref} chez ${depot?.name || 'dépôt'} est en attente de confirmation.`,
+          link: `/suivi/${order.ref}`, type: 'order',
         });
-
-        created.push({ ...order, depot_name: depot?.name || null });
       }
-
-      if (!created.length) return bad(res, 'Création impossible : ' + (errs[0] || 'erreur inconnue'), 500);
-      return res.status(201).json({ orders: created, notice: "Commande(s) enregistrée(s). Le règlement s'effectue directement auprès du dépôt." });
+      return res.status(201).json({
+        orders: created,
+        notice: "Commande(s) enregistrée(s). Le stock a été réservé de façon atomique. Le règlement s'effectue directement auprès du dépôt.",
+      });
     }
 
     if (req.method === 'GET') {
