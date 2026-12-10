@@ -47,12 +47,14 @@ export async function api<T = unknown>(path: string, opts: ApiOpts = {}): Promis
   let requestBody = opts.body;
   let orderAttemptKey: string | null = null;
   let orderAttemptFingerprint: string | null = null;
+  let orderAttemptStorageKey: string | null = null;
 
   // Une même tentative de commande conserve sa clé lors d'une coupure réseau
   // ou d'un rechargement. Une modification du panier crée une nouvelle clé.
   if (path === '/orders' && (opts.method || 'GET') === 'POST' && opts.body != null) {
     orderAttemptFingerprint = await requestFingerprint(opts.body);
-    const storageKey = 'bon-gaz:pending-order:v1';
+    const storageKey = `bon-gaz:pending-order:v1:${orderAttemptFingerprint}`;
+    orderAttemptStorageKey = storageKey;
     let saved: { fingerprint?: string; key?: string } | null = null;
     try {
       const raw = localStorage.getItem(storageKey);
@@ -88,7 +90,9 @@ export async function api<T = unknown>(path: string, opts: ApiOpts = {}): Promis
   let data: unknown = null;
   try { data = text ? JSON.parse(text) : null; } catch { /* réponse non JSON */ }
   if (res.ok && orderAttemptKey) {
-    try { localStorage.removeItem('bon-gaz:pending-order:v1'); } catch { /* stockage local indisponible */ }
+    if (orderAttemptStorageKey) {
+      try { localStorage.removeItem(orderAttemptStorageKey); } catch { /* stockage local indisponible */ }
+    }
     if (pendingOrderAttempt?.key === orderAttemptKey) pendingOrderAttempt = null;
   }
   if (!res.ok) {
