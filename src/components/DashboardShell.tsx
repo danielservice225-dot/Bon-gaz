@@ -164,7 +164,7 @@ export default function DashboardShell() {
   return (
     <div className="flex min-h-dvh bg-mist">
       {/* Sidebar desktop */}
-      <aside className={role === 'admin' ? 'fixed left-0 top-0 hidden h-dvh w-72 flex-col justify-between overflow-y-auto bg-forest-950 p-4 scroll-thin lg:flex' : 'fixed left-0 top-0 hidden h-dvh w-64 flex-col justify-between overflow-y-auto bg-forest-950 p-4 scroll-thin lg:flex'}>
+      <aside className={role === 'admin' ? 'fixed left-0 top-0 z-30 hidden h-dvh w-[260px] flex-col justify-between overflow-y-auto bg-forest-950 p-4 scroll-thin lg:flex' : 'fixed left-0 top-0 hidden h-dvh w-64 flex-col justify-between overflow-y-auto bg-forest-950 p-4 scroll-thin lg:flex'}>
         <div className="min-h-0">
           <Link to="/" aria-label="BON GAZ - Accueil" className="mb-6 flex flex-col items-start gap-2 px-2 pt-2">
             <img
@@ -192,12 +192,12 @@ export default function DashboardShell() {
       </aside>
 
       {/* Contenu */}
-      <div className={role === 'admin' ? 'flex min-h-dvh w-full min-w-0 flex-col lg:pl-72' : 'flex min-h-dvh w-full min-w-0 flex-col lg:pl-64'}>
-        <header className="sticky top-0 z-40 flex h-14 items-center gap-2 border-b border-line bg-white/95 px-3 backdrop-blur sm:px-4">
+      <div className={role === 'admin' ? 'flex min-h-dvh w-full min-w-0 flex-col lg:pl-[260px]' : 'flex min-h-dvh w-full min-w-0 flex-col lg:pl-64'}>
+        <header className="sticky top-0 z-40 flex min-h-16 items-center gap-3 border-b border-line bg-white/95 px-4 py-2 backdrop-blur sm:px-6 xl:px-8">
           <button className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-mist lg:hidden" onClick={() => setDrawer(true)} aria-label="Ouvrir le menu de l'espace">
             <Menu size={20} />
           </button>
-          <p className="min-w-0 truncate font-display text-sm font-bold text-forest-800 lg:hidden">{nav.label}</p>
+          <div className="min-w-0 flex-1"><p className="truncate font-display text-sm font-bold text-forest-800">{nav.label}</p><p className="hidden text-xs text-muted lg:block">Gestion centralisée de la plateforme BON GAZ</p></div>
           <div className="ml-auto flex items-center gap-2">
             <NotificationBell />
             <div className="relative">
@@ -246,8 +246,8 @@ export default function DashboardShell() {
             </div>
           </div>
         </header>
-        <main className={role === 'admin' ? 'min-w-0 flex-1 p-3 sm:p-5 xl:p-7 2xl:p-8' : 'flex-1 p-4 sm:p-5 lg:p-7'}>
-          <div className={role === 'admin' ? 'mx-auto w-full max-w-none min-w-0' : 'mx-auto w-full max-w-7xl'}>
+        <main className={role === 'admin' ? 'min-w-0 flex-1 px-3 py-5 sm:px-5 lg:px-7 xl:px-8 2xl:px-10' : 'flex-1 p-4 sm:p-5 lg:p-7'}>
+          <div className={role === 'admin' ? 'mx-auto w-full max-w-[1680px] min-w-0' : 'mx-auto w-full max-w-7xl'}>
             <Outlet />
           </div>
         </main>
