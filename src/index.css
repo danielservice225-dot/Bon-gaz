@@ -174,7 +174,7 @@ button, input, select, textarea { max-width: 100%; }
 input, select, textarea { min-width: 0; }
 svg { flex-shrink: 0; }
 iframe, video, canvas { max-width: 100%; }
-.table-bon { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.table-bon { display: table; width: 100%; max-width: none; border-collapse: collapse; }
 .table-bon th, .table-bon td { white-space: nowrap; }
 .maplibregl-map { max-width: 100%; }
 
@@ -188,7 +188,7 @@ iframe, video, canvas { max-width: 100%; }
   .badge { max-width: 100%; white-space: normal; }
   .seg { display: flex; flex-wrap: wrap; max-width: 100%; }
   .seg > button { flex: 1 1 auto; }
-  .table-bon { font-size: .8rem; }
+  .table-bon { width: max-content; min-width: 100%; font-size: .8rem; }
   .table-bon th, .table-bon td { padding: .55rem .6rem; }
   .card { border-radius: .9rem; }
   .maplibregl-ctrl-top-right, .maplibregl-ctrl-bottom-right { right: 6px; }
