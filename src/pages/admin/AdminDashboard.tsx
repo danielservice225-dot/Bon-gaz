@@ -40,25 +40,31 @@ export default function AdminDashboard() {
   const donut = Object.entries(stats.orders_by_status).map(([k, v]) => ({ label: STATUS_LABELS[k] || k, value: v, color: STATUS_COLORS[k] || '#999' }));
 
   return (
-    <div>
-      <h1 className="font-display text-2xl font-extrabold">Tableau de bord national</h1>
-      <p className="mt-1 text-sm text-muted">Supervision de l'ensemble de la plateforme BON GAZ.</p>
+    <div className="w-full min-w-0 space-y-6 2xl:space-y-7">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-line pb-5">
+        <div className="min-w-0">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-forest-700">Vue générale</p>
+          <h1 className="mt-1 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">Tableau de bord national</h1>
+          <p className="mt-1 text-sm text-muted">Supervision de l'ensemble de la plateforme BON GAZ.</p>
+        </div>
+        <span className="rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold text-muted">Données nationales</span>
+      </div>
 
-      <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section aria-label="Indicateurs principaux" className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-4">
         <KpiCard label="Utilisateurs" value={stats.counts.users} icon={<Users size={17} />} />
         <KpiCard label="Dépôts" value={stats.counts.depots} icon={<Store size={17} />} tone="dark" />
         <KpiCard label="Fournisseurs" value={stats.counts.suppliers} icon={<Building2 size={17} />} />
         <KpiCard label="Réclamations ouvertes" value={stats.counts.complaints_open} icon={<MessageSquareWarning size={17} />} tone="orange" />
-      </div>
-      <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      </section>
+      <section aria-label="Indicateurs complémentaires" className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-4">
         <KpiCard label="Commandes enregistrées" value={stats.counts.orders} icon={<ShoppingBag size={17} />} />
         <KpiCard label="Livraisons" value={stats.counts.deliveries} icon={<Truck size={17} />} tone="dark" />
         <KpiCard label="CA commandes" value={formatXOF(stats.ca_total)} icon={<Wallet size={17} />} sub="Hors annulations" />
         <KpiCard label="MRR abonnements" value={formatXOF(stats.mrr)} icon={<PieChart size={17} />} tone="orange" sub={`Commissions : ${formatXOF(stats.commissions)}`} />
-      </div>
+      </section>
 
-      <div className="mt-6 grid gap-5 lg:grid-cols-2">
-        <div className="card p-5">
+      <section aria-label="Analyses et actions" className="grid min-w-0 grid-cols-1 gap-5 xl:grid-cols-2 2xl:gap-6">
+        <div className="card min-w-0 p-4 sm:p-5 xl:p-6">
           <p className="font-display font-bold">Volume de commandes quotidien (14 jours)</p>
           <div className="mt-4"><Bars data={stats.orders_by_day} money height={170} /></div>
         </div>
@@ -80,7 +86,7 @@ export default function AdminDashboard() {
           </div>
           <p className="mt-3 text-xs text-muted">Données consolidées le {dateFr(new Date().toISOString(), true)}.</p>
         </div>
-      </div>
+      </section>
     </div>
   );
 }
