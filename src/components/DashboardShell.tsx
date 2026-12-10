@@ -246,8 +246,8 @@ export default function DashboardShell() {
             </div>
           </div>
         </header>
-        <main className="flex-1 p-4 sm:p-5 lg:p-7">
-          <div className="mx-auto w-full max-w-7xl">
+        <main className={role === 'admin' ? 'min-w-0 flex-1 p-3 sm:p-5 xl:p-7 2xl:p-8' : 'flex-1 p-4 sm:p-5 lg:p-7'}>
+          <div className={role === 'admin' ? 'mx-auto w-full max-w-none min-w-0' : 'mx-auto w-full max-w-7xl'}>
             <Outlet />
           </div>
         </main>
