@@ -29,7 +29,7 @@ export default async function handler(req, res) {
       // Seul le règlement direct auprès du dépôt est activé tant qu'aucun prestataire de paiement n'est raccordé.
       const paymentMethod = 'livraison';
       const idempotencyKey = String(b.idempotency_key || '');
-      if (!/^[0-9a-f-]{36}$/i.test(idempotencyKey)) return bad(res, 'Clé de commande invalide. Rechargez le formulaire et réessayez.', 400);
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(idempotencyKey)) return bad(res, 'Clé de commande invalide. Rechargez le formulaire et réessayez.', 400);
 
       // Préparer les groupes par dépôt. La réservation et la création des commandes
       // sont exécutées dans une seule transaction PostgreSQL (verrouillage FOR UPDATE).
@@ -60,7 +60,7 @@ export default async function handler(req, res) {
       }
 
       const payload = [...groups.entries()].map(([depotId, group]) => ({
-        ref: `CMD-${idempotencyKey.replace(/-/g, '').slice(0, 12).toUpperCase()}`, 
+        ref: `CMD-${idempotencyKey.replace(/-/g, '').toUpperCase()}-${depotId}`,
         client_id: ctx.user.id,
         depot_id: depotId,
         delivery_type: deliveryType,
