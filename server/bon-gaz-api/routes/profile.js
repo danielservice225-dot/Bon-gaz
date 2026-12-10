@@ -69,8 +69,8 @@ export default async function handler(req, res) {
             address: String(body.depot_address || metadata.depot_address || '').slice(0, 200) || null,
             phone: String(body.phone || metadata.phone || '').slice(0, 30) || null,
             opening_hours: String(body.depot_opening_hours || metadata.depot_opening_hours || '').slice(0, 120) || null,
-            lat: 0,
-            lng: 0,
+            // Les coordonnées restent NULL jusqu'à une capture GPS réelle.
+            // La contrainte depots_gps_pair_check interdit une paire factice (0, 0).
             is_verified: false,
             is_demo: false,
           });
