@@ -176,18 +176,10 @@ export default async function handler(req, res) {
         if (!allowed.includes(status)) return bad(res, `Transition impossible : ${order.status} → ${status}.`);
       }
 
-      // Annulation : restitution du stock
+      // Annulation et restitution du stock dans une transaction verrouillée.
       if (status === 'annulee' && order.status !== 'annulee') {
-        const { data: items } = await supabase.from('order_items').select('*').eq('order_id', order.id);
-        for (const it of items || []) {
-          const { data: offer } = await supabase.from('depot_products').select('stock').eq('id', it.depot_product_id).maybeSingle();
-          if (offer) {
-            await supabase.from('depot_products')
-              .update({ stock: offer.stock + it.quantity, updated_at: new Date().toISOString() })
-              .eq('id', it.depot_product_id);
-          }
-        }
-        await supabase.from('transactions').update({ status: 'annule' }).eq('order_id', order.id).eq('status', 'en_attente');
+        const { error: cancelError } = await supabase.rpc('bon_gaz_cancel_order_atomic', { p_order_id: order.id });
+        if (cancelError) return bad(res, cancelError.message, 409);
       }
 
       let delivery = null;
