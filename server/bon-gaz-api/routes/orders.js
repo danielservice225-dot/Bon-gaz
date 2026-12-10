@@ -87,7 +87,8 @@ export default async function handler(req, res) {
         depot_name: depotMap[order.depot_id]?.name || null,
       }));
 
-      // Les notifications sont envoyées après validation de la transaction.
+      // Les notifications sont secondaires : une panne de notification ne doit
+      // jamais faire croire que la commande transactionnelle a échoué.
       for (const order of created) {
         const depot = depotMap[order.depot_id];
         const group = groups.get(order.depot_id) || [];
@@ -96,18 +97,22 @@ export default async function handler(req, res) {
           const product = prodMap[offer?.product_id];
           return `${it.quantity}× ${product?.brand || ''} ${product?.capacity_kg || ''}kg`;
         }).join(', ');
-        await notifyUser({
-          email: depot?.owner_email,
-          title: 'Nouvelle commande reçue',
-          body: `Commande ${order.ref} · ${shortItems} · total ${order.total} FCFA`,
-          link: '/depot/commandes', type: 'order',
-        });
-        await notifyUser({
-          userId: ctx.user.id,
-          title: 'Commande enregistrée',
-          body: `Votre commande ${order.ref} chez ${depot?.name || 'dépôt'} est en attente de confirmation.`,
-          link: `/suivi/${order.ref}`, type: 'order',
-        });
+        try {
+          await notifyUser({
+            email: depot?.owner_email,
+            title: 'Nouvelle commande reçue',
+            body: `Commande ${order.ref} · ${shortItems} · total ${order.total} FCFA`,
+            link: '/depot/commandes', type: 'order',
+          });
+          await notifyUser({
+            userId: ctx.user.id,
+            title: 'Commande enregistrée',
+            body: `Votre commande ${order.ref} chez ${depot?.name || 'dépôt'} est en attente de confirmation.`,
+            link: `/suivi/${order.ref}`, type: 'order',
+          });
+        } catch (notificationError) {
+          console.error('order notification failed:', order.ref, notificationError);
+        }
       }
       return res.status(201).json({
         orders: created,
@@ -167,8 +172,8 @@ export default async function handler(req, res) {
       const depotTransitions = {
         en_attente: ['confirmee', 'annulee'],
         confirmee: ['en_preparation', 'annulee'],
-        en_preparation: ['prete', 'annulee'],
-        prete: ['en_livraison', 'annulee'],
+        en_preparation: ['prete'],
+        prete: ['en_livraison'],
       };
 
       if (role === 'depot' || role === 'admin') {
@@ -207,7 +212,8 @@ export default async function handler(req, res) {
           })
           .select()
           .single();
-        if (!ins.error) delivery = ins.data;
+        if (ins.error) throw ins.error;
+        delivery = ins.data;
       }
 
       const { data: updated, error } = await supabase
@@ -223,19 +229,23 @@ export default async function handler(req, res) {
         confirmee: 'Commande confirmée', en_preparation: 'Commande en préparation',
         prete: 'Commande prête', en_livraison: 'Commande en livraison', annulee: 'Commande annulée', livree: 'Commande livrée',
       };
-      await notifyUser({
-        userId: order.client_id,
-        title: labels[status] || 'Commande mise à jour',
-        body: `Commande ${order.ref} : ${labels[status]?.toLowerCase() || status}.`,
-        link: `/suivi/${order.ref}`, type: 'order',
-      });
-      if (role === 'client' && depot2?.owner_email) {
+      try {
         await notifyUser({
-          email: depot2.owner_email,
-          title: 'Commande annulée par le client',
-          body: `La commande ${order.ref} a été annulée par le client. Le stock a été restitué.`,
-          link: '/depot/commandes', type: 'order',
+          userId: order.client_id,
+          title: labels[status] || 'Commande mise à jour',
+          body: `Commande ${order.ref} : ${labels[status]?.toLowerCase() || status}.`,
+          link: `/suivi/${order.ref}`, type: 'order',
         });
+        if (role === 'client' && depot2?.owner_email) {
+          await notifyUser({
+            email: depot2.owner_email,
+            title: 'Commande annulée par le client',
+            body: `La commande ${order.ref} a été annulée par le client. Le stock a été restitué.`,
+            link: '/depot/commandes', type: 'order',
+          });
+        }
+      } catch (notificationError) {
+        console.error('order status notification failed:', order.ref, notificationError);
       }
 
       return res.status(200).json({ order: updated, delivery });
