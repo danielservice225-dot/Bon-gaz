@@ -1,18 +1,22 @@
-import supabase, { cors, bad } from './helpers.js';
+import supabase, { cors, getAuth, bad } from './helpers.js';
 
-// Suivi public d'une commande par sa référence — données non personnelles uniquement.
+// Suivi privé : réservé au client propriétaire de la commande (ou à l'administrateur).
 export default async function handler(req, res) {
   if (cors(req, res)) return;
 
   try {
+    const ctx = await getAuth(req);
+    if (!ctx) return bad(res, 'Authentification requise.', 401);
+    if (!['client', 'admin'].includes(ctx.profile.role)) return bad(res, 'Accès réservé au client de la commande.', 403);
     const { ref } = req.query;
     if (!ref) return bad(res, 'Référence de commande requise.');
     const { data: order } = await supabase
       .from('orders')
-      .select('id, ref, status, created_at, updated_at, total, subtotal, delivery_fee, delivery_type, city, commune, payment_status, depot_id')
+      .select('id, ref, client_id, status, created_at, updated_at, total, subtotal, delivery_fee, delivery_type, city, commune, payment_status, depot_id')
       .eq('ref', String(ref).trim().toUpperCase())
       .maybeSingle();
     if (!order) return bad(res, 'Aucune commande ne correspond à cette référence.', 404);
+    if (ctx.profile.role === 'client' && order.client_id !== ctx.user.id) return bad(res, 'Cette commande ne vous appartient pas.', 403);
 
     const { data: itemsRaw } = await supabase
       .from('order_items')
@@ -31,7 +35,7 @@ export default async function handler(req, res) {
       .maybeSingle();
     const { data: delivery } = await supabase
       .from('deliveries')
-      .select('ref, status, origin_name, origin_lat, origin_lng, dest_name, dest_lat, dest_lng, current_lat, current_lng, eta_minutes, events, updated_at, driver_id')
+      .select('id, ref, status, origin_name, origin_lat, origin_lng, dest_name, dest_lat, dest_lng, current_lat, current_lng, eta_minutes, events, updated_at')
       .eq('order_id', order.id)
       .maybeSingle();
 
