@@ -29,7 +29,7 @@ export default function Track() {
     setLoading(true);
     setError(null);
     try {
-      const res = await api<TrackData>(`/track?ref=${encodeURIComponent(r.trim().toUpperCase())}`, { auth: false });
+      const res = await api<TrackData>(`/track?ref=${encodeURIComponent(r.trim().toUpperCase())}`);
       setData(res);
     } catch (e) {
       setData(null);
