@@ -47,7 +47,6 @@ export default function Footer() {
       <div className="border-t border-white/10">
         <div className="page flex flex-col gap-2 py-5 text-xs text-leaf-100/70 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} BON GAZ — Plateforme nationale du gaz butane (Côte d'Ivoire).</p>
-          <p>Données marquées « DEMO » : exemples de démonstration. Paiements mobile money en cours de configuration.</p>
         </div>
       </div>
     </footer>
