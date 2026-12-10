@@ -164,7 +164,7 @@ export default function DashboardShell() {
   return (
     <div className="flex min-h-dvh bg-mist">
       {/* Sidebar desktop */}
-      <aside className="fixed left-0 top-0 hidden h-dvh w-64 flex-col justify-between overflow-y-auto bg-forest-950 p-4 scroll-thin lg:flex">
+      <aside className={role === 'admin' ? 'fixed left-0 top-0 hidden h-dvh w-72 flex-col justify-between overflow-y-auto bg-forest-950 p-4 scroll-thin lg:flex' : 'fixed left-0 top-0 hidden h-dvh w-64 flex-col justify-between overflow-y-auto bg-forest-950 p-4 scroll-thin lg:flex'}>
         <div className="min-h-0">
           <Link to="/" aria-label="BON GAZ - Accueil" className="mb-6 flex flex-col items-start gap-2 px-2 pt-2">
             <img
@@ -192,7 +192,7 @@ export default function DashboardShell() {
       </aside>
 
       {/* Contenu */}
-      <div className="flex min-h-dvh w-full min-w-0 flex-col lg:pl-64">
+      <div className={role === 'admin' ? 'flex min-h-dvh w-full min-w-0 flex-col lg:pl-72' : 'flex min-h-dvh w-full min-w-0 flex-col lg:pl-64'}>
         <header className="sticky top-0 z-40 flex h-14 items-center gap-2 border-b border-line bg-white/95 px-3 backdrop-blur sm:px-4">
           <button className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-mist lg:hidden" onClick={() => setDrawer(true)} aria-label="Ouvrir le menu de l'espace">
             <Menu size={20} />
