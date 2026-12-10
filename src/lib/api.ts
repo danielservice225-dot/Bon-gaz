@@ -89,7 +89,7 @@ export async function api<T = unknown>(path: string, opts: ApiOpts = {}): Promis
   const text = await res.text();
   let data: unknown = null;
   try { data = text ? JSON.parse(text) : null; } catch { /* réponse non JSON */ }
-  if (res.ok && orderAttemptKey) {
+  if (res.ok && data !== null && orderAttemptKey) {
     if (orderAttemptStorageKey) {
       try { localStorage.removeItem(orderAttemptStorageKey); } catch { /* stockage local indisponible */ }
     }
