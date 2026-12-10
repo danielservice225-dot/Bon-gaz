@@ -58,6 +58,7 @@ export async function api<T = unknown>(path: string, opts: ApiOpts = {}): Promis
       const raw = localStorage.getItem(storageKey);
       saved = raw ? JSON.parse(raw) : null;
     } catch { /* stockage local indisponible */ }
+    if (!saved && pendingOrderAttempt) saved = pendingOrderAttempt;
     if (!saved || saved.fingerprint !== orderAttemptFingerprint || !saved.key) {
       saved = { fingerprint: orderAttemptFingerprint, key: newIdempotencyKey() };
       try { localStorage.setItem(storageKey, JSON.stringify(saved)); } catch { /* fallback mémoire */ }
