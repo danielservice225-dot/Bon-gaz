@@ -165,8 +165,8 @@ export default function DashboardShell() {
     <div className="flex min-h-dvh bg-mist">
       {/* Sidebar desktop */}
       <aside className={role === 'admin' ? 'fixed left-0 top-0 z-30 hidden h-dvh w-[260px] flex-col justify-between overflow-y-auto bg-forest-950 p-4 scroll-thin lg:flex' : 'fixed left-0 top-0 hidden h-dvh w-64 flex-col justify-between overflow-y-auto bg-forest-950 p-4 scroll-thin lg:flex'}>
-        <div className="min-h-0">
-          <Link to="/" aria-label="BON GAZ - Accueil" className="mb-6 flex flex-col items-start gap-2 px-2 pt-2">
+        <div className="flex min-h-0 flex-1 flex-col">
+          <Link to="/" aria-label="BON GAZ - Accueil" className="mb-6 flex shrink-0 flex-col items-start gap-2 px-2 pt-2">
             <img
               src={`${import.meta.env.BASE_URL}images/logo1.jpeg`}
               alt="Logo BON GAZ"
@@ -174,9 +174,9 @@ export default function DashboardShell() {
             />
             <span className="block text-xs font-semibold text-leaf-300">{nav.label}</span>
           </Link>
-          {links}
+          <div className="min-h-0 flex-1 overflow-y-auto pr-1 scroll-thin">{links}</div>
         </div>
-        <div className="mt-6 space-y-2">
+        <div className="mt-4 shrink-0 space-y-2 border-t border-white/10 pt-3">
           <div className="flex items-center gap-3 rounded-xl bg-white/5 p-3">
             <RoleAvatar role={profile?.role} name={profile?.full_name} size="sm" className="ring-offset-[#102b50]" />
             <span className="min-w-0">
