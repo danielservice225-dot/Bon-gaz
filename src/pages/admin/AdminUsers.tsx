@@ -34,12 +34,12 @@ export default function AdminUsers() {
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="font-display text-2xl font-extrabold">Utilisateurs</h1>
           <p className="mt-1 text-sm text-muted">{(users || []).length} compte(s) inscrit(s).</p>
         </div>
-        <input className="input max-w-xs" placeholder="Rechercher nom, email, rôle, ville…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input className="input w-full sm:w-80 sm:max-w-xs" placeholder="Rechercher nom, email, rôle, ville…" value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
 
       <div className="mt-5 space-y-3 sm:hidden">
@@ -69,21 +69,21 @@ export default function AdminUsers() {
         ))}
       </div>
 
-      <div className="card mt-5 hidden overflow-hidden sm:block">
+      <div className="card mt-5 hidden min-w-0 overflow-hidden sm:block">
         {!users ? <TableSkeleton rows={6} /> : filtered.length === 0 ? (
           <div className="p-6"><EmptyState title="Aucun utilisateur" /></div>
         ) : (
-          <div className="w-full overflow-x-auto scroll-thin">
-            <table className="table-bon min-w-[760px]">
+          <div className="w-full min-w-0 overflow-x-auto scroll-thin">
+            <table className="table-bon w-full min-w-[900px]">
               <thead><tr><th>Utilisateur</th><th>Rôle</th><th>Ville</th><th>Inscription</th><th>Statut</th><th className="text-right">Action</th></tr></thead>
               <tbody>
                 {filtered.map((u) => (
                   <tr key={u.id}>
-                    <td className="min-w-[220px]">
+                    <td className="min-w-[260px] align-middle">
                       <p className="font-semibold">{u.full_name}</p>
                       <p className="text-xs text-muted">{u.email}{u.phone ? ` · ${u.phone}` : ''}</p>
                     </td>
-                    <td><span className="badge badge-green capitalize">{u.role}</span></td>
+                    <td><span className="badge badge-green whitespace-nowrap capitalize">{u.role}</span></td>
                     <td className="text-muted">{u.city || '—'}</td>
                     <td className="text-muted">{dateFr(u.created_at)}</td>
                     <td><span className={cx('badge', u.is_active !== false ? 'badge-green' : 'badge-red')}>{u.is_active !== false ? 'Actif' : 'Désactivé'}</span></td>
