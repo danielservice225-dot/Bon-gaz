@@ -17,6 +17,7 @@ export default function Login() {
   const navigate = useNavigate();
   const location = useLocation() as { state?: { next?: string } };
   const [searchParams] = useSearchParams();
+  const emailConfirmed = searchParams.get('confirmed') === '1';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -87,6 +88,7 @@ export default function Login() {
         <span className="mb-3 inline-flex rounded-xl bg-forest-50 p-3 text-forest-700"><LogIn size={26} /></span>
         <h1 className="font-display text-2xl font-extrabold">Connexion</h1>
         <p className="mt-1 text-sm text-muted">Accédez à vos commandes ou à votre espace professionnel.</p>
+        {emailConfirmed && <p className="mt-4 rounded-xl border border-leaf-200 bg-leaf-50 px-4 py-3 text-sm font-medium text-forest-800" role="status">Votre adresse e-mail est confirmée. Vous pouvez maintenant vous connecter à BON GAZ.</p>}
 
         <form onSubmit={(e) => submit(e)} className="mt-6 space-y-4" noValidate>
           <TextInput label="Email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="vous@exemple.ci" autoComplete="email" />
