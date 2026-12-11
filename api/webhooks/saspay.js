@@ -22,7 +22,7 @@ function validSignature(rawBody, signature, timestamp, secret) {
   if (!/^\d{10}$/.test(timestamp || '') || !/^[a-f0-9]{64}$/.test(signature || '')) return false;
   const epoch = Number(timestamp);
   if (!Number.isSafeInteger(epoch) || Math.abs(Math.floor(Date.now() / 1000) - epoch) > CLOCK_TOLERANCE_SECONDS) return false;
-  const expected = createHmac('sha256', secret).update(timestamp + '.' ).update(rawBody).digest();
+  const expected = createHmac('sha256', secret).update(timestamp + '.').update(rawBody).digest();
   const received = Buffer.from(signature, 'hex');
   return received.length === expected.length && timingSafeEqual(received, expected);
 }
@@ -30,8 +30,16 @@ function validSignature(rawBody, signature, timestamp, secret) {
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
 
+  // Public health checks: SasPay may probe the endpoint before saving it.
+  // These methods do not process payment events and do not bypass POST authentication.
+  if (req.method === 'GET') {
+    return res.status(200).json({ status: 'ok', service: 'BON GAZ SasPay webhook' });
+  }
+  if (req.method === 'HEAD') {
+    return res.status(200).end();
+  }
   if (req.method !== 'POST') {
-    res.setHeader('Allow', 'POST');
+    res.setHeader('Allow', 'GET, HEAD, POST');
     return res.status(405).json({ error: 'Méthode non autorisée.' });
   }
 
@@ -74,8 +82,8 @@ export default async function handler(req, res) {
   const bodyHash = createHash('sha256').update(rawBody).digest('hex');
   const eventId = typeof data.id === 'string' || typeof data.id === 'number' ? String(data.id) : '';
   const providerEventId = eventId
-    ? `${eventType}:${eventId.slice(0, 180)}`
-    : `${eventType}:sha256:${bodyHash}`;
+    ? \`${eventType}:${eventId.slice(0, 180)}\`
+    : \`${eventType}:sha256:${bodyHash}\`;
 
   const row = {
     provider_event_id: providerEventId,
@@ -107,7 +115,7 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: 'Échec de l’enregistrement de l’événement.' });
   }
 
-  // Important: this receiver verifies and records events only. It does not mark orders
-  // as paid or credit depot wallets until the payment-verification and ledger flow is implemented.
+  // This receiver verifies and records events only. Payment settlement and wallet
+  // crediting remain a separate workflow.
   return res.status(200).json({ received: true, processed: false });
 }
