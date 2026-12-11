@@ -34,7 +34,7 @@ export default function AdminSafetyCenter() {
       setActivities(a || []);
     } catch (e) { setError((e as Error).message); }
   };
-  useEffect(() => { void load(); }, []);
+  useEffect(() => { const timer = window.setTimeout(() => { void load(); }, 0); return () => window.clearTimeout(timer); }, []);
 
   const moderate = async (photo: Photo, status: 'approved' | 'rejected' | 'flagged') => {
     setBusy(photo.id);
