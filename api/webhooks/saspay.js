@@ -30,23 +30,22 @@ function validSignature(rawBody, signature, timestamp, secret) {
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
 
-  // Public health checks: SasPay may probe the endpoint before saving it.
-  // These methods do not process payment events and do not bypass POST authentication.
+  // Health checks / browser preflight. These methods never process payment events.
   if (req.method === 'GET') {
     return res.status(200).json({ status: 'ok', service: 'BON GAZ SasPay webhook' });
   }
   if (req.method === 'HEAD') {
     return res.status(200).end();
   }
-  if (req.method !== 'POST') {
-    res.setHeader('Allow', 'GET, HEAD, POST');
-    return res.status(405).json({ error: 'Méthode non autorisée.' });
+  if (req.method === 'OPTIONS') {
+    res.setHeader('Allow', 'GET, HEAD, OPTIONS, POST');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS, POST');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Webhook-Signature, X-Webhook-Timestamp, X-Webhook-Event');
+    return res.status(204).end();
   }
-
-  const secret = process.env.SASPAY_WEBHOOK_SECRET;
-  if (!secret) {
-    console.error('SasPay webhook: SASPAY_WEBHOOK_SECRET absent.');
-    return res.status(503).json({ error: 'Webhook temporairement non configuré.' });
+  if (req.method !== 'POST') {
+    res.setHeader('Allow', 'GET, HEAD, OPTIONS, POST');
+    return res.status(405).json({ error: 'Méthode non autorisée.' });
   }
 
   let rawBody;
@@ -54,6 +53,12 @@ export default async function handler(req, res) {
     rawBody = await readRawBody(req);
   } catch (error) {
     return res.status(error.statusCode || 400).json({ error: error.message || 'Corps invalide.' });
+  }
+
+  const secret = process.env.SASPAY_WEBHOOK_SECRET;
+  if (!secret) {
+    console.error('SasPay webhook: SASPAY_WEBHOOK_SECRET absent; POST refusé.');
+    return res.status(503).json({ error: 'Configurez le secret de signature SasPay dans Vercel.' });
   }
 
   const signature = req.headers['x-webhook-signature'];
@@ -72,11 +77,19 @@ export default async function handler(req, res) {
   const eventType = payload?.event;
   const data = payload?.data;
   const headerEvent = req.headers['x-webhook-event'];
-  if (typeof eventType !== 'string' || !eventType || eventType.length > 100 || !data || typeof data !== 'object' || Array.isArray(data)) {
+  const validTestData = eventType === 'webhook.test' && (data == null || (typeof data === 'object' && !Array.isArray(data)));
+  if (typeof eventType !== 'string' || !eventType || eventType.length > 100 ||
+      (!validTestData && (!data || typeof data !== 'object' || Array.isArray(data)))) {
     return res.status(400).json({ error: 'Format de webhook invalide.' });
   }
   if (headerEvent && headerEvent !== eventType) {
     return res.status(400).json({ error: 'Type d’événement incohérent.' });
+  }
+
+  // SasPay's signed webhook.test delivery is a connectivity check, not a payment.
+  // Acknowledge it after HMAC verification without requiring the Supabase writer key.
+  if (eventType === 'webhook.test') {
+    return res.status(200).json({ received: true, test: true });
   }
 
   const bodyHash = createHash('sha256').update(rawBody).digest('hex');
