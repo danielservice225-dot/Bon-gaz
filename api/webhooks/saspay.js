@@ -73,8 +73,8 @@ export default async function handler(req, res) {
 
   const bodyHash = createHash('sha256').update(rawBody).digest('hex');
   const providerEventId = typeof data.id === 'string' && data.id.length
-    ? data.id
-    : `sha256:${bodyHash}`;
+    ? `${eventType}:${data.id}`
+    : `${eventType}:sha256:${bodyHash}`;
 
   const row = {
     provider_event_id: providerEventId,
