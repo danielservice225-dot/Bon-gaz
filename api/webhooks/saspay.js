@@ -1,5 +1,5 @@
 import { createHmac, createHash, timingSafeEqual } from 'node:crypto';
-import supabase from '../../server/bon-gaz-api/db-client.js';
+import { createClient } from '@supabase/supabase-js';
 
 export const config = { api: { bodyParser: false } };
 
@@ -72,8 +72,9 @@ export default async function handler(req, res) {
   }
 
   const bodyHash = createHash('sha256').update(rawBody).digest('hex');
-  const providerEventId = typeof data.id === 'string' && data.id.length
-    ? `${eventType}:${data.id}`
+  const eventId = typeof data.id === 'string' || typeof data.id === 'number' ? String(data.id) : '';
+  const providerEventId = eventId
+    ? `${eventType}:${eventId.slice(0, 180)}`
     : `${eventType}:sha256:${bodyHash}`;
 
   const row = {
@@ -89,6 +90,14 @@ export default async function handler(req, res) {
     processing_status: eventType === 'webhook.test' ? 'test' : 'pending_review',
   };
 
+  const supabaseUrl = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.VITE_SUPABASE_URL;
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!supabaseUrl || !serviceRoleKey) {
+    console.error('SasPay webhook: configuration Supabase serveur absente.');
+    return res.status(503).json({ error: 'Stockage temporairement indisponible.' });
+  }
+
+  const supabase = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const { error } = await supabase.from('saspay_webhook_events').insert(row);
   if (error?.code === '23505') {
     return res.status(200).json({ received: true, duplicate: true });
