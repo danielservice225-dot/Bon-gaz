@@ -1,7 +1,7 @@
 import supabase, { cors, getAuth, bad } from './helpers.js';
 
 const BUCKET = 'bon-gaz-client-photos';
-const MAX_BYTES = 4 * 1024 * 1024;
+const MAX_BYTES = 3 * 1024 * 1024;
 const MIME_EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 
 export default async function handler(req, res) {
