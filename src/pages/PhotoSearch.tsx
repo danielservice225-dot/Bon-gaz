@@ -5,6 +5,7 @@ import type { Offer } from '../lib/types';
 import OfferCard from '../components/OfferCard';
 import { ErrorBox, EmptyState } from '../components/Feedback';
 import { useCart } from '../contexts/CartContext';
+import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 
 const COLOR_MAP: Record<string, string> = {
@@ -90,6 +91,9 @@ export default function PhotoSearch() {
   const [color, setColor] = useState('');
   const [capacity, setCapacity] = useState('');
   const [brand, setBrand] = useState('');
+  const [sendingPhoto, setSendingPhoto] = useState(false);
+  const [photoDescription, setPhotoDescription] = useState('');
+  const { profile } = useAuth();
   const inputRef = useRef<HTMLInputElement>(null);
   const { add } = useCart();
   const { toast } = useToast();
@@ -113,6 +117,26 @@ export default function PhotoSearch() {
     } finally {
       setAnalyzing(false);
     }
+  };
+
+  const submitPhoto = async () => {
+    if (!file) return;
+    if (!profile) { setError('Connectez-vous pour envoyer cette photo à BON GAZ.'); return; }
+    if (file.size > 4 * 1024 * 1024) { setError('Pour la modération, la photo doit faire 4 Mo maximum.'); return; }
+    setSendingPhoto(true); setError(null);
+    try {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(new Error('Lecture de la photo impossible.'));
+        reader.readAsDataURL(file);
+      });
+      const fileBase64 = dataUrl.split(',')[1] || '';
+      await api('/photos', { method: 'POST', body: { fileBase64, contentType: file.type, photo_kind: 'bottle', description: photoDescription } });
+      toast('Photo envoyée. Elle est maintenant en attente de vérification.', 'success');
+      setPhotoDescription('');
+    } catch (e) { setError((e as Error).message); }
+    finally { setSendingPhoto(false); }
   };
 
   const runSearch = async () => {
@@ -215,6 +239,14 @@ export default function PhotoSearch() {
               <button onClick={runSearch} disabled={searching} className="btn btn-primary w-full">
                 <SearchIcon size={17} /> {searching ? 'Recherche…' : 'Rechercher des produits similaires'}
               </button>
+              <div className="rounded-xl border border-line bg-mist/60 p-3">
+                <label className="label" htmlFor="photo-description">Envoyer cette photo à BON GAZ (facultatif)</label>
+                <textarea id="photo-description" className="input mt-1 min-h-20 w-full" maxLength={500} placeholder="Ex. bouteille orange de 12,5 kg, produit introuvable dans mon quartier…" value={photoDescription} onChange={e => setPhotoDescription(e.target.value)} />
+                <button onClick={submitPhoto} disabled={sendingPhoto || !file || !profile} className="btn btn-ghost mt-2 w-full">
+                  <Upload size={15}/> {sendingPhoto ? 'Envoi sécurisé…' : 'Envoyer la photo à BON GAZ'}
+                </button>
+                <p className="mt-1 text-xs text-muted">{profile ? 'Photo privée : seul votre compte et l’administration peuvent la consulter pendant la vérification.' : 'Connectez-vous pour envoyer une photo. Taille maximale : 4 Mo.'}</p>
+              </div>
             </div>
           )}
         </div>
