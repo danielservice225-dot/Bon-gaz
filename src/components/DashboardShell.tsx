@@ -45,6 +45,7 @@ export const NAV_CONFIG: Record<string, { base: string; label: string; items: { 
       { to: '/admin/transactions', label: 'Transactions' },
       { to: '/admin/abonnements', label: 'Abonnements' },
       { to: '/admin/reclamations', label: 'Réclamations' },
+      { to: '/admin/controle', label: 'Photos & activités' },
     ],
   },
 };

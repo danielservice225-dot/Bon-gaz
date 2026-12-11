@@ -48,6 +48,7 @@ import AdminLogistics from './pages/admin/AdminLogistics';
 import AdminTransactions from './pages/admin/AdminTransactions';
 import AdminSubscriptions from './pages/admin/AdminSubscriptions';
 import AdminComplaints from './pages/admin/AdminComplaints';
+import AdminSafetyCenter from './pages/admin/AdminSafetyCenter';
 
 function ScrollTop() {
   const { pathname, hash } = useLocation();
@@ -141,6 +142,7 @@ export default function App() {
           <Route path="transactions" element={<AdminTransactions />} />
           <Route path="abonnements" element={<AdminSubscriptions />} />
           <Route path="reclamations" element={<AdminComplaints />} />
+          <Route path="controle" element={<AdminSafetyCenter />} />
         </Route>
       </Routes>
     </BrowserRouter>

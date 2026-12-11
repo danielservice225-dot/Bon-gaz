@@ -53,6 +53,15 @@ export default async function handler(req, res) {
         });
       }
 
+      if (view === 'activity') {
+        const { data, error } = await supabase.from('activity_audit_log').select('id,actor_id,actor_role,action,entity_table,entity_id,changed_fields,created_at').order('created_at', { ascending: false }).limit(300);
+        if (error) throw error;
+        const ids = [...new Set((data || []).map((row) => row.actor_id).filter(Boolean))];
+        const profiles = ids.length ? await supabase.from('profiles').select('id,full_name,email').in('id', ids) : { data: [] };
+        if (profiles.error) throw profiles.error;
+        const map = Object.fromEntries((profiles.data || []).map((p) => [p.id, p]));
+        return res.status(200).json((data || []).map((row) => ({ ...row, actor: map[row.actor_id] || null })));
+      }
       if (view === 'users') {
         const { data, error } = await supabase.from('profiles').select('*').order('created_at', { ascending: false }).limit(500);
         if (error) throw error;
