@@ -99,7 +99,7 @@ export default function PhotoSearch() {
   const { toast } = useToast();
 
   const pick = async (f: File) => {
-    if (!f.type.startsWith('image/')) { setError('Veuillez choisir une image (JPEG ou PNG).'); return; }
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(f.type)) { setError('Veuillez choisir une image JPEG, PNG ou WebP.'); return; }
     if (f.size > 8 * 1024 * 1024) { setError('Image trop volumineuse (8 Mo maximum).'); return; }
     setError(null);
     setResults(null);
@@ -122,7 +122,7 @@ export default function PhotoSearch() {
   const submitPhoto = async () => {
     if (!file) return;
     if (!profile) { setError('Connectez-vous pour envoyer cette photo à BON GAZ.'); return; }
-    if (file.size > 4 * 1024 * 1024) { setError('Pour la modération, la photo doit faire 4 Mo maximum.'); return; }
+    if (file.size > 3 * 1024 * 1024) { setError('Pour la modération, la photo doit faire 3 Mo maximum.'); return; }
     setSendingPhoto(true); setError(null);
     try {
       const dataUrl = await new Promise<string>((resolve, reject) => {
@@ -245,7 +245,7 @@ export default function PhotoSearch() {
                 <button onClick={submitPhoto} disabled={sendingPhoto || !file || !profile} className="btn btn-ghost mt-2 w-full">
                   <Upload size={15}/> {sendingPhoto ? 'Envoi sécurisé…' : 'Envoyer la photo à BON GAZ'}
                 </button>
-                <p className="mt-1 text-xs text-muted">{profile ? 'Photo privée : seul votre compte et l’administration peuvent la consulter pendant la vérification.' : 'Connectez-vous pour envoyer une photo. Taille maximale : 4 Mo.'}</p>
+                <p className="mt-1 text-xs text-muted">{profile ? 'Photo privée : seul votre compte et l’administration peuvent la consulter pendant la vérification.' : 'Connectez-vous pour envoyer une photo. Taille maximale : 3 Mo.'}</p>
               </div>
             </div>
           )}
