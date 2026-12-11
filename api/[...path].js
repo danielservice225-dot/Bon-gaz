@@ -10,6 +10,7 @@ const routes = {
   offers: () => import('../server/bon-gaz-api/routes/offers.js'),
   orders: () => import('../server/bon-gaz-api/routes/orders.js'),
   payments: () => import('../server/bon-gaz-api/routes/payments.js'),
+  photos: () => import('../server/bon-gaz-api/routes/photos.js'),
   profile: () => import('../server/bon-gaz-api/routes/profile.js'),
   stats: () => import('../server/bon-gaz-api/routes/stats.js'),
   subscriptions: () => import('../server/bon-gaz-api/routes/subscriptions.js'),
