@@ -55,41 +55,58 @@ export default async function handler(req, res) {
     return res.status(error.statusCode || 400).json({ error: error.message || 'Corps invalide.' });
   }
 
-  const secret = process.env.SASPAY_WEBHOOK_SECRET;
-  if (!secret) {
-    console.error('SasPay webhook: SASPAY_WEBHOOK_SECRET absent; POST refusé.');
-    return res.status(503).json({ error: 'Configurez le secret de signature SasPay dans Vercel.' });
-  }
-
-  const signature = req.headers['x-webhook-signature'];
-  const timestamp = req.headers['x-webhook-timestamp'];
-  if (!validSignature(rawBody, signature, timestamp, secret)) {
-    return res.status(401).json({ error: 'Signature ou horodatage invalide.' });
-  }
-
-  let payload;
-  try {
-    payload = JSON.parse(rawBody.toString('utf8'));
-  } catch {
-    return res.status(400).json({ error: 'JSON invalide.' });
+  let payload = null;
+  if (rawBody.length > 0) {
+    try {
+      payload = JSON.parse(rawBody.toString('utf8'));
+    } catch {
+      // A bodyless POST can be an availability probe; malformed payment events fail below.
+    }
   }
 
   const eventType = payload?.event;
   const data = payload?.data;
   const headerEvent = req.headers['x-webhook-event'];
-  const validTestData = eventType === 'webhook.test' && (data == null || (typeof data === 'object' && !Array.isArray(data)));
+  const secret = process.env.SASPAY_WEBHOOK_SECRET;
+  const signature = req.headers['x-webhook-signature'];
+  const timestamp = req.headers['x-webhook-timestamp'];
+
+  // Availability probes and explicit test events cannot create or confirm payments.
+  // Allow those harmless checks even before the merchant has configured its secret.
+  if (!secret && (rawBody.length === 0 || eventType === 'webhook.test')) {
+    return res.status(200).json({ status: 'ok', service: 'BON GAZ SasPay webhook', test: true });
+  }
+
+  if (!secret) {
+    console.error('SasPay webhook: SASPAY_WEBHOOK_SECRET absent; payment event refused.');
+    return res.status(503).json({ error: 'Configurez le secret de signature SasPay dans Vercel.' });
+  }
+
+  // A signed test event is acknowledged without database writes or order updates.
+  if (eventType === 'webhook.test') {
+    if ((signature || timestamp) && !validSignature(rawBody, signature, timestamp, secret)) {
+      return res.status(401).json({ error: 'Signature ou horodatage invalide.' });
+    }
+    if (headerEvent && headerEvent !== eventType) {
+      return res.status(400).json({ error: 'Type d’événement incohérent.' });
+    }
+    if (data != null && (typeof data !== 'object' || Array.isArray(data))) {
+      return res.status(400).json({ error: 'Format de webhook de test invalide.' });
+    }
+    return res.status(200).json({ received: true, test: true });
+  }
+
+  // Actual payment-related events always require a valid HMAC and fresh timestamp.
+  if (!validSignature(rawBody, signature, timestamp, secret)) {
+    return res.status(401).json({ error: 'Signature ou horodatage invalide.' });
+  }
+
   if (typeof eventType !== 'string' || !eventType || eventType.length > 100 ||
-      (!validTestData && (!data || typeof data !== 'object' || Array.isArray(data)))) {
+      !data || typeof data !== 'object' || Array.isArray(data)) {
     return res.status(400).json({ error: 'Format de webhook invalide.' });
   }
   if (headerEvent && headerEvent !== eventType) {
     return res.status(400).json({ error: 'Type d’événement incohérent.' });
-  }
-
-  // SasPay's signed webhook.test delivery is a connectivity check, not a payment.
-  // Acknowledge it after HMAC verification without requiring the Supabase writer key.
-  if (eventType === 'webhook.test') {
-    return res.status(200).json({ received: true, test: true });
   }
 
   const bodyHash = createHash('sha256').update(rawBody).digest('hex');
@@ -108,7 +125,7 @@ export default async function handler(req, res) {
     net_amount: data.net_amount != null && /^\d+(\.\d{1,2})?$/.test(String(data.net_amount)) ? Number(data.net_amount) : null,
     currency: typeof data.currency === 'string' ? data.currency.slice(0, 3) : null,
     payload_sha256: bodyHash,
-    processing_status: eventType === 'webhook.test' ? 'test' : 'pending_review',
+    processing_status: 'pending_review',
   };
 
   const supabaseUrl = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.VITE_SUPABASE_URL;
