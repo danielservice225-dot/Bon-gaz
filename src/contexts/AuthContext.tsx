@@ -55,7 +55,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => loadSession(data.session?.user ?? null));
     const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
-      loadSession(session?.user ?? null);
+      // Ne pas appeler l'API ni getSession directement dans ce callback Supabase :
+      // cela peut conserver le verrou interne Auth et bloquer la connexion.
+      const nextUser = session?.user ?? null;
+      window.setTimeout(() => {
+        void loadSession(nextUser);
+      }, 0);
     });
     return () => sub.subscription.unsubscribe();
   }, [loadSession]);
