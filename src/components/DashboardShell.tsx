@@ -200,8 +200,8 @@ export default function DashboardShell() {
         <div className="flex min-h-0 flex-1 flex-col">
           <Link to="/" aria-label="BON GAZ - Accueil" className="mb-7 flex shrink-0 flex-col items-start gap-2.5 px-2 pt-2">
             <img
-              src={`${import.meta.env.BASE_URL}images/logo1.jpeg`}
-              alt="Logo BON GAZ"
+              src={`${import.meta.env.BASE_URL}images/logo-noel.svg`}
+              alt="BON GAZ, édition des fêtes"
               className="h-14 w-full max-w-[190px] object-contain object-left"
             />
             <span className="inline-flex items-center gap-2 rounded-full border border-leaf-200/10 bg-white/[0.06] px-2.5 py-1 text-[11px] font-semibold tracking-wide text-leaf-200">
@@ -299,8 +299,8 @@ export default function DashboardShell() {
               <div className="mb-6 flex items-center justify-between px-1">
                 <span className="flex min-w-0 flex-col gap-1.5">
                   <img
-                    src={`${import.meta.env.BASE_URL}images/logo1.jpeg`}
-                    alt="Logo BON GAZ"
+                    src={`${import.meta.env.BASE_URL}images/logo-noel.svg`}
+                    alt="BON GAZ, édition des fêtes"
                     className="h-11 w-36 object-contain object-left"
                   />
                   <span className="block text-xs font-semibold text-leaf-300">{nav.label}</span>

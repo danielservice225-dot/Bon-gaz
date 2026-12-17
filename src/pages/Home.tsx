@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Camera, Search as SearchIcon, Crosshair, Truck, ShieldCheck, MapPin, BadgeCheck, Package, LineChart, Wallet, Route, Store, Building2, ArrowRight, ShoppingBag } from 'lucide-react';
+import { Camera, Search as SearchIcon, Crosshair, Truck, ShieldCheck, MapPin, BadgeCheck, Package, LineChart, Wallet, Route, Store, Building2, ArrowRight, ShoppingBag, Snowflake } from 'lucide-react';
 import { api } from '../lib/api';
 import type { Depot, Offer } from '../lib/types';
 import { useUserPosition, haversineKm, distLabel } from '../lib/utils';
@@ -107,11 +107,15 @@ export default function Home() {
         <div className="bon-hero-overlay absolute inset-0 -z-10 bg-gradient-to-r from-[#032619] via-[#032619]/90 to-[#032619]/25" />
         <div className="page relative py-8 sm:py-12 lg:py-16">
           <div className="bon-hero-copy max-w-xl">
+            <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-bold tracking-wide text-white shadow-sm backdrop-blur-sm">
+              <Snowflake size={15} className="text-[#ffd28a]" aria-hidden="true" />
+              Édition spéciale fêtes
+            </p>
             <h1 className="max-w-[18ch] text-[2.15rem] font-extrabold leading-[1.04] tracking-tight text-white sm:text-5xl lg:text-6xl">
               Trouvez votre <span className="text-[#ff941f]">gaz</span> en quelques clics.
             </h1>
             <p className="mt-4 max-w-md text-base leading-relaxed text-white/90 sm:text-lg lg:text-xl">
-              Comparez les prix, trouvez les dépôts près de chez vous et faites-vous livrer votre bouteille à domicile.
+              Préparez vos repas de fête : comparez les prix et repérez les dépôts près de chez vous.
             </p>
             <div className="mt-6 flex w-full flex-col gap-2.5 sm:max-w-md sm:flex-row">
               <Link to="/recherche" className="btn btn-accent min-h-14 w-full justify-center rounded-2xl px-5 text-lg font-extrabold shadow-xl sm:flex-1">

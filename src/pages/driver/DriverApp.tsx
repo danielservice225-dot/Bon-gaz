@@ -47,7 +47,7 @@ export default function DriverApp() {
       <header className="sticky top-0 z-40 border-b border-white/10 bg-forest-950 px-4 py-3.5 text-white shadow-lg shadow-forest-950/10">
         <div className="flex items-center justify-between">
           <Link to="/chauffeur" className="flex items-center gap-2">
-            <img src={`${import.meta.env.BASE_URL}images/logo1.jpeg`} alt="Logo BON GAZ" className="h-10 w-28 rounded-md bg-white object-contain p-1" />
+            <img src={`${import.meta.env.BASE_URL}images/logo-noel.svg`} alt="BON GAZ, édition des fêtes" className="h-10 w-36 rounded-md bg-white object-contain px-2 py-1" />
             <span>
               <span className="block font-display text-sm font-extrabold">BON GAZ Chauffeur</span>
               <span className="block text-[10px] text-leaf-300">{profile?.full_name}</span>

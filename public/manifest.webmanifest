@@ -12,6 +12,7 @@
   "background_color": "#f4f7f4",
   "theme_color": "#06452f",
   "icons": [
+    { "src": "./icone-noel.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
     { "src": "./ic%C3%B4ne1.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "./ic%C3%B4ne1.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "./ic%C3%B4ne1.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" }

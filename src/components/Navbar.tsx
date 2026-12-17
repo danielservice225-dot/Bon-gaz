@@ -34,9 +34,9 @@ export function Logo() {
   return (
     <Link to="/" aria-label="BON GAZ - Accueil" className="flex shrink-0 items-center">
       <img
-        src={`${import.meta.env.BASE_URL}images/logo1.jpeg`}
-        alt="Logo BON GAZ"
-        className="h-12 w-auto max-w-[180px] object-contain"
+        src={`${import.meta.env.BASE_URL}images/logo-noel.svg`}
+        alt="BON GAZ, édition des fêtes"
+        className="h-10 w-auto max-w-[190px] object-contain sm:h-11"
       />
     </Link>
   );

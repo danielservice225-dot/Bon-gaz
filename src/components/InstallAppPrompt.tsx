@@ -63,7 +63,7 @@ export default function InstallAppPrompt() {
 
   return (
     <aside className="fixed bottom-4 left-4 right-4 z-[100] mx-auto flex max-w-md items-center gap-3 rounded-2xl border border-emerald-100 bg-white p-4 shadow-2xl" role="status">
-      <img src="/ic%C3%B4ne1.png" alt="" className="h-11 w-11 rounded-xl object-contain" />
+      <img src={`${import.meta.env.BASE_URL}icone-noel.svg`} alt="" className="h-11 w-11 rounded-xl object-contain" />
       <div className="min-w-0 flex-1">
         <p className="font-semibold text-slate-900">Installer BON GAZ</p>
         <p className="text-xs text-slate-600">
