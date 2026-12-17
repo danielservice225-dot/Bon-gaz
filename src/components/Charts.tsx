@@ -86,16 +86,22 @@ export function KpiCard({ label, value, sub, icon, tone = 'green' }: {
   const tones = {
     green: 'bg-forest-50 text-forest-700',
     orange: 'bg-flame-50 text-flame-600',
-    dark: 'bg-ink text-leaf-300',
+    dark: 'bg-forest-950 text-leaf-200',
+  };
+  const accents = {
+    green: 'bg-forest-500',
+    orange: 'bg-flame-500',
+    dark: 'bg-leaf-400',
   };
   return (
-    <div className="card p-4">
-      <div className="flex items-center justify-between">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted">{label}</p>
-        {icon && <span className={`rounded-lg p-1.5 ${tones[tone]}`}>{icon}</span>}
+    <div className="card group relative overflow-hidden p-4 shadow-[0_2px_8px_rgba(13,31,20,.035)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(13,31,20,.08)] sm:p-5">
+      <span aria-hidden="true" className={`absolute inset-y-0 left-0 w-1 ${accents[tone]}`} />
+      <div className="flex items-start justify-between gap-3 pl-1">
+        <p className="text-xs font-semibold leading-5 text-muted sm:text-[13px]">{label}</p>
+        {icon && <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${tones[tone]}`}>{icon}</span>}
       </div>
-      <p className="mt-2 font-display text-2xl font-bold tracking-tight">{value}</p>
-      {sub && <p className="mt-0.5 text-xs text-muted">{sub}</p>}
+      <p className="mt-2 break-words pl-1 font-display text-[clamp(1.35rem,2.1vw,1.8rem)] font-extrabold leading-tight tracking-tight tabular-nums text-ink">{value}</p>
+      {sub && <p className="mt-1 pl-1 text-xs leading-5 text-muted">{sub}</p>}
     </div>
   );
 }

@@ -1,50 +1,56 @@
-import { useEffect, useState, ReactNode, useCallback } from 'react';
-import { NavLink, Outlet, useNavigate, Link } from 'react-router-dom';
-import { Menu, X, LogOut, Bell, ChevronDown, UserRound, ShieldCheck, Home } from 'lucide-react';
+import { useEffect, useState, useCallback } from 'react';
+import { NavLink, Outlet, useNavigate, Link, useLocation } from 'react-router-dom';
+import {
+  Menu, X, LogOut, Bell, ChevronDown, UserRound, ShieldCheck, Home,
+  LayoutDashboard, ClipboardList, Boxes, Truck, BarChart3, Building2, Users,
+  Store, Package, CreditCard, Receipt, MessageSquareWarning, CalendarDays, History, Settings,
+  type LucideIcon,
+} from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { api } from '../lib/api';
 import type { Notif } from '../lib/types';
 import { cx, timeAgo } from '../lib/utils';
 import RoleAvatar, { roleLabel } from './RoleAvatar';
+import { useToast } from '../contexts/ToastContext';
 
-export const NAV_CONFIG: Record<string, { base: string; label: string; items: { to: string; label: string }[] }> = {
+const NAV_CONFIG: Record<string, { base: string; label: string; items: { to: string; label: string; icon: LucideIcon }[] }> = {
   depot: {
     base: '/depot', label: 'Espace Dépôt',
     items: [
-      { to: '/depot', label: 'Tableau de bord' },
-      { to: '/depot/commandes', label: 'Commandes' },
-      { to: '/depot/stocks', label: 'Catalogue & stocks' },
-      { to: '/depot/approvisionnements', label: 'Approvisionnements' },
-      { to: '/depot/statistiques', label: 'Statistiques' },
-      { to: '/depot/infos', label: 'Mon dépôt' },
+      { to: '/depot', label: 'Tableau de bord', icon: LayoutDashboard },
+      { to: '/depot/commandes', label: 'Commandes', icon: ClipboardList },
+      { to: '/depot/stocks', label: 'Catalogue & stocks', icon: Boxes },
+      { to: '/depot/approvisionnements', label: 'Approvisionnements', icon: Truck },
+      { to: '/depot/statistiques', label: 'Statistiques', icon: BarChart3 },
+      { to: '/depot/infos', label: 'Mon dépôt', icon: Settings },
     ],
   },
   fournisseur: {
     base: '/fournisseur', label: 'Espace Fournisseur',
     items: [
-      { to: '/fournisseur', label: 'Tableau de bord' },
-      { to: '/fournisseur/commandes', label: 'Commandes des dépôts' },
-      { to: '/fournisseur/produits', label: 'Produits' },
-      { to: '/fournisseur/flotte', label: 'Flotte & chauffeurs' },
-      { to: '/fournisseur/planification', label: 'Planification' },
-      { to: '/fournisseur/historique', label: 'Historique' },
-      { to: '/fournisseur/statistiques', label: 'Statistiques' },
-      { to: '/fournisseur/infos', label: 'Mon entreprise' },
+      { to: '/fournisseur', label: 'Tableau de bord', icon: LayoutDashboard },
+      { to: '/fournisseur/commandes', label: 'Commandes des dépôts', icon: ClipboardList },
+      { to: '/fournisseur/produits', label: 'Produits', icon: Package },
+      { to: '/fournisseur/flotte', label: 'Flotte & chauffeurs', icon: Truck },
+      { to: '/fournisseur/planification', label: 'Planification', icon: CalendarDays },
+      { to: '/fournisseur/historique', label: 'Historique', icon: History },
+      { to: '/fournisseur/statistiques', label: 'Statistiques', icon: BarChart3 },
+      { to: '/fournisseur/infos', label: 'Mon entreprise', icon: Settings },
     ],
   },
   admin: {
     base: '/admin', label: 'Administration nationale',
     items: [
-      { to: '/admin', label: 'Tableau de bord national' },
-      { to: '/admin/utilisateurs', label: 'Utilisateurs' },
-      { to: '/admin/depots', label: 'Dépôts' },
-      { to: '/admin/fournisseurs', label: 'Fournisseurs' },
-      { to: '/admin/produits', label: 'Catalogue des gaz' },
-      { to: '/admin/commandes', label: 'Commandes' },
-      { to: '/admin/logistique', label: 'Logistique & camions' },
-      { to: '/admin/transactions', label: 'Transactions' },
-      { to: '/admin/abonnements', label: 'Abonnements' },
-      { to: '/admin/reclamations', label: 'Réclamations' },
+      { to: '/admin', label: 'Tableau de bord national', icon: LayoutDashboard },
+      { to: '/admin/utilisateurs', label: 'Utilisateurs', icon: Users },
+      { to: '/admin/depots', label: 'Dépôts', icon: Store },
+      { to: '/admin/fournisseurs', label: 'Fournisseurs', icon: Building2 },
+      { to: '/admin/produits', label: 'Catalogue des gaz', icon: Package },
+      { to: '/admin/commandes', label: 'Commandes', icon: ClipboardList },
+      { to: '/admin/logistique', label: 'Logistique & camions', icon: Truck },
+      { to: '/admin/transactions', label: 'Transactions', icon: Receipt },
+      { to: '/admin/abonnements', label: 'Abonnements', icon: CreditCard },
+      { to: '/admin/reclamations', label: 'Réclamations', icon: MessageSquareWarning },
     ],
   },
 };
@@ -52,26 +58,36 @@ export const NAV_CONFIG: Record<string, { base: string; label: string; items: { 
 function NotificationBell() {
   const [items, setItems] = useState<Notif[]>([]);
   const [open, setOpen] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const { toast } = useToast();
 
   const load = useCallback(async () => {
     try {
       const res = await api<{ items: Notif[]; unread: number }>('/notifications');
       setItems(res.items || []);
-    } catch { /* silencieux */ }
+      setError(null);
+    } catch (e) {
+      setError((e as Error).message || 'Impossible de charger les notifications.');
+    }
   }, []);
 
   useEffect(() => {
-    load();
-    const t = setInterval(load, 30000);
-    return () => clearInterval(t);
+    const initialLoad = window.setTimeout(() => { void load(); }, 0);
+    const interval = window.setInterval(() => { void load(); }, 30000);
+    return () => {
+      window.clearTimeout(initialLoad);
+      window.clearInterval(interval);
+    };
   }, [load]);
 
   const unread = items.filter((n) => !n.is_read).length;
   const markAll = async () => {
     try {
       await api('/notifications', { method: 'PATCH', body: { all: true } });
-      load();
-    } catch { /* ignore */ }
+      await load();
+    } catch (e) {
+      toast((e as Error).message || 'Impossible de mettre à jour les notifications.', 'error');
+    }
   };
 
   return (
@@ -93,12 +109,20 @@ function NotificationBell() {
               {unread > 0 && <button onClick={markAll} className="text-xs font-semibold text-forest-600 hover:underline">Tout marquer lu</button>}
             </div>
             <div className="max-h-80 overflow-y-auto scroll-thin">
+              {error && <p role="alert" className="mx-3 mt-3 rounded-lg bg-danger-soft px-3 py-2 text-xs text-danger">{error}</p>}
               {items.length === 0 && <p className="px-4 py-6 text-center text-sm text-muted">Aucune notification.</p>}
               {items.map((n) => (
                 <Link
                   key={n.id}
                   to={n.link || '#'}
-                  onClick={() => { setOpen(false); if (!n.is_read) api('/notifications', { method: 'PATCH', body: { id: n.id } }).catch(() => {}); }}
+                  onClick={() => {
+                    setOpen(false);
+                    if (!n.is_read) {
+                      api('/notifications', { method: 'PATCH', body: { id: n.id } })
+                        .then(load)
+                        .catch((e) => toast((e as Error).message || 'Impossible de marquer la notification comme lue.', 'error'));
+                    }
+                  }}
                   className={cx('block border-b border-line/60 px-4 py-3 hover:bg-mist', !n.is_read && 'bg-leaf-50/60')}
                 >
                   <p className="text-sm font-semibold">{n.title}</p>
@@ -117,6 +141,7 @@ function NotificationBell() {
 export default function DashboardShell() {
   const { profile, signOut } = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [drawer, setDrawer] = useState(false);
   const [profileMenu, setProfileMenu] = useState(false);
   const role = profile?.role || 'depot';
@@ -136,6 +161,7 @@ export default function DashboardShell() {
     return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
   }, [drawer]);
   const nav = NAV_CONFIG[role] || NAV_CONFIG.depot;
+  const currentPage = nav.items.find((item) => item.to === pathname) || nav.items[0];
 
   const logout = async () => {
     await signOut();
@@ -150,12 +176,18 @@ export default function DashboardShell() {
           to={it.to}
           end={it.to === nav.base}
           className={({ isActive }) =>
-            cx('block rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors',
-              isActive ? 'bg-leaf-500 text-white shadow-sm' : 'text-leaf-100/80 hover:bg-white/10 hover:text-white')
+            cx(
+              'group flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-all',
+              isActive
+                ? 'bg-white text-forest-950 shadow-[0_6px_18px_rgba(0,0,0,.16)]'
+                : 'text-leaf-100/75 hover:bg-white/[0.08] hover:text-white'
+            )
           }
           onClick={() => setDrawer(false)}
         >
-          {it.label}
+          <it.icon size={17} aria-hidden="true" className="shrink-0 opacity-80" />
+          <span className="min-w-0 flex-1 truncate">{it.label}</span>
+          {it.to === nav.base && <span className="h-1.5 w-1.5 rounded-full bg-current opacity-60" />}
         </NavLink>
       ))}
     </nav>
@@ -164,15 +196,17 @@ export default function DashboardShell() {
   return (
     <div className="flex min-h-dvh bg-mist">
       {/* Sidebar desktop */}
-      <aside className={role === 'admin' ? 'fixed left-0 top-0 z-30 hidden h-dvh w-[260px] flex-col justify-between overflow-y-auto bg-forest-950 p-4 scroll-thin lg:flex' : 'fixed left-0 top-0 hidden h-dvh w-64 flex-col justify-between overflow-y-auto bg-forest-950 p-4 scroll-thin lg:flex'}>
+      <aside className={role === 'admin' ? 'fixed left-0 top-0 z-30 hidden h-dvh w-[260px] flex-col justify-between overflow-y-auto bg-gradient-to-b from-forest-950 via-forest-950 to-[#073a25] p-4 scroll-thin lg:flex' : 'fixed left-0 top-0 hidden h-dvh w-64 flex-col justify-between overflow-y-auto bg-gradient-to-b from-forest-950 via-forest-950 to-[#073a25] p-4 scroll-thin lg:flex'}>
         <div className="flex min-h-0 flex-1 flex-col">
-          <Link to="/" aria-label="BON GAZ - Accueil" className="mb-6 flex shrink-0 flex-col items-start gap-2 px-2 pt-2">
+          <Link to="/" aria-label="BON GAZ - Accueil" className="mb-7 flex shrink-0 flex-col items-start gap-2.5 px-2 pt-2">
             <img
               src={`${import.meta.env.BASE_URL}images/logo1.jpeg`}
               alt="Logo BON GAZ"
               className="h-14 w-full max-w-[190px] object-contain object-left"
             />
-            <span className="block text-xs font-semibold text-leaf-300">{nav.label}</span>
+            <span className="inline-flex items-center gap-2 rounded-full border border-leaf-200/10 bg-white/[0.06] px-2.5 py-1 text-[11px] font-semibold tracking-wide text-leaf-200">
+              <span className="h-1.5 w-1.5 rounded-full bg-leaf-400" />{nav.label}
+            </span>
           </Link>
           <div className="min-h-0 flex-1 overflow-y-auto pr-1 scroll-thin">{links}</div>
         </div>
@@ -193,11 +227,14 @@ export default function DashboardShell() {
 
       {/* Contenu */}
       <div className={role === 'admin' ? 'flex min-h-dvh w-full min-w-0 flex-col lg:pl-[260px]' : 'flex min-h-dvh w-full min-w-0 flex-col lg:pl-64'}>
-        <header className="sticky top-0 z-40 flex min-h-16 items-center gap-3 border-b border-line bg-white/95 px-4 py-2 backdrop-blur sm:px-6 xl:px-8">
+        <header className="sticky top-0 z-40 flex min-h-[4.5rem] items-center gap-3 border-b border-line/80 bg-white/95 px-4 py-2 backdrop-blur-xl sm:px-6 xl:px-8">
           <button className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-mist lg:hidden" onClick={() => setDrawer(true)} aria-label="Ouvrir le menu de l'espace">
             <Menu size={20} />
           </button>
-          <div className="min-w-0 flex-1"><p className="truncate font-display text-sm font-bold text-forest-800">{nav.label}</p><p className="hidden text-xs text-muted lg:block">Gestion centralisée de la plateforme BON GAZ</p></div>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">{nav.label}</p>
+            <p className="truncate font-display text-sm font-bold text-forest-950 sm:text-base">{currentPage?.label}</p>
+          </div>
           <div className="ml-auto flex items-center gap-2">
             <NotificationBell />
             <div className="relative">
@@ -257,7 +294,7 @@ export default function DashboardShell() {
       {drawer && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-ink/50" onClick={() => setDrawer(false)} />
-          <aside className="fade-up absolute left-0 top-0 flex h-full w-72 max-w-[85vw] flex-col justify-between overflow-y-auto bg-forest-950 p-4 safe-bottom">
+          <aside className="fade-up absolute left-0 top-0 flex h-full w-72 max-w-[85vw] flex-col justify-between overflow-y-auto bg-gradient-to-b from-forest-950 to-[#073a25] p-4 safe-bottom">
             <div>
               <div className="mb-6 flex items-center justify-between px-1">
                 <span className="flex min-w-0 flex-col gap-1.5">

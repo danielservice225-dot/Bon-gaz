@@ -286,8 +286,7 @@ img { max-inline-size: 100%; }
   .bon-search button[type="submit"] { min-height: 3.1rem; }
   .section-head { align-items: flex-start; }
   .section-head > * { min-width: 0; }
-  .table-bon { width: 100%; }
-  .table-bon table { min-width: 36rem; }
+  .table-bon { width: max-content; min-width: 100%; }
   .maplibregl-map { width: 100% !important; }
   .mobile-auth-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
   .safe-bottom { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }

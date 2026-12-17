@@ -1,5 +1,10 @@
 const CACHE_NAME = 'bon-gaz-pwa-v1';
-const APP_SHELL = ['/', '/ic%C3%B4ne1.png', '/images/logo1.jpeg'];
+const APP_BASE = self.registration.scope;
+const APP_SHELL = [
+  APP_BASE,
+  new URL('ic%C3%B4ne1.png', APP_BASE).toString(),
+  new URL('images/logo1.jpeg', APP_BASE).toString(),
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -30,11 +35,11 @@ self.addEventListener('fetch', (event) => {
         .then((response) => {
           if (response.ok) {
             const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put('/', copy));
+            caches.open(CACHE_NAME).then((cache) => cache.put(APP_BASE, copy));
           }
           return response;
         })
-        .catch(async () => (await caches.match(request)) || (await caches.match('/')))
+        .catch(async () => (await caches.match(request)) || (await caches.match(APP_BASE)))
     );
     return;
   }

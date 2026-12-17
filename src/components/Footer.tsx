@@ -7,7 +7,7 @@ export default function Footer() {
     <footer className="mt-12 bg-forest-950 text-white sm:mt-16">
       <div className="page grid gap-x-8 gap-y-9 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
         <div>
-          <Logo light />
+          <Logo />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-leaf-100/80">
             Marketplace et plateforme logistique du gaz butane en Côte d'Ivoire.
             Comparez les prix des dépôts partenaires et faites-vous livrer.

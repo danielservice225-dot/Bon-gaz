@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Flame, ShoppingCart, Menu, X, LayoutDashboard, LogOut, UserRound, Camera, MapPinned, Search, Home, PackageSearch, CircleHelp } from 'lucide-react';
+import { ShoppingCart, Menu, X, LayoutDashboard, LogOut, UserRound, Camera, MapPinned, Search, Home, PackageSearch, CircleHelp } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useCart } from '../contexts/CartContext';
 import { cx } from '../lib/utils';
@@ -30,7 +30,7 @@ function useIsActive() {
 }
 
 
-export function Logo({ light = false }: { light?: boolean }) {
+export function Logo() {
   return (
     <Link to="/" aria-label="BON GAZ - Accueil" className="flex shrink-0 items-center">
       <img

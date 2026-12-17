@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { MapPin, Truck, PackageCheck, Crosshair, LogOut, ChevronRight, SignalHigh, WifiOff } from 'lucide-react';
+import { MapPin, Truck, PackageCheck, Crosshair, LogOut, ChevronRight, SignalHigh, WifiOff, RefreshCw } from 'lucide-react';
 import { api } from '../../lib/api';
 import type { Delivery } from '../../lib/types';
 import { timeAgo, DELIVERY_STATUS_META, cx } from '../../lib/utils';
@@ -12,21 +12,30 @@ import RoleAvatar from '../../components/RoleAvatar';
 export default function DriverApp() {
   const [deliveries, setDeliveries] = useState<Delivery[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
   const { profile, signOut } = useAuth();
   const navigate = useNavigate();
 
-  const load = async () => {
+  const load = useCallback(async () => {
     try {
       const res = await api<Delivery[]>('/deliveries');
       setDeliveries(res || []);
       setError(null);
     } catch (e) { setError((e as Error).message); }
+  }, []);
+  const refresh = async () => {
+    setRefreshing(true);
+    try { await load(); }
+    finally { setRefreshing(false); }
   };
-  useEffect(() => { load(); }, []);
   useEffect(() => {
-    const t = setInterval(load, 20000);
-    return () => clearInterval(t);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    const initialLoad = window.setTimeout(() => { void load(); }, 0);
+    return () => window.clearTimeout(initialLoad);
+  }, [load]);
+  useEffect(() => {
+    const interval = window.setInterval(() => { void load(); }, 20000);
+    return () => window.clearInterval(interval);
+  }, [load]);
 
   const active = (deliveries || []).filter((d) => d.status !== 'reception_confirmee');
   const done = (deliveries || []).filter((d) => d.status === 'reception_confirmee');
@@ -35,7 +44,7 @@ export default function DriverApp() {
 
   return (
     <div className="mx-auto min-h-screen max-w-xl bg-mist pb-16">
-      <header className="sticky top-0 z-40 bg-forest-950 px-4 py-3.5 text-white">
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-forest-950 px-4 py-3.5 text-white shadow-lg shadow-forest-950/10">
         <div className="flex items-center justify-between">
           <Link to="/chauffeur" className="flex items-center gap-2">
             <img src={`${import.meta.env.BASE_URL}images/logo1.jpeg`} alt="Logo BON GAZ" className="h-10 w-28 rounded-md bg-white object-contain p-1" />
@@ -52,8 +61,36 @@ export default function DriverApp() {
       </header>
 
       <main className="px-4 py-5">
-        <div className="rounded-2xl bg-forest-800 p-4 text-white">
-          <p className="flex items-center gap-2 text-sm font-bold"><Crosshair size={16} className="text-leaf-300" /> Mode GPS</p>
+        <div className="mb-5 flex items-end justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-forest-600">Espace livreur</p>
+            <h1 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-forest-950">Mes missions</h1>
+            <p className="mt-1 text-sm text-muted">Suivez vos livraisons et mettez à jour leur progression.</p>
+          </div>
+          <button
+            type="button"
+            onClick={refresh}
+            disabled={refreshing}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-line bg-white text-forest-800 shadow-sm transition hover:border-forest-300 hover:bg-forest-50 disabled:opacity-60"
+            aria-label="Actualiser les missions"
+          >
+            <RefreshCw size={17} className={refreshing ? 'animate-spin' : ''} />
+          </button>
+        </div>
+
+        <section aria-label="Résumé des missions" className="mb-5 grid grid-cols-2 gap-3">
+          <div className="card flex items-center gap-3 p-3.5">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-forest-50 text-forest-700"><Truck size={19} /></span>
+            <span><span className="block font-display text-xl font-extrabold leading-tight">{active.length}</span><span className="text-xs text-muted">En cours</span></span>
+          </div>
+          <div className="card flex items-center gap-3 p-3.5">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-leaf-50 text-forest-700"><PackageCheck size={19} /></span>
+            <span><span className="block font-display text-xl font-extrabold leading-tight">{done.length}</span><span className="text-xs text-muted">Terminées</span></span>
+          </div>
+        </section>
+
+        <div className="rounded-2xl border border-forest-700/15 bg-gradient-to-br from-forest-900 to-forest-800 p-4 text-white shadow-sm">
+          <p className="flex items-center gap-2 text-sm font-bold"><Crosshair size={16} className="text-leaf-300" /> Partage GPS, à votre initiative</p>
           <p className="mt-1 text-xs leading-relaxed text-leaf-100/85">
             Le partage de position s'active mission par mission, uniquement avec votre accord.
             Les positions affichées aux superviseurs et clients sont les vôtres — aucune donnée simulée.
@@ -62,8 +99,8 @@ export default function DriverApp() {
 
         {error && <div className="mt-4"><ErrorBox message={error} onRetry={load} /></div>}
 
-        <h2 className="mb-3 mt-6 flex items-center gap-2 font-display text-lg font-bold"><Truck size={18} className="text-forest-700" /> Missions actives ({active.length})</h2>
-        {!deliveries ? <FullLoader label="Chargement des missions…" /> : active.length === 0 ? (
+        <h2 className="mb-3 mt-6 flex items-center gap-2 font-display text-lg font-bold"><Truck size={18} className="text-forest-700" /> Missions en cours</h2>
+        {!deliveries && !error ? <FullLoader label="Chargement des missions…" /> : !deliveries ? null : active.length === 0 ? (
           <EmptyState icon={<PackageCheck size={30} />} title="Aucune mission active" hint="Vous serez notifié dès qu'un transport vous sera affecté." />
         ) : (
           <div className="space-y-3">
