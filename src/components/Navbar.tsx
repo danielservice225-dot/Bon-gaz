@@ -7,12 +7,12 @@ import { cx } from '../lib/utils';
 import RoleAvatar, { roleLabel } from './RoleAvatar';
 
 const LINKS = [
-  { to: '/', label: 'Accueil', icon: Home },
+  { to: '/accueil', label: 'Accueil', icon: Home },
   { to: '/recherche', label: 'Trouver du gaz', icon: Search },
   { to: '/recherche?mode=depots', label: 'Nos dépôts', icon: MapPinned },
   { to: '/photo', label: 'Gaz par photo', icon: Camera },
   { to: '/suivi', label: 'Suivre ma commande', icon: PackageSearch },
-  { to: '/#comment', label: 'Comment ça marche', icon: CircleHelp },
+  { to: '/accueil#comment', label: 'Comment ça marche', icon: CircleHelp },
 ];
 
 /** Un lien est actif selon le chemin ET le paramètre ?mode=depots (sinon deux liens s'allument en même temps). */
@@ -21,8 +21,8 @@ function useIsActive() {
   return (to: string) => {
     const [path, rest = ''] = to.split('?');
     const [purePath, toHash] = path.split('#');
-    if (toHash) return pathname === '/' && hash === `#${toHash}`;
-    if (purePath === '/') return pathname === '/' && !hash;
+    if (toHash) return pathname === purePath && hash === `#${toHash}`;
+    if (purePath === '/accueil') return pathname === '/accueil' && !hash;
     if (rest) return pathname === purePath && search.includes(rest);
     if (purePath === '/recherche') return pathname === purePath && !search.includes('mode=depots');
     return pathname === purePath || pathname.startsWith(`${purePath}/`);
@@ -32,7 +32,7 @@ function useIsActive() {
 
 export function Logo() {
   return (
-    <Link to="/" aria-label="BON GAZ - Accueil" className="flex shrink-0 items-center">
+    <Link to="/accueil" aria-label="BON GAZ - Accueil" className="flex shrink-0 items-center">
       <img
         src={`${import.meta.env.BASE_URL}images/logo-noel.svg`}
         alt="BON GAZ, édition des fêtes"
@@ -70,7 +70,7 @@ export default function Navbar() {
 
   const logout = async () => {
     await signOut();
-    navigate('/');
+    navigate('/accueil');
   };
 
   const linkCls = (active: boolean) =>
