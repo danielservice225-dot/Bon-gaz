@@ -20,7 +20,7 @@ export default function Footer() {
             <li><Link to="/recherche?mode=depots" className="inline-block py-1.5 hover:text-white hover:underline">Nos dépôts</Link></li>
             <li><Link to="/photo" className="inline-block py-1.5 hover:text-white hover:underline">Recherche par photo</Link></li>
             <li><Link to="/suivi" className="inline-block py-1.5 hover:text-white hover:underline">Suivre une commande</Link></li>
-            <li><Link to="/#comment" className="inline-block py-1.5 hover:text-white hover:underline">Comment ça marche</Link></li>
+            <li><Link to="/accueil#comment" className="inline-block py-1.5 hover:text-white hover:underline">Comment ça marche</Link></li>
           </ul>
         </div>
         <div>
