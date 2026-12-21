@@ -1,0 +1,97 @@
+.gaz-intro {
+  --gaz-accent: #ff841f;
+  position: relative;
+  height: 260vh;
+  height: 260svh;
+  overflow: clip;
+  background: #030b18;
+  color: #fff;
+  font-family: Arial, Helvetica, sans-serif;
+  isolation: isolate;
+}
+.gaz-intro *, .gaz-intro *::before, .gaz-intro *::after { box-sizing: border-box; }
+.gaz-screen {
+  position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
+  background: radial-gradient(ellipse at 75% 50%, #073c65 0%, transparent 48%), linear-gradient(120deg,#020713,#07192d);
+}
+.gaz-light { position:absolute; width:55vw; height:55vw; top:50%; left:72%; transform:translate(-50%,-50%); background:radial-gradient(circle,rgba(0,193,255,.22),transparent 68%); pointer-events:none; }
+.gaz-particles { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+.gaz-particle { position:absolute; border-radius:50%; background:#69dfff; pointer-events:none; animation:gazParticle linear infinite; }
+.gaz-nav { position:absolute; top:0; left:0; width:100%; padding:28px 7%; display:flex; justify-content:space-between; align-items:center; z-index:10; }
+.gaz-logo { color:#fff; font-size:25px; font-weight:900; letter-spacing:-1.5px; text-decoration:none; }
+.gaz-logo span { color:var(--gaz-accent); }
+.gaz-nav-actions { display:flex; align-items:center; gap:22px; }
+.gaz-nav-login { color:#fff; font-size:14px; font-weight:700; text-decoration:none; }
+.gaz-nav-btn { display:inline-flex; align-items:center; gap:7px; border:1px solid rgba(255,255,255,.3); padding:12px 21px; border-radius:50px; text-decoration:none; color:#fff; font-size:13px; font-weight:700; transition:.25s; }
+.gaz-nav-btn:hover { background:#fff; color:#07192d; }
+.gaz-content { position:absolute; top:50%; left:7%; transform:translateY(-50%); width:53%; z-index:5; animation:gazEntrance 1.1s ease-out both; }
+.gaz-label { display:flex; align-items:center; gap:12px; font-size:10px; font-weight:700; letter-spacing:3.5px; text-transform:uppercase; color:#65ddff; margin-bottom:22px; }
+.gaz-label::before { content:""; width:32px; height:2px; background:#00c8ff; flex:none; }
+.gaz-content h1 { font-size:clamp(43px,6vw,104px); font-weight:900; line-height:.98; letter-spacing:-.06em; color:#fff; margin:0; text-transform:uppercase; }
+.gaz-content h1 span, .gaz-second h2 span { color:var(--gaz-accent); }
+.gaz-content p { color:#b1c8dd; font-size:17px; line-height:1.7; max-width:440px; margin:23px 0 28px; }
+.gaz-cta-row { display:flex; align-items:center; gap:20px; flex-wrap:wrap; }
+.gaz-button { display:inline-flex; align-items:center; gap:22px; padding:17px 25px; border-radius:50px; text-decoration:none; color:#101010; background:var(--gaz-accent); font-size:14px; font-weight:800; box-shadow:0 10px 40px rgba(255,132,31,.25); transition:transform .25s,box-shadow .25s; }
+.gaz-button:hover { transform:translateY(-4px); box-shadow:0 15px 50px rgba(255,132,31,.45); }
+.gaz-secondary-link { color:#d6e8f8; font-size:13px; font-weight:700; text-decoration:none; border-bottom:1px solid rgba(214,232,248,.45); padding:8px 0; }
+.gaz-product { position:absolute; left:72%; top:51%; width:min(35vw,48vh,510px); transform:translate(-50%,-50%); z-index:3; will-change:transform; pointer-events:none; }
+.gaz-floating { position:relative; animation:gazFloat 4s ease-in-out infinite; }
+.gaz-floating svg { display:block; width:100%; height:auto; filter:drop-shadow(0 30px 30px rgba(0,0,0,.5)); }
+.gaz-shadow { position:absolute; bottom:-3%; left:12%; width:76%; height:7%; background:rgba(0,0,0,.7); border-radius:50%; filter:blur(20px); z-index:-1; }
+.gaz-ring { position:absolute; width:130%; aspect-ratio:1; border-radius:50%; border:1px solid rgba(70,200,255,.2); top:50%; left:50%; transform:translate(-50%,-50%); z-index:-1; }
+.gaz-ring-2 { width:160%; border-style:dashed; border-color:rgba(70,200,255,.12); animation:gazRotate 45s linear infinite; }
+.gaz-ring-3 { width:105%; border-color:rgba(70,200,255,.3); }
+.gaz-second { position:absolute; top:50%; left:55%; width:39%; transform:translateY(-40%); opacity:0; z-index:5; pointer-events:none; }
+.gaz-second h2 { color:#fff; font-size:clamp(34px,4.5vw,80px); letter-spacing:-.05em; line-height:1.04; margin:0 0 25px; }
+.gaz-feature { display:flex; gap:15px; align-items:center; padding:17px 0; border-bottom:1px solid rgba(255,255,255,.15); font-size:16px; color:#d3e7f7; }
+.gaz-feature b { color:#65ddff; font-size:12px; letter-spacing:2px; margin-right:2px; }
+.gaz-feature svg { color:#65ddff; flex:none; }
+.gaz-second-button { margin-top:24px; pointer-events:auto; }
+.gaz-scroll { position:absolute; bottom:27px; left:7%; display:flex; align-items:center; gap:13px; font-size:9px; letter-spacing:2.5px; color:#a9bdd1; text-transform:uppercase; z-index:8; }
+.gaz-mouse { width:22px; height:34px; border:1px solid #7999b5; border-radius:18px; display:flex; justify-content:center; padding-top:7px; }
+.gaz-mouse::before { content:""; width:3px; height:7px; background:#fff; border-radius:5px; animation:gazScroll 1.7s infinite; }
+.gaz-progress { position:absolute; bottom:0; left:0; width:100%; height:3px; background:rgba(255,255,255,.08); z-index:10; }
+.gaz-progress-bar { height:100%; width:100%; transform:scaleX(0); transform-origin:left; background:linear-gradient(90deg,#00c8ff,#ff841f); }
+@keyframes gazFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-17px)} }
+@keyframes gazRotate { from{transform:translate(-50%,-50%) rotate(0)} to{transform:translate(-50%,-50%) rotate(360deg)} }
+@keyframes gazScroll { 0%{transform:translateY(0);opacity:1} 100%{transform:translateY(13px);opacity:0} }
+@keyframes gazEntrance { from{opacity:0;filter:blur(8px)} to{opacity:1;filter:blur(0)} }
+@keyframes gazParticle { 0%{transform:translateY(0);opacity:0} 30%{opacity:.5} 100%{transform:translateY(-160px);opacity:0} }
+@media(max-width:768px) {
+  .gaz-intro { height:250svh; }
+  .gaz-nav { padding:18px 6%; }
+  .gaz-logo { font-size:20px; }
+  .gaz-nav-actions { gap:12px; }
+  .gaz-nav-login { font-size:12px; }
+  .gaz-nav-btn { font-size:11px; padding:10px 13px; }
+  .gaz-content { top:13%; left:6%; width:88%; transform:none; text-align:center; }
+  .gaz-content h1 { font-size:clamp(31px,8.5vw,54px); }
+  .gaz-label { justify-content:center; font-size:9px; letter-spacing:2px; margin-bottom:12px; }
+  .gaz-content p { font-size:13px; margin:13px auto 17px; line-height:1.5; max-width:390px; }
+  .gaz-cta-row { justify-content:center; gap:12px; }
+  .gaz-button { padding:13px 18px; font-size:12px; gap:12px; }
+  .gaz-secondary-link { font-size:12px; }
+  .gaz-product { left:50%; top:72%; width:min(52vw,30svh); }
+  .gaz-light { left:50%; top:68%; width:100vw; height:100vw; }
+  .gaz-second { top:14%; width:88%; left:6%; text-align:center; }
+  .gaz-second h2 { font-size:34px; margin-bottom:13px; }
+  .gaz-feature { justify-content:center; gap:11px; font-size:13px; padding:11px 0; }
+  .gaz-second-button { margin-top:18px; }
+  .gaz-scroll { bottom:14px; left:6%; font-size:8px; letter-spacing:1.7px; }
+}
+@media(max-width:380px) {
+  .gaz-nav { padding-inline:4%; }
+  .gaz-logo { font-size:18px; }
+  .gaz-nav-actions { gap:8px; }
+  .gaz-nav-btn { padding:9px 10px; }
+  .gaz-content { top:14%; }
+  .gaz-content h1 { font-size:31px; }
+  .gaz-product { top:74%; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .gaz-intro { height:100svh; }
+  .gaz-intro *, .gaz-intro *::before, .gaz-intro *::after { animation:none!important; transition:none!important; }
+  .gaz-content { animation:none; }
+  .gaz-product { transform:translate(-50%,-50%); }
+  .gaz-second { display:none; }
+}
