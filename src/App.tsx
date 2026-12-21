@@ -6,6 +6,7 @@ import RoleRoute from './components/RoleRoute';
 import DashboardShell from './components/DashboardShell';
 
 import Home from './pages/Home';
+import GazIntro from './pages/GazIntro';
 import Search from './pages/Search';
 import DepotDetail from './pages/DepotDetail';
 import ProductDetail from './pages/ProductDetail';
@@ -83,8 +84,9 @@ export default function App() {
       <ScrollTop />
       <Routes>
         {/* ===== Espace public & client ===== */}
+        <Route path="/" element={<GazIntro />} />
         <Route element={<Layout />}>
-          <Route path="/" element={<Home />} />
+          <Route path="/accueil" element={<Home />} />
           <Route path="/recherche" element={<Search />} />
           <Route path="/depots" element={<Search defaultTab="depots" />} />
           <Route path="/depot/:id" element={<DepotDetail />} />
