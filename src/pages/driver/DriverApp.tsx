@@ -45,12 +45,12 @@ export default function DriverApp() {
   return (
     <div className="mx-auto min-h-screen max-w-xl bg-mist pb-16">
       <header className="sticky top-0 z-40 border-b border-white/10 bg-forest-950 px-4 py-3.5 text-white shadow-lg shadow-forest-950/10">
-        <div className="flex items-center justify-between">
-          <Link to="/chauffeur" className="flex items-center gap-2">
-            <img src={`${import.meta.env.BASE_URL}images/logo-noel.svg`} alt="BON GAZ, édition des fêtes" className="h-10 w-36 rounded-md bg-white object-contain px-2 py-1" />
-            <span>
-              <span className="block font-display text-sm font-extrabold">BON GAZ Chauffeur</span>
-              <span className="block text-[10px] text-leaf-300">{profile?.full_name}</span>
+        <div className="flex min-w-0 items-center justify-between gap-2">
+          <Link to="/chauffeur" className="flex min-w-0 items-center gap-2">
+            <img src={`${import.meta.env.BASE_URL}images/logo-noel.svg`} alt="BON GAZ, édition des fêtes" className="h-10 w-36 max-w-[38vw] shrink-0 rounded-md bg-white object-contain px-2 py-1" />
+            <span className="min-w-0">
+              <span className="block truncate font-display text-sm font-extrabold">BON GAZ Chauffeur</span>
+              <span className="block truncate text-[10px] text-leaf-300">{profile?.full_name}</span>
             </span>
           </Link>
           <div className="flex items-center gap-3">
