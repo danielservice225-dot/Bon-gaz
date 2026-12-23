@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Plus, Trash2, Save, Boxes, Search } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Plus, Trash2, Save, Boxes, Search, Camera, UploadCloud, X } from 'lucide-react';
 import { api } from '../../lib/api';
 import type { Depot, Offer, Product } from '../../lib/types';
 import { formatXOF, timeAgo, photoFor, cx } from '../../lib/utils';
@@ -21,6 +21,9 @@ export default function DepotStock() {
   const [q, setQ] = useState('');
   const [form, setForm] = useState({ product_id: '', price: '', stock: '', delivery_available: true });
   const [newProduct, setNewProduct] = useState({ brand: '', capacity_kg: '', color: 'rouge', description: '', image_url: '' });
+  const [photoUploading, setPhotoUploading] = useState(false);
+  const importPhotoRef = useRef<HTMLInputElement>(null);
+  const cameraPhotoRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
   const load = async () => {
@@ -92,6 +95,37 @@ export default function DepotStock() {
       load();
     } catch (err) {
       toast((err as Error).message, 'error');
+    }
+  };
+
+  const uploadProductPhoto = async (file?: File) => {
+    if (!file) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      toast('Format non autorisé. Utilisez JPG, PNG ou WEBP.', 'error');
+      return;
+    }
+    if (file.size > 4 * 1024 * 1024) {
+      toast('La photo ne doit pas dépasser 4 Mo.', 'error');
+      return;
+    }
+    setPhotoUploading(true);
+    try {
+      const base64 = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(',')[1] || '');
+        reader.onerror = () => reject(new Error('Lecture de la photo impossible.'));
+        reader.readAsDataURL(file);
+      });
+      const result = await api<{ url: string }>('/upload', {
+        method: 'POST',
+        body: { fileName: file.name || 'photo-produit.jpg', fileBase64: base64, contentType: file.type },
+      });
+      setNewProduct((p) => ({ ...p, image_url: result.url }));
+      toast('Photo du produit enregistrée', 'success');
+    } catch (err) {
+      toast((err as Error).message, 'error');
+    } finally {
+      setPhotoUploading(false);
     }
   };
 
@@ -224,7 +258,36 @@ export default function DepotStock() {
                 </SelectInput>
               </div>
               <TextArea label="Description (facultatif)" value={newProduct.description} onChange={(e) => setNewProduct((p) => ({ ...p, description: e.target.value }))} placeholder="Détails utiles pour identifier la bouteille…" />
-              <TextInput label="URL de la photo (facultatif)" value={newProduct.image_url} onChange={(e) => setNewProduct((p) => ({ ...p, image_url: e.target.value }))} placeholder="https://…" />
+              <div>
+                <span className="label">Photo du produit (facultatif)</span>
+                <div className="rounded-xl border border-dashed border-forest-200 bg-forest-50/40 p-3">
+                  <div className="flex flex-wrap items-center gap-3">
+                    {newProduct.image_url ? (
+                      <div className="relative">
+                        <img src={newProduct.image_url} alt="Aperçu du produit" className="h-20 w-20 rounded-lg border border-line bg-white object-contain p-1" />
+                        <button type="button" onClick={() => setNewProduct((p) => ({ ...p, image_url: '' }))} className="absolute -right-2 -top-2 rounded-full bg-white p-1 text-muted shadow" aria-label="Supprimer la photo">
+                          <X size={14} />
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="flex h-20 w-20 items-center justify-center rounded-lg bg-white text-forest-700">
+                        <Camera size={25} />
+                      </div>
+                    )}
+                    <div className="flex flex-1 flex-wrap gap-2">
+                      <button type="button" className="btn btn-primary btn-sm" disabled={photoUploading} onClick={() => importPhotoRef.current?.click()}>
+                        <UploadCloud size={15} /> Importer
+                      </button>
+                      <button type="button" className="btn btn-ghost btn-sm" disabled={photoUploading} onClick={() => cameraPhotoRef.current?.click()}>
+                        <Camera size={15} /> Appareil photo
+                      </button>
+                    </div>
+                  </div>
+                  <input ref={importPhotoRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => { void uploadProductPhoto(e.target.files?.[0]); e.currentTarget.value = ''; }} />
+                  <input ref={cameraPhotoRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { void uploadProductPhoto(e.target.files?.[0]); e.currentTarget.value = ''; }} />
+                  <p className="mt-2 text-center text-xs text-muted">{photoUploading ? 'Envoi de la photo…' : 'Choisissez une photo ou prenez-en une en temps réel · JPG, PNG ou WEBP · 4 Mo max.'}</p>
+                </div>
+              </div>
             </>
           )}
           <div className="grid grid-cols-2 gap-3">
