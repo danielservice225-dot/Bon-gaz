@@ -156,7 +156,6 @@ export default function DepotOrders() {
       </div>
 
       <Modal open={!!detail} onClose={() => setDetail(null)} title={`Commande ${detail?.ref || ''}`} wide>
-        {detail?.delivery && !drivers.length && !detail.delivery.driver_id && <button className="sr-only" onClick={loadDrivers}>Charger les livreurs</button>}
         {detail && (
           <div className="space-y-4 text-sm">
             <div className="grid gap-3 sm:grid-cols-2">
