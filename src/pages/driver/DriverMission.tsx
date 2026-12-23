@@ -225,6 +225,22 @@ export default function DriverMission() {
           </div>
         </div>
 
+        {delivery.type === 'commande_client' && (
+          <div className="mt-3">
+            <a
+              className="btn btn-primary w-full"
+              href={delivery.dest_lat != null && delivery.dest_lng != null
+                ? `https://www.google.com/maps/dir/?api=1&destination=${delivery.dest_lat},${delivery.dest_lng}`
+                : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent([delivery.order?.delivery_address, delivery.order?.quartier, delivery.order?.commune, delivery.order?.city].filter(Boolean).join(', ') || delivery.dest_name)}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <Navigation size={16} /> Lancer l’itinéraire vers le client
+            </a>
+            <p className="mt-1 text-center text-xs text-muted">{delivery.dest_lat != null && delivery.dest_lng != null ? 'Navigation vers les coordonnées GPS exactes du client.' : 'Navigation basée sur l’adresse fournie par le client.'}</p>
+          </div>
+        )}
+
         {/* Infos mission */}
         <div className="card mt-4 p-4">
           <div className="flex items-start justify-between gap-3">
