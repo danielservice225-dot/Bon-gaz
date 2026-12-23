@@ -23,7 +23,8 @@ function isValidDeviceFix(lat: number, lng: number, accuracy: number, timestamp:
 }
 
 const NEXT_LABEL: Record<string, string> = {
-  planifiee: 'Confirmer le chargement',
+  planifiee: 'Accepter la mission',
+  acceptee: 'Confirmer le chargement',
   chargement: 'Départ du dépôt',
   depart: 'Démarrer le transport',
   transport: "Confirmer l'arrivée",
