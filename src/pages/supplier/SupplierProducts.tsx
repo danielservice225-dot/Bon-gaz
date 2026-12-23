@@ -4,6 +4,7 @@ import { api } from '../../lib/api';
 import type { Product, Supplier } from '../../lib/types';
 import { photoFor, cx } from '../../lib/utils';
 import Modal from '../../components/Modal';
+import ProductCamera from '../../components/ProductCamera';
 import { TextInput, SelectInput, TextArea } from '../../components/Field';
 import { FullLoader, ErrorBox, TableSkeleton, EmptyState } from '../../components/Feedback';
 import { useToast } from '../../contexts/ToastContext';
@@ -21,7 +22,7 @@ export default function SupplierProducts() {
   const [saving, setSaving] = useState(false);
   const [photoUploading, setPhotoUploading] = useState(false);
   const importPhotoRef = useRef<HTMLInputElement>(null);
-  const cameraPhotoRef = useRef<HTMLInputElement>(null);
+  const [cameraOpen, setCameraOpen] = useState(false);
   const { toast } = useToast();
 
   const load = async () => {
@@ -156,6 +157,7 @@ export default function SupplierProducts() {
         )}
       </div>
 
+      <ProductCamera open={cameraOpen} onClose={() => setCameraOpen(false)} onCapture={(file) => { setCameraOpen(false); void uploadImage(file); }} />
       <Modal open={modal.open} onClose={() => setModal({ open: false })} title={modal.edit ? 'Modifier le produit' : 'Nouveau produit'}>
         <div className="space-y-4">
           <TextInput label="Marque" required value={form.brand} onChange={(e) => setForm((f) => ({ ...f, brand: e.target.value }))} placeholder="Marque du produit" />
@@ -180,11 +182,10 @@ export default function SupplierProducts() {
                 )}
                 <div className="flex flex-1 flex-wrap gap-2">
                   <button type="button" className="btn btn-primary btn-sm" disabled={photoUploading} onClick={() => importPhotoRef.current?.click()}><UploadCloud size={15} /> Importer</button>
-                  <button type="button" className="btn btn-ghost btn-sm" disabled={photoUploading} onClick={() => cameraPhotoRef.current?.click()}><Camera size={15} /> Appareil photo</button>
+                  <button type="button" className="btn btn-ghost btn-sm" disabled={photoUploading} onClick={() => setCameraOpen(true)}><Camera size={15} /> Appareil photo</button>
                 </div>
               </div>
               <input ref={importPhotoRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => { void uploadImage(e.target.files?.[0]); e.currentTarget.value = ''; }} />
-              <input ref={cameraPhotoRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { void uploadImage(e.target.files?.[0]); e.currentTarget.value = ''; }} />
               <p className="mt-2 text-center text-xs text-muted">{photoUploading ? 'Envoi de la photo…' : 'Importez une photo ou prenez-la en temps réel · JPG, PNG ou WEBP · 4 Mo max.'}</p>
             </div>
             {!form.image_url && <p className="mt-1 text-xs text-muted">Par défaut : visuel selon capacité/couleur.</p>}
