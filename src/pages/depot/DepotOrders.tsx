@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Check, X, PackageSearch, Truck, ArrowRight } from 'lucide-react';
+import { Check, X, PackageSearch, Truck, ArrowRight, UserRound, MapPin } from 'lucide-react';
 import { api } from '../../lib/api';
 import type { Order } from '../../lib/types';
 import { formatXOF, dateFr, PAYMENT_METHOD_LABEL, cx } from '../../lib/utils';
@@ -22,6 +22,10 @@ export default function DepotOrders() {
   const [detail, setDetail] = useState<Order | null>(null);
   const [cancelTarget, setCancelTarget] = useState<Order | null>(null);
   const [filter, setFilter] = useState('tous');
+  const [drivers, setDrivers] = useState<{ id: string; full_name: string; phone: string | null }[]>([]);
+  const [selectedDriver, setSelectedDriver] = useState('');
+  const [assigning, setAssigning] = useState(false);
+  const [loadingDrivers, setLoadingDrivers] = useState(false);
   const { toast } = useToast();
 
   const load = async () => {
@@ -54,6 +58,29 @@ export default function DepotOrders() {
     } finally {
       setBusy(null);
     }
+  };
+
+  const loadDrivers = async () => {
+    setLoadingDrivers(true);
+    try {
+      const list = await api<{ id: string; full_name: string; phone: string | null }[]>('/deliveries?available_drivers=1');
+      setDrivers(list || []);
+      setSelectedDriver(list?.[0]?.id || '');
+      if (!list?.length) toast('Aucun livreur disponible actuellement.', 'info');
+    } catch (e) { toast((e as Error).message, 'error'); }
+    finally { setLoadingDrivers(false); }
+  };
+
+  const assignDriver = async () => {
+    if (!detail?.delivery || !selectedDriver) return;
+    setAssigning(true);
+    try {
+      await api('/deliveries', { method: 'PATCH', body: { id: detail.delivery.id, action: 'assign', driver_id: selectedDriver } });
+      toast('Mission envoyée au livreur. Il recevra une notification.', 'success');
+      setDetail(null);
+      await load();
+    } catch (e) { toast((e as Error).message, 'error'); }
+    finally { setAssigning(false); }
   };
 
   const filtered = (orders || []).filter((o) => filter === 'tous' || o.status === filter);
@@ -129,6 +156,7 @@ export default function DepotOrders() {
       </div>
 
       <Modal open={!!detail} onClose={() => setDetail(null)} title={`Commande ${detail?.ref || ''}`} wide>
+        {detail?.delivery && !drivers.length && !detail.delivery.driver_id && <button className="sr-only" onClick={loadDrivers}>Charger les livreurs</button>}
         {detail && (
           <div className="space-y-4 text-sm">
             <div className="grid gap-3 sm:grid-cols-2">
@@ -161,6 +189,26 @@ export default function DepotOrders() {
                 <tr><td colSpan={3} className="text-right font-bold">Total</td><td className="font-display font-extrabold text-forest-700">{formatXOF(detail.total)}</td></tr>
               </tbody>
             </table>
+            {detail.delivery_type === 'domicile' && detail.delivery && detail.status === 'en_livraison' && (
+              <div className="rounded-xl border border-line p-3">
+                <p className="flex items-center gap-2 font-semibold"><UserRound size={16} /> Affecter un livreur BON GAZ</p>
+                {detail.delivery.driver ? (
+                  <p className="mt-2 text-sm text-forest-700">Livreur : {detail.delivery.driver.full_name}</p>
+                ) : (
+                  <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+                    <select className="input min-w-0 flex-1" value={selectedDriver} onChange={(e) => setSelectedDriver(e.target.value)} disabled={loadingDrivers || drivers.length === 0}>
+                      {drivers.length === 0 && <option value="">Aucun livreur disponible</option>}
+                      {drivers.map((d) => <option key={d.id} value={d.id}>{d.full_name}{d.phone ? ` · ${d.phone}` : ''}</option>)}
+                    </select>
+                    <button className="btn btn-primary" onClick={assignDriver} disabled={assigning || loadingDrivers || !selectedDriver}>{assigning ? 'Envoi…' : 'Envoyer la mission'}</button>
+                    <button className="btn btn-ghost" onClick={loadDrivers} disabled={loadingDrivers}>Actualiser</button>
+                  </div>
+                )}
+                {detail.delivery.dest_lat != null && detail.delivery.dest_lng != null
+                  ? <p className="mt-2 flex items-center gap-1 text-xs text-forest-700"><MapPin size={13} /> Position GPS exacte enregistrée pour le livreur.</p>
+                  : <p className="mt-2 text-xs text-muted">Le livreur utilisera l’adresse saisie par le client (position GPS non fournie).</p>}
+              </div>
+            )}
             <div className="flex justify-end gap-2">
               {(NEXT_ACTIONS[detail.status] || []).map((a) => (
                 <button key={a.status} onClick={() => update(detail, a.status)} disabled={busy === detail.id} className="btn btn-primary btn-sm">{a.label} <ArrowRight size={14} /></button>
