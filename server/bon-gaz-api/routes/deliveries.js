@@ -11,6 +11,18 @@ export default async function handler(req, res) {
       if (!ctx) return bad(res, 'Authentification requise.', 401);
       const role = ctx.profile.role;
 
+      if (req.query.available_drivers === '1') {
+        if (role !== 'depot' && role !== 'admin') return bad(res, 'Accès refusé.', 403);
+        const { data: drivers, error } = await supabase
+          .from('profiles').select('id, full_name, phone')
+          .eq('role', 'chauffeur').eq('is_active', true).order('full_name');
+        if (error) throw error;
+        const { data: busy } = await supabase.from('deliveries').select('driver_id')
+          .not('driver_id', 'is', null).neq('status', 'reception_confirmee');
+        const busyIds = new Set((busy || []).map((d) => d.driver_id));
+        return res.status(200).json((drivers || []).filter((d) => !busyIds.has(d.id)));
+      }
+
       if (req.query.order_id) {
         const orderId = Number(req.query.order_id);
         const { data: order } = await supabase.from('orders').select('*').eq('id', orderId).maybeSingle();
@@ -102,7 +114,6 @@ export default async function handler(req, res) {
           if (!driver || driver.role !== 'chauffeur' || !driver.is_active) return bad(res, 'Chauffeur invalide ou inactif.', 400);
           if (allowedSupplierId && driver.supplier_id !== allowedSupplierId) return bad(res, 'Ce chauffeur n’appartient pas à votre entreprise.', 403);
           if (truck && driver.supplier_id !== truck.supplier_id) return bad(res, 'Le chauffeur et le camion doivent appartenir à la même entreprise.', 400);
-          if (role === 'depot' && !driver.supplier_id) return bad(res, 'Ce chauffeur doit être rattaché à une entreprise de transport.', 400);
         }
         const upd = {};
         if (b.truck_id !== undefined) upd.truck_id = b.truck_id ? Number(b.truck_id) : null;
@@ -113,7 +124,7 @@ export default async function handler(req, res) {
           await notifyUser({
             userId: b.driver_id,
             title: 'Nouvelle mission de livraison',
-            body: `${delivery.origin_name} → ${delivery.dest_name} · ${delivery.cargo || ''}`,
+            body: `${delivery.origin_name} → ${delivery.dest_name} · ${delivery.cargo || ''}${delivery.dest_lat != null && delivery.dest_lng != null ? ' · Position GPS disponible' : ' · Adresse : ' + delivery.dest_name}`,
             link: `/chauffeur/mission/${delivery.id}`, type: 'mission',
           });
         }
