@@ -119,7 +119,7 @@ export default function DepotOrders() {
                 {filtered.map((o) => (
                   <tr key={o.id}>
                     <td>
-                      <button onClick={() => setDetail(o)} className="font-semibold text-forest-700 hover:underline">{o.ref}</button>
+                      <button onClick={() => { setDetail(o); if (o.delivery && !o.delivery.driver_id) void loadDrivers(); }} className="font-semibold text-forest-700 hover:underline">{o.ref}</button>
                     </td>
                     <td className="text-muted">{dateFr(o.created_at)}</td>
                     <td>
