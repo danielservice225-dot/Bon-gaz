@@ -13,7 +13,7 @@ const SLIDES = [
     description: 'Trouvez les dépôts près de vous, comparez les prix et commandez votre bouteille de gaz en quelques instants.',
   },
   {
-    image: 'https://static.wixstatic.com/media/ccfcc8_50214165915a410e86e541610eb148c9~mv2.jpg/v1/fill/w_1200,h_850,al_c,q_85/ccfcc8_50214165915a410e86e541610eb148c9~mv2.jpg',
+    image: 'https://static.wixstatic.com/media/ccfcc8_50214165915a410e86e541610eb148c9~mv2.jpg/v1/fill/w_560%2Ch_400%2Cal_c%2Cq_80%2Cusm_0.66_1.00_0.01%2Cenc_avif%2Cquality_auto/ccfcc8_50214165915a410e86e541610eb148c9~mv2.jpg',
     alt: 'Équipe de livraison chargeant des bouteilles de gaz sur un camion',
     eyebrow: 'Des dépôts à portée de main',
     title: 'Trouvez votre dépôt.',
