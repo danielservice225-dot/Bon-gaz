@@ -1,6 +1,6 @@
 import supabase, { cors, getAuth, getMyDepot, getMySupplier, bad, notifyUser } from './helpers.js';
 
-const STEP_ORDER = ['planifiee', 'chargement', 'depart', 'transport', 'arrivee', 'dechargement', 'reception_confirmee'];
+const STEP_ORDER = ['planifiee', 'acceptee', 'chargement', 'depart', 'transport', 'arrivee', 'dechargement', 'reception_confirmee'];
 
 export default async function handler(req, res) {
   if (cors(req, res)) return;
@@ -178,6 +178,13 @@ export default async function handler(req, res) {
 
       // Synchronisation des entités liées + notifications
       if (delivery.type === 'commande_client' && delivery.order_id) {
+        if (newStatus === 'acceptee') {
+          const { data: ord } = await supabase.from('orders').select('ref, depot_id').eq('id', delivery.order_id).maybeSingle();
+          if (ord?.depot_id) {
+            const { data: dep } = await supabase.from('depots').select('owner_email').eq('id', ord.depot_id).maybeSingle();
+            await notifyUser({ email: dep?.owner_email, title: 'Mission acceptée', body: `Le livreur a accepté la livraison de la commande ${ord.ref}.`, link: '/depot/commandes', type: 'order' });
+          }
+        }
         if (newStatus === 'transport') {
           await supabase.from('orders').update({ status: 'en_livraison', updated_at: new Date().toISOString() }).eq('id', delivery.order_id);
         }
