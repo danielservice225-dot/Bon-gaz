@@ -187,10 +187,10 @@ export default function DriverMission() {
   return (
     <div className="mx-auto min-h-screen max-w-xl bg-mist pb-24">
       <header className="sticky top-0 z-40 bg-forest-950 px-4 py-3 text-white">
-        <div className="flex items-center justify-between">
-          <Link to="/chauffeur" className="flex items-center gap-1 text-sm font-semibold text-leaf-200"><ChevronLeft size={18} /> Missions</Link>
-          <p className="font-display text-sm font-extrabold">{delivery.ref}</p>
-          <StatusBadge status={delivery.status} kind="delivery" />
+        <div className="flex min-w-0 items-center justify-between gap-2">
+          <Link to="/chauffeur" className="flex shrink-0 items-center gap-1 text-sm font-semibold text-leaf-200"><ChevronLeft size={18} /> Missions</Link>
+          <p className="min-w-0 truncate text-center font-display text-sm font-extrabold">{delivery.ref}</p>
+          <span className="shrink-0"><StatusBadge status={delivery.status} kind="delivery" /></span>
         </div>
       </header>
 
@@ -201,8 +201,8 @@ export default function DriverMission() {
             height={260}
             fitOnLoad={false}
             markers={[
-              ...(delivery.origin_lat && delivery.origin_lng ? [{ lat: delivery.origin_lat, lng: delivery.origin_lng, color: '#0B5D3B', label: `Départ : ${delivery.origin_name}` }] : []),
-              ...(delivery.dest_lat && delivery.dest_lng ? [{ lat: delivery.dest_lat, lng: delivery.dest_lng, color: '#E9720F', label: `Arrivée : ${delivery.dest_name}` }] : []),
+              ...(delivery.origin_lat != null && delivery.origin_lng != null ? [{ lat: delivery.origin_lat, lng: delivery.origin_lng, color: '#0B5D3B', label: `Départ : ${delivery.origin_name}` }] : []),
+              ...(delivery.dest_lat != null && delivery.dest_lng != null ? [{ lat: delivery.dest_lat, lng: delivery.dest_lng, color: '#E9720F', label: `Arrivée : ${delivery.dest_name}` }] : []),
               ...(currentPos ? [{ lat: currentPos.lat, lng: currentPos.lng, color: '#2C6FB5', label: `Ma position GPS · ±${Math.round(currentPos.accuracy)} m` }] : []),
             ]}
             route={gps.map((g) => ({ lat: g.lat, lng: g.lng }))}
