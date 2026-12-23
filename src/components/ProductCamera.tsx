@@ -121,14 +121,14 @@ export default function ProductCamera({ open, onClose, onCapture }: ProductCamer
     <Modal open={open} onClose={onClose} title="Prendre une photo" wide>
       <div className="space-y-4">
         <p className="text-sm text-muted">Cadrez la bouteille avec la caméra de votre appareil, puis prenez la photo.</p>
-        {capturedUrl ? (
-          <img src={capturedUrl} alt="Aperçu de la photo prise" className="max-h-[55vh] w-full rounded-xl bg-ink object-contain" />
-        ) : (
-          <div className="relative overflow-hidden rounded-xl bg-ink">
-            <video ref={videoRef} autoPlay muted playsInline className="aspect-video max-h-[55vh] w-full object-contain" />
-            {!ready && !error && <div className="absolute inset-0 flex items-center justify-center text-sm text-white">Ouverture de la caméra…</div>}
-          </div>
-        )}
+        <div className="relative overflow-hidden rounded-xl bg-ink">
+          <video ref={videoRef} autoPlay muted playsInline className={capturedUrl ? 'hidden' : 'aspect-video max-h-[55vh] w-full object-contain'} />
+          {capturedUrl ? (
+            <img src={capturedUrl} alt="Aperçu de la photo prise" className="max-h-[55vh] w-full rounded-xl object-contain" />
+          ) : (
+            !ready && !error && <div className="absolute inset-0 flex items-center justify-center text-sm text-white">Ouverture de la caméra…</div>
+          )}
+        </div>
         {error && <p role="alert" className="rounded-lg bg-flame-50 p-3 text-sm text-flame-800">{error}</p>}
         <div className="flex flex-wrap justify-end gap-2">
           {capturedUrl ? (
