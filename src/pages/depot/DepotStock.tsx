@@ -164,12 +164,12 @@ export default function DepotStock() {
           <h1 className="font-display text-2xl font-extrabold">Catalogue & stocks</h1>
           <p className="mt-1 text-sm text-muted">{depot?.name} — {offers.length} référence(s). Vous gérez ici vos prix de vente, votre stock et la livraison.</p>
         </div>
-        <div className="flex gap-2">
-          <div className="relative">
-            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-            <input className="input w-52 py-2 pl-9 text-sm" placeholder="Rechercher…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <div className="flex w-full min-w-0 flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+          <div className="relative w-full min-w-0 sm:w-64">
+            <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+            <input className="input w-full py-2 pl-9 text-sm" aria-label="Rechercher dans le catalogue" placeholder="Rechercher…" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
-          <button onClick={() => { setAddMode(catalog.length ? 'existing' : 'new'); setAddOpen(true); }} className="btn btn-primary btn-sm"><Plus size={15} /> Ajouter un produit</button>
+          <button onClick={() => { setAddMode(catalog.length ? 'existing' : 'new'); setAddOpen(true); }} className="btn btn-primary btn-sm w-full shrink-0 sm:w-auto"><Plus size={15} /> Ajouter un produit</button>
         </div>
       </div>
 
@@ -183,7 +183,7 @@ export default function DepotStock() {
       {filtered.length === 0 ? (
         <div className="mt-6"><EmptyState icon={<Boxes size={32} />} title={offers.length ? 'Aucun résultat' : 'Aucun gaz dans votre catalogue'} hint={catalog.length === 0 ? 'Attendez qu’un fournisseur ou BON GAZ publie une référence de bouteille. Aucun prix n’est inventé : chaque dépôt fixe son propre tarif.' : 'Choisissez une référence existante, puis indiquez votre prix et votre stock.'} action={catalog.length > 0 ? <button className="btn btn-primary btn-sm" onClick={() => setAddOpen(true)}><Plus size={15} /> Ajouter un produit</button> : undefined} /></div>
       ) : (
-        <div className="card mt-5 overflow-hidden">
+        <div className="card mt-5 min-w-0 overflow-hidden">
           <div className="overflow-x-auto scroll-thin">
             <table className="table-bon">
               <thead><tr><th>Produit</th><th>Prix (FCFA)</th><th>Stock</th><th>Livraison</th><th>Maj</th><th className="text-right">Actions</th></tr></thead>
