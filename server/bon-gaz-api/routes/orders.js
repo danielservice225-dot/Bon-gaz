@@ -283,6 +283,10 @@ async function enrichOrders(orders) {
     supabase.from('profiles').select('id, full_name, phone, email').in('id', clientIds),
     supabase.from('deliveries').select('*').in('order_id', ids),
   ]);
+  const driverIds = [...new Set((deliveriesRes.data || []).map((d) => d.driver_id).filter(Boolean))];
+  const { data: drivers } = driverIds.length
+    ? await supabase.from('profiles').select('id, full_name, phone').in('id', driverIds)
+    : { data: [] };
   // Jointure manuelle produits (les embeds PostgREST exigent des clés étrangères)
   const productIds = [...new Set((itemsRes.data || []).map((i) => i.product_id))];
   const { data: prods } = productIds.length
@@ -291,7 +295,7 @@ async function enrichOrders(orders) {
   const prodMap = Object.fromEntries((prods || []).map((p) => [p.id, p]));
   const depotMap = Object.fromEntries((depotsRes.data || []).map((d) => [d.id, d]));
   const clientMap = Object.fromEntries((clientsRes.data || []).map((c) => [c.id, c]));
-  const deliveryMap = Object.fromEntries((deliveriesRes.data || []).map((d) => [d.order_id, d]));
+  const deliveryMap = Object.fromEntries((deliveriesRes.data || []).map((d) => [d.order_id, { ...d, driver: (drivers || []).find((driver) => driver.id === d.driver_id) || null }]));
   return orders.map((o) => ({
     ...o,
     items: (itemsRes.data || []).filter((i) => i.order_id === o.id).map((i) => ({ ...i, products: prodMap[i.product_id] || null })),

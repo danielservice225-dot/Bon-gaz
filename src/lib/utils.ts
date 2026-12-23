@@ -57,7 +57,7 @@ export function initials(name: string | null | undefined): string {
 /* ---------- Statuts ---------- */
 
 export const ORDER_FLOW = ['en_attente', 'confirmee', 'en_preparation', 'prete', 'en_livraison', 'livree'] as const;
-export const DELIVERY_STEPS = ['planifiee', 'chargement', 'depart', 'transport', 'arrivee', 'dechargement', 'reception_confirmee'] as const;
+export const DELIVERY_STEPS = ['planifiee', 'acceptee', 'chargement', 'depart', 'transport', 'arrivee', 'dechargement', 'reception_confirmee'] as const;
 export const SUPPLY_STEPS = ['envoyee', 'acceptee', 'planifiee', 'en_transport', 'livree', 'recue'] as const;
 
 export const ORDER_STATUS_META: Record<string, { label: string; badge: string }> = {
@@ -71,7 +71,8 @@ export const ORDER_STATUS_META: Record<string, { label: string; badge: string }>
 };
 
 export const DELIVERY_STATUS_META: Record<string, { label: string; badge: string }> = {
-  planifiee: { label: 'Planifiée', badge: 'badge-gray' },
+  planifiee: { label: 'En attente d’acceptation', badge: 'badge-gray' },
+  acceptee: { label: 'Acceptée', badge: 'badge-green' },
   chargement: { label: 'Chargement', badge: 'badge-orange' },
   depart: { label: 'Départ', badge: 'badge-orange' },
   transport: { label: 'En transport', badge: 'badge-dark' },
