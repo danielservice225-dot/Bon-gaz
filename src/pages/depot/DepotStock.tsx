@@ -4,6 +4,7 @@ import { api } from '../../lib/api';
 import type { Depot, Offer, Product } from '../../lib/types';
 import { formatXOF, timeAgo, photoFor, cx } from '../../lib/utils';
 import Modal from '../../components/Modal';
+import ProductCamera from '../../components/ProductCamera';
 import { SelectInput, TextInput, TextArea } from '../../components/Field';
 import { FullLoader, ErrorBox, EmptyState } from '../../components/Feedback';
 import { useToast } from '../../contexts/ToastContext';
@@ -23,7 +24,7 @@ export default function DepotStock() {
   const [newProduct, setNewProduct] = useState({ brand: '', capacity_kg: '', color: 'rouge', description: '', image_url: '' });
   const [photoUploading, setPhotoUploading] = useState(false);
   const importPhotoRef = useRef<HTMLInputElement>(null);
-  const cameraPhotoRef = useRef<HTMLInputElement>(null);
+  const [cameraOpen, setCameraOpen] = useState(false);
   const { toast } = useToast();
 
   const load = async () => {
@@ -232,6 +233,7 @@ export default function DepotStock() {
         </div>
       )}
 
+      <ProductCamera open={cameraOpen} onClose={() => setCameraOpen(false)} onCapture={(file) => { setCameraOpen(false); void uploadProductPhoto(file); }} />
       <Modal open={addOpen} onClose={() => setAddOpen(false)} title="Ajouter un produit à votre dépôt">
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-2 rounded-lg bg-mist p-1">
@@ -278,13 +280,12 @@ export default function DepotStock() {
                       <button type="button" className="btn btn-primary btn-sm" disabled={photoUploading} onClick={() => importPhotoRef.current?.click()}>
                         <UploadCloud size={15} /> Importer
                       </button>
-                      <button type="button" className="btn btn-ghost btn-sm" disabled={photoUploading} onClick={() => cameraPhotoRef.current?.click()}>
+                      <button type="button" className="btn btn-ghost btn-sm" disabled={photoUploading} onClick={() => setCameraOpen(true)}>
                         <Camera size={15} /> Appareil photo
                       </button>
                     </div>
                   </div>
                   <input ref={importPhotoRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => { void uploadProductPhoto(e.target.files?.[0]); e.currentTarget.value = ''; }} />
-                  <input ref={cameraPhotoRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { void uploadProductPhoto(e.target.files?.[0]); e.currentTarget.value = ''; }} />
                   <p className="mt-2 text-center text-xs text-muted">{photoUploading ? 'Envoi de la photo…' : 'Choisissez une photo ou prenez-en une en temps réel · JPG, PNG ou WEBP · 4 Mo max.'}</p>
                 </div>
               </div>
