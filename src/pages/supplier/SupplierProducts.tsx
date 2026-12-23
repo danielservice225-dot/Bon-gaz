@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Plus, Pencil, Trash2, Camera } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Plus, Pencil, Trash2, Camera, UploadCloud, X } from 'lucide-react';
 import { api } from '../../lib/api';
 import type { Product, Supplier } from '../../lib/types';
 import { photoFor, cx } from '../../lib/utils';
@@ -19,6 +19,9 @@ export default function SupplierProducts() {
   const [modal, setModal] = useState<{ open: boolean; edit?: Product }>({ open: false });
   const [form, setForm] = useState({ brand: '', capacity_kg: '', color: 'rouge', description: '', image_url: '' });
   const [saving, setSaving] = useState(false);
+  const [photoUploading, setPhotoUploading] = useState(false);
+  const importPhotoRef = useRef<HTMLInputElement>(null);
+  const cameraPhotoRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
   const load = async () => {
@@ -36,16 +39,32 @@ export default function SupplierProducts() {
   const openCreate = () => { setForm({ brand: '', capacity_kg: '', color: 'rouge', description: '', image_url: '' }); setModal({ open: true }); };
   const openEdit = (p: Product) => { setForm({ brand: p.brand, capacity_kg: String(p.capacity_kg), color: p.color, description: p.description || '', image_url: p.image_url || '' }); setModal({ open: true, edit: p }); };
 
-  const uploadImage = async (file: File) => {
-    const base64 = await new Promise<string>((res, rej) => {
-      const fr = new FileReader();
-      fr.onload = () => res(String(fr.result).split(',')[1]);
-      fr.onerror = () => rej(new Error('Lecture impossible'));
-      fr.readAsDataURL(file);
-    });
-    const res = await api<{ url: string }>('/upload', { method: 'POST', body: { fileName: file.name, fileBase64: base64, contentType: file.type } });
-    setForm((f) => ({ ...f, image_url: res.url }));
-    toast('Image envoyée', 'success');
+  const uploadImage = async (file?: File) => {
+    if (!file) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      toast('Format non autorisé. Utilisez JPG, PNG ou WEBP.', 'error');
+      return;
+    }
+    if (file.size > 4 * 1024 * 1024) {
+      toast('La photo ne doit pas dépasser 4 Mo.', 'error');
+      return;
+    }
+    setPhotoUploading(true);
+    try {
+      const base64 = await new Promise<string>((res, rej) => {
+        const fr = new FileReader();
+        fr.onload = () => res(String(fr.result).split(',')[1] || '');
+        fr.onerror = () => rej(new Error('Lecture de la photo impossible.'));
+        fr.readAsDataURL(file);
+      });
+      const result = await api<{ url: string }>('/upload', { method: 'POST', body: { fileName: file.name || 'photo-produit.jpg', fileBase64: base64, contentType: file.type } });
+      setForm((f) => ({ ...f, image_url: result.url }));
+      toast('Photo du produit enregistrée', 'success');
+    } catch (e) {
+      toast((e as Error).message, 'error');
+    } finally {
+      setPhotoUploading(false);
+    }
   };
 
   const save = async () => {
@@ -148,15 +167,27 @@ export default function SupplierProducts() {
           </div>
           <TextArea label="Description" value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} placeholder="Usage, particularités…" />
           <div>
-            <span className="label">Photo du produit</span>
-            <div className="flex items-center gap-3">
-              {form.image_url ? <img src={form.image_url} alt="" className="h-16 w-16 rounded-lg bg-forest-50 object-contain p-1" /> : <span className="flex h-16 w-16 items-center justify-center rounded-lg bg-mist text-muted"><Camera size={20} /></span>}
-              <label className="btn btn-ghost btn-sm cursor-pointer">
-                Choisir une image
-                <input type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && uploadImage(e.target.files[0])} />
-              </label>
-              {!form.image_url && <span className="text-xs text-muted">Par défaut : visuel selon capacité/couleur</span>}
+            <span className="label">Photo du produit (facultatif)</span>
+            <div className="rounded-xl border border-dashed border-forest-200 bg-forest-50/40 p-3">
+              <div className="flex flex-wrap items-center gap-3">
+                {form.image_url ? (
+                  <div className="relative">
+                    <img src={form.image_url} alt="Aperçu du produit" className="h-20 w-20 rounded-lg border border-forest-200 bg-white object-contain p-1" />
+                    <button type="button" onClick={() => setForm((f) => ({ ...f, image_url: '' }))} className="absolute -right-2 -top-2 rounded-full bg-white p-1 text-muted shadow" aria-label="Supprimer la photo"><X size={14} /></button>
+                  </div>
+                ) : (
+                  <div className="flex h-20 w-20 items-center justify-center rounded-lg bg-white text-forest-700"><Camera size={25} /></div>
+                )}
+                <div className="flex flex-1 flex-wrap gap-2">
+                  <button type="button" className="btn btn-primary btn-sm" disabled={photoUploading} onClick={() => importPhotoRef.current?.click()}><UploadCloud size={15} /> Importer</button>
+                  <button type="button" className="btn btn-ghost btn-sm" disabled={photoUploading} onClick={() => cameraPhotoRef.current?.click()}><Camera size={15} /> Appareil photo</button>
+                </div>
+              </div>
+              <input ref={importPhotoRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => { void uploadImage(e.target.files?.[0]); e.currentTarget.value = ''; }} />
+              <input ref={cameraPhotoRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { void uploadImage(e.target.files?.[0]); e.currentTarget.value = ''; }} />
+              <p className="mt-2 text-center text-xs text-muted">{photoUploading ? 'Envoi de la photo…' : 'Importez une photo ou prenez-la en temps réel · JPG, PNG ou WEBP · 4 Mo max.'}</p>
             </div>
+            {!form.image_url && <p className="mt-1 text-xs text-muted">Par défaut : visuel selon capacité/couleur.</p>}
           </div>
           <div className="flex justify-end gap-2">
             <button className="btn btn-ghost" onClick={() => setModal({ open: false })}>Annuler</button>
