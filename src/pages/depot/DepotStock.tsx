@@ -264,7 +264,7 @@ export default function DepotStock() {
                   <div className="flex flex-wrap items-center gap-3">
                     {newProduct.image_url ? (
                       <div className="relative">
-                        <img src={newProduct.image_url} alt="Aperçu du produit" className="h-20 w-20 rounded-lg border border-line bg-white object-contain p-1" />
+                        <img src={newProduct.image_url} alt="Aperçu du produit" className="h-20 w-20 rounded-lg border border-forest-200 bg-white object-contain p-1" />
                         <button type="button" onClick={() => setNewProduct((p) => ({ ...p, image_url: '' }))} className="absolute -right-2 -top-2 rounded-full bg-white p-1 text-muted shadow" aria-label="Supprimer la photo">
                           <X size={14} />
                         </button>
