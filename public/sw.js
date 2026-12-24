@@ -1,11 +1,9 @@
-const CACHE_NAME = 'bon-gaz-pwa-v2';
+const CACHE_NAME = 'bon-gaz-pwa-v3';
 const APP_BASE = self.registration.scope;
 const APP_SHELL = [
   APP_BASE,
-  new URL('ic%C3%B4ne1.png', APP_BASE).toString(),
-  new URL('images/logo1.jpeg', APP_BASE).toString(),
-  new URL('icone-noel.svg', APP_BASE).toString(),
-  new URL('images/logo-noel.svg', APP_BASE).toString(),
+  new URL('brand-mark.svg', APP_BASE).toString(),
+  new URL('images/bon-gaz-logo.svg', APP_BASE).toString(),
 ];
 
 self.addEventListener('install', (event) => {
