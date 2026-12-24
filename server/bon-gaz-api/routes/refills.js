@@ -24,7 +24,7 @@ export default async function handler(req, res) {
     const role = ctx.profile.role;
 
     if (req.method === 'GET') {
-      let query = supabase.from('refill_requests').select('*, depots(id,name,city,commune,quartier,address,phone,lat,lng)').order('created_at', { ascending: false }).limit(150);
+      let query = supabase.from('refill_requests').select('id,ref,client_id,depot_id,cylinder_brand,cylinder_color,capacity_kg,cylinder_photo_path,notes,status,quoted_price,quoted_at,accepted_at,pickup_mode,delivery_fee,assigned_driver_id,created_at,updated_at,depots(id,name,city,commune,quartier,address,phone,lat,lng)').order('created_at', { ascending: false }).limit(150);
       if (role === 'client') query = query.eq('client_id', ctx.user.id);
       else if (role === 'depot') {
         const depot = await getMyDepot(ctx);
@@ -91,7 +91,7 @@ export default async function handler(req, res) {
           pickup_code_issued_at: new Date().toISOString(), delivery_code_issued_at: deliveryCode ? new Date().toISOString() : null, updated_at: new Date().toISOString(),
         }).eq('id', id).select('*').single();
         if (error) throw error;
-        return res.status(200).json({ request: data, pickup_code: pickupCode, delivery_code: deliveryCode });
+        const { data: depot } = await supabase.from('depots').select('owner_id,owner_email,name').eq('id', row.depot_id).maybeSingle();\n        await notifyUser({ userId: depot?.owner_id, email: depot?.owner_email, title: 'Recharge acceptée — code de remise au livreur', body: 'Demande ' + row.ref + ' · code de retrait à communiquer au livreur : ' + pickupCode, link: '/depot/recharges', type: 'refill' });\n        return res.status(200).json({ request: data, pickup_code: pickupCode, delivery_code: deliveryCode });
       }
 
       if (b.action === 'mark_ready') {
