@@ -25,12 +25,16 @@ export default async function handler(req,res) {
       const number=String(b.document_number||'').trim();
       const expires=String(b.document_expires_on||'');
       const mime=String(b.content_type||'');
+      const transport=String(b.transport_type||'');
+      const registration=String(b.vehicle_registration||'').trim();
+      const vehicleModel=String(b.vehicle_model||'').trim();
+      if(String(ctx.profile.full_name||'').trim().length<3 || !/^\\+?[0-9][0-9\\s-]{7,15}$/.test(String(ctx.profile.phone||''))) return bad(res,'Complétez votre nom complet et un numéro de téléphone valide dans votre profil avant la vérification.');
       const raw=String(b.file_base64||'').replace(/^data:[^;]+;base64,/,'');
-      if(!['cni','passport','residence_permit'].includes(type)||number.length<4||number.length>80||!/^(\d{4})-(\d{2})-(\d{2})$/.test(expires)||expires<=new Date().toISOString().slice(0,10)||!TYPES.includes(mime)||!raw||raw.length>5500000) return bad(res,'Informations ou document invalides (format JPEG, PNG, WebP ou PDF, 4 Mo maximum).');
+      if(!['cni','passport','residence_permit'].includes(type)||!['moto','tricycle','voiture','camionnette','camion'].includes(transport)||registration.length<3||registration.length>30||number.length<4||number.length>80||!/^(\d{4})-(\d{2})-(\d{2})$/.test(expires)||expires<=new Date().toISOString().slice(0,10)||!TYPES.includes(mime)||!raw||raw.length>5500000) return bad(res,'Informations ou document invalides (format JPEG, PNG, WebP ou PDF, 4 Mo maximum).');
       const path=ctx.user.id+'/'+Date.now()+'-'+cryptoRandom()+'.'+(mime==='application/pdf'?'pdf':mime==='image/png'?'png':mime==='image/webp'?'webp':'jpg');
       const {error:uploadError}=await supabase.storage.from(BUCKET).upload(path,Buffer.from(raw,'base64'),{contentType:mime,upsert:false});
       if(uploadError) throw uploadError;
-      const {data,error}=await supabase.from('driver_verifications').upsert({user_id:ctx.user.id,document_type:type,document_number:number,document_path:path,document_expires_on:expires,status:'pending',review_note:null,reviewed_by:null,reviewed_at:null,submitted_at:new Date().toISOString(),updated_at:new Date().toISOString()}).select('user_id,document_type,document_number,document_expires_on,status,submitted_at').single();
+      const {data,error}=await supabase.from('driver_verifications').upsert({user_id:ctx.user.id,document_type:type,document_number:number,document_path:path,document_expires_on:expires,transport_type:transport,vehicle_registration:registration,vehicle_model:vehicleModel.slice(0,100)||null,status:'pending',review_note:null,reviewed_by:null,reviewed_at:null,submitted_at:new Date().toISOString(),updated_at:new Date().toISOString()}).select('user_id,document_type,document_number,document_expires_on,status,submitted_at').single();
       if(error) throw error;
       return res.status(201).json(data);
     }
