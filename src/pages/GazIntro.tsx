@@ -6,7 +6,7 @@ import { BrandLogo } from '../components/SeasonalBrand';
 
 const SLIDES = [
   {
-    image: 'https://www.goafricaonline.com/media/cache/resolve/w800/uploads/media/company_media/0003/28/63b710d647c4b-19SIMAM.jpg',
+    image: '/images/image2.png',
     alt: 'Grand dépôt de distribution de bouteilles de gaz en Côte d’Ivoire',
     eyebrow: 'Votre énergie au quotidien',
     title: 'Le gaz plus proche.',
@@ -14,7 +14,7 @@ const SLIDES = [
     description: 'Trouvez les dépôts près de vous, comparez les prix et commandez votre bouteille de gaz en quelques instants.',
   },
   {
-    image: 'https://www.lakeoilgroup.com/assets/images/lakegas/ZA/photo_1.jpg',
+    image: '/images/image.png',
     alt: 'Bouteilles de gaz bleues rangées dans un dépôt avec un agent',
     eyebrow: 'Des dépôts à portée de main',
     title: 'Trouvez votre dépôt.',
@@ -81,9 +81,15 @@ export default function GazIntro() {
               src={item.image}
               alt=""
               className={`gaz-photo ${index === active ? 'is-active' : ''}`}
-              loading={index === 0 ? 'eager' : 'lazy'}
+              loading="eager"
               fetchPriority={index === 0 ? 'high' : 'auto'}
               decoding="async"
+              onError={(event) => {
+                const fallback = `${import.meta.env.BASE_URL}images/image2.png`;
+                if (event.currentTarget.src !== new URL(fallback, window.location.origin).href) {
+                  event.currentTarget.src = fallback;
+                }
+              }}
             />
           ))}
         </div>
