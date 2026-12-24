@@ -21,6 +21,8 @@ export default async function handler(req,res) {
     if (req.method === 'POST') {
       if (ctx.profile.role !== 'chauffeur') return bad(res,'Seuls les livreurs peuvent soumettre leurs documents.',403);
       const b=req.body||{};
+      const { data: currentVerification } = await supabase.from('driver_verifications').select('status').eq('user_id',ctx.user.id).maybeSingle();
+      if (currentVerification?.status === 'suspended') return bad(res,'Votre dossier est suspendu. Contactez l’administration BON GAZ.',403);
       const type=String(b.document_type||'');
       const number=String(b.document_number||'').trim();
       const expires=String(b.document_expires_on||'');
