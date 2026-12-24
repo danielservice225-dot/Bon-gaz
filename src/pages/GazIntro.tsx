@@ -82,7 +82,8 @@ export default function GazIntro() {
               alt=""
               className={`gaz-photo ${index === active ? 'is-active' : ''}`}
               loading={index === 0 ? 'eager' : 'lazy'}
-              fetchPriority={index === 0 ? 'high' : 'auto'}\n              decoding="async"
+              fetchPriority={index === 0 ? 'high' : 'auto'}
+              decoding="async"
             />
           ))}
         </div>
