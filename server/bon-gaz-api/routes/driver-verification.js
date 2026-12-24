@@ -10,7 +10,8 @@ export default async function handler(req,res) {
       if (ctx.profile.role === 'admin' && req.query?.view === 'all') {
         const {data,error}=await supabase.from('driver_verifications').select('user_id,document_type,document_number,document_path,document_expires_on,status,review_note,submitted_at,reviewed_at,profiles(full_name,email,phone)').order('submitted_at',{ascending:false}).limit(300);
         if(error) throw error;
-        const rows = await Promise.all((data||[]).map(async (item) => { const signed = await supabase.storage.from(BUCKET).createSignedUrl(item.document_path, 300); return { ...item, document_url: signed.data?.signedUrl || null, document_path: undefined }; }));\n        return res.status(200).json(rows);
+        const rows = await Promise.all((data||[]).map(async (item) => { const signed = await supabase.storage.from(BUCKET).createSignedUrl(item.document_path, 300); return { ...item, document_url: signed.data?.signedUrl || null, document_path: undefined }; }));
+        return res.status(200).json(rows);
       }
       if (ctx.profile.role !== 'chauffeur') return bad(res,'Accès refusé.',403);
       const {data,error}=await supabase.from('driver_verifications').select('user_id,document_type,document_number,document_expires_on,status,review_note,submitted_at,reviewed_at').eq('user_id',ctx.user.id).maybeSingle();
