@@ -12,6 +12,7 @@ import type { Notif } from '../lib/types';
 import { cx, timeAgo } from '../lib/utils';
 import RoleAvatar, { roleLabel } from './RoleAvatar';
 import { useToast } from '../contexts/ToastContext';
+import { BrandLogo } from './SeasonalBrand';
 
 const NAV_CONFIG: Record<string, { base: string; label: string; items: { to: string; label: string; icon: LucideIcon }[] }> = {
   depot: {
@@ -298,11 +299,7 @@ export default function DashboardShell() {
             <div>
               <div className="mb-6 flex items-center justify-between px-1">
                 <span className="flex min-w-0 flex-col gap-1.5">
-                  <img
-                    src={`${import.meta.env.BASE_URL}images/logo-noel.svg`}
-                    alt="BON GAZ, édition des fêtes"
-                    className="h-11 w-36 object-contain object-left"
-                  />
+                  <BrandLogo to="/" imageClassName="h-11 w-36 object-contain object-left" />
                   <span className="block text-xs font-semibold text-leaf-300">{nav.label}</span>
                 </span>
                 <button onClick={() => setDrawer(false)} className="flex h-11 w-11 items-center justify-center rounded-lg text-white hover:bg-white/10" aria-label="Fermer le menu"><X size={20} /></button>
