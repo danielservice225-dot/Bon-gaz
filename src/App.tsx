@@ -99,6 +99,7 @@ export default function App() {
           <Route path="/produit/:id" element={<ProductDetail />} />
           <Route path="/photo" element={<PhotoSearch />} />
           <Route path="/recharge" element={<RoleRoute roles={["client"]} redirectTo="/connexion"><Refills /></RoleRoute>} />
+          <Route path="/mes-recharges" element={<RoleRoute roles={["client"]} redirectTo="/connexion"><Refills /></RoleRoute>} />
           <Route path="/panier" element={<Cart />} />
           <Route path="/commande" element={<RoleRoute roles={['client']} redirectTo="/"><Checkout /></RoleRoute>} />
           <Route path="/suivi" element={<Track />} />
