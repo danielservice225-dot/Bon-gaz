@@ -5,6 +5,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useCart } from '../contexts/CartContext';
 import { cx } from '../lib/utils';
 import RoleAvatar, { roleLabel } from './RoleAvatar';
+import { BrandLogo } from './SeasonalBrand';
 
 const LINKS = [
   { to: '/accueil', label: 'Accueil', icon: Home },
@@ -31,15 +32,7 @@ function useIsActive() {
 
 
 export function Logo() {
-  return (
-    <Link to="/accueil" aria-label="BON GAZ - Accueil" className="flex shrink-0 items-center">
-      <img
-        src={`${import.meta.env.BASE_URL}images/logo-noel.svg`}
-        alt="BON GAZ, édition des fêtes"
-        className="h-10 w-auto max-w-[190px] object-contain sm:h-11"
-      />
-    </Link>
-  );
+  return <BrandLogo className="shrink-0" imageClassName="h-10 w-auto max-w-[190px] object-contain sm:h-11" />;
 }
 
 
