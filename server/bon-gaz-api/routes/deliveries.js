@@ -112,6 +112,11 @@ export default async function handler(req, res) {
           const { data } = await supabase.from('profiles').select('id, role, supplier_id, is_active').eq('id', b.driver_id).maybeSingle();
           driver = data;
           if (!driver || driver.role !== 'chauffeur' || !driver.is_active) return bad(res, 'Chauffeur invalide ou inactif.', 400);\n          if (!await hasValidDriverIdentity(driver.id)) return bad(res, 'Ce livreur ne possède pas de pièce d’identité validée et en cours de validité.', 403);
+          const [{ data: activeJobs }, { data: activeRefills }] = await Promise.all([
+            supabase.from('deliveries').select('id').eq('driver_id', driver.id).neq('status', 'reception_confirmee').limit(1),
+            supabase.from('refill_requests').select('id').eq('assigned_driver_id', driver.id).in('status', ['driver_assigned','picked_up']).limit(1),
+          ]);
+          if ((activeJobs || []).length || (activeRefills || []).length) return bad(res, 'Ce livreur a déjà une mission en cours.', 409);
           if (allowedSupplierId && driver.supplier_id !== allowedSupplierId) return bad(res, 'Ce chauffeur n’appartient pas à votre entreprise.', 403);
           if (truck && driver.supplier_id !== truck.supplier_id) return bad(res, 'Le chauffeur et le camion doivent appartenir à la même entreprise.', 400);
         }
