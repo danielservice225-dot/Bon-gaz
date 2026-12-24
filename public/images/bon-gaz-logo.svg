@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 112" role="img" aria-labelledby="title">
+  <title id="title">BON GAZ</title>
+  <defs>
+    <linearGradient id="mark" x1="8" y1="8" x2="88" y2="92" gradientUnits="userSpaceOnUse"><stop stop-color="#11744A"/><stop offset="1" stop-color="#06452F"/></linearGradient>
+  </defs>
+  <g transform="translate(8 8)">
+    <rect width="96" height="96" rx="27" fill="url(#mark)"/>
+    <path d="M49 14c2 11-1 16-7 23-6 7-9 13-9 22 0 14 10 24 23 24s23-10 23-24c0-11-6-20-16-28 1 10-2 15-7 19 1-14-1-25-7-36Z" fill="#F58A35"/>
+    <path d="M35 51h28a9 9 0 0 1 9 9v19a9 9 0 0 1-9 9H35a9 9 0 0 1-9-9V60a9 9 0 0 1 9-9Z" fill="#fff"/>
+    <path d="M39 43h20v8H39z" fill="#DCEEE1"/>
+    <path d="M44 37h10v6H44z" fill="#fff"/>
+    <path d="M32 65h34M32 76h34" stroke="#0B5D3B" stroke-width="3.5" stroke-linecap="round"/>
+    <circle cx="75" cy="24" r="4" fill="#fff" opacity=".9"/>
+  </g>
+  <text x="122" y="70" fill="#0B3F2D" font-family="Arial, Helvetica, sans-serif" font-size="59" font-weight="800" letter-spacing="-2.7">BON</text>
+  <text x="267" y="70" fill="#E87524" font-family="Arial, Helvetica, sans-serif" font-size="59" font-weight="800" letter-spacing="-2.7">GAZ</text>
+  <path d="M124 84h255" stroke="#DCE8DF" stroke-width="2" stroke-linecap="round"/>
+  <text x="125" y="101" fill="#617368" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" letter-spacing="2.15">VOTRE ÉNERGIE, PLUS PROCHE</text>
+</svg>
