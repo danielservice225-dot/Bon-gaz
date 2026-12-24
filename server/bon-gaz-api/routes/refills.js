@@ -108,7 +108,7 @@ export default async function handler(req, res) {
         const { data, error } = await supabase.from('refill_requests').update({ status: 'ready', updated_at: new Date().toISOString() }).eq('id', id).select('*').single();
         if (error) throw error;
         await notifyUser({ userId: row.client_id, title: 'Bouteille rechargée', body: 'Votre bouteille est prête au dépôt.', link: '/mes-recharges', type: 'refill' });
-        return res.status(200).json({ request: data });
+        return res.status(200).json({ request: safeRequest(data) });
       }
 
       if (b.action === 'accept_delivery') {
@@ -122,7 +122,7 @@ export default async function handler(req, res) {
         const { data, error } = await supabase.from('refill_requests').update({ status: 'driver_assigned', assigned_driver_id: ctx.user.id, updated_at: new Date().toISOString() }).eq('id', id).is('assigned_driver_id', null).eq('status','ready').select('*').maybeSingle();
         if (error) throw error;
         if (!data) return bad(res, 'Un autre livreur vient de prendre cette mission.', 409);
-        return res.status(200).json({ request: data });
+        return res.status(200).json({ request: safeRequest(data) });
       }
 
       if (b.action === 'pickup') {
@@ -130,7 +130,7 @@ export default async function handler(req, res) {
         if (codeHash(b.code) !== row.pickup_code_hash) return bad(res, 'Code de retrait incorrect.', 400);
         const { data, error } = await supabase.from('refill_requests').update({ status: 'picked_up', updated_at: new Date().toISOString() }).eq('id', id).select('*').single();
         if (error) throw error;
-        return res.status(200).json({ request: data });
+        return res.status(200).json({ request: safeRequest(data) });
       }
 
       if (b.action === 'deliver') {
@@ -139,7 +139,7 @@ export default async function handler(req, res) {
         const { data, error } = await supabase.from('refill_requests').update({ status: 'delivered', updated_at: new Date().toISOString() }).eq('id', id).select('*').single();
         if (error) throw error;
         await notifyUser({ userId: row.client_id, title: 'Bouteille livrée', body: 'Votre livraison ' + row.ref + ' est terminée.', link: '/mes-recharges', type: 'refill' });
-        return res.status(200).json({ request: data });
+        return res.status(200).json({ request: safeRequest(data) });
       }
 
       if (b.action === 'collect') {
@@ -147,7 +147,7 @@ export default async function handler(req, res) {
         if (codeHash(b.code) !== row.pickup_code_hash) return bad(res, 'Code de retrait incorrect.', 400);
         const { data, error } = await supabase.from('refill_requests').update({ status: 'collected', updated_at: new Date().toISOString() }).eq('id', id).select('*').single();
         if (error) throw error;
-        return res.status(200).json({ request: data });
+        return res.status(200).json({ request: safeRequest(data) });
       }
 
       if (b.action === 'reject') {
@@ -157,7 +157,7 @@ export default async function handler(req, res) {
         const { data, error } = await supabase.from('refill_requests').update({ status: 'rejected', updated_at: new Date().toISOString() }).eq('id', id).select('*').single();
         if (error) throw error;
         await notifyUser({ userId: row.client_id, title: 'Demande de recharge refusée', body: 'Le dépôt ne peut pas traiter votre demande ' + row.ref + '.', link: '/mes-recharges', type: 'refill' });
-        return res.status(200).json({ request: data });
+        return res.status(200).json({ request: safeRequest(data) });
       }
       return bad(res, 'Action inconnue.');
     }
