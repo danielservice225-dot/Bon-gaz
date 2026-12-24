@@ -337,3 +337,10 @@ img { max-inline-size: 100%; }
     );
   }
 }
+
+
+/* BON GAZ — micro-interactions discrètes */
+@keyframes bon-card-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
