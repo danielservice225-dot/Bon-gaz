@@ -166,7 +166,7 @@ export default function DashboardShell() {
 
   const logout = async () => {
     await signOut();
-    navigate('/');
+    navigate('/', { replace: true });
   };
 
   const links = (
