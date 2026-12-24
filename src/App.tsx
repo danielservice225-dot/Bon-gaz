@@ -88,7 +88,7 @@ export default function App() {
         {/* ===== Espace public & client ===== */}
         <Route path="/" element={<GazIntro />} />
         <Route element={<Layout />}>
-          <Route path="/accueil" element={<Home />} />
+          <Route path="/accueil" element={<RoleRoute redirectTo="/"><Home /></RoleRoute>} />
           <Route path="/recherche" element={<Search />} />
           <Route path="/depots" element={<Search defaultTab="depots" />} />
           <Route path="/depot/:id" element={<DepotDetail />} />
