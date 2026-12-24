@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { MapPin, Truck, PackageCheck, Crosshair, LogOut, ChevronRight, SignalHigh, WifiOff, RefreshCw } from 'lucide-react';
+import { MapPin, Truck, PackageCheck, Crosshair, LogOut, ChevronRight, SignalHigh, WifiOff, RefreshCw, ShieldCheck } from 'lucide-react';
 import { api } from '../../lib/api';
 import type { Delivery } from '../../lib/types';
 import { timeAgo, DELIVERY_STATUS_META, cx } from '../../lib/utils';
@@ -10,7 +10,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import RoleAvatar from '../../components/RoleAvatar';
 import { BrandLogo } from '../../components/SeasonalBrand';
 
-export default function DriverApp() {
+type RefillMission = { id:number; ref:string; capacity_kg:number; cylinder_color:string; status:string; pickup_mode:string|null; depots?:{name:string;address:string|null;city:string} };\n\nexport default function DriverApp() {\n  const [refills, setRefills] = useState<RefillMission[]>([]);
   const [deliveries, setDeliveries] = useState<Delivery[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -24,7 +24,7 @@ export default function DriverApp() {
       setError(null);
     } catch (e) { setError((e as Error).message); }
   }, []);
-  const refresh = async () => {
+  const acceptRefill = async (id:number) => { try { await api('/refills',{method:'PATCH',body:{id,action:'accept_delivery'}}); await load(); } catch(e) { setError((e as Error).message); } };\n  const progressRefill = async (row:RefillMission, action:'pickup'|'deliver') => { const code=window.prompt(action==='pickup'?'Code de retrait communiqué par le dépôt':'Code de réception communiqué par le client'); if(!code)return; try { await api('/refills',{method:'PATCH',body:{id:row.id,action,code}}); await load(); } catch(e) { setError((e as Error).message); } };\n  const refresh = async () => {
     setRefreshing(true);
     try { await load(); }
     finally { setRefreshing(false); }
@@ -66,7 +66,7 @@ export default function DriverApp() {
           <div className="min-w-0">
             <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-forest-600">Espace livreur</p>
             <h1 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-forest-950">Mes missions</h1>
-            <p className="mt-1 text-sm text-muted">Suivez vos livraisons et mettez à jour leur progression.</p>
+            <p className="mt-1 text-sm text-muted">Suivez vos livraisons et acceptez les missions de recharge.</p>\n            <Link to="/chauffeur/verification" className="btn btn-ghost btn-sm mt-2"><ShieldCheck size={15}/> Vérifier mon identité</Link>
           </div>
           <button
             type="button"
@@ -100,7 +100,7 @@ export default function DriverApp() {
 
         {error && <div className="mt-4"><ErrorBox message={error} onRetry={load} /></div>}
 
-        <h2 className="mb-3 mt-6 flex items-center gap-2 font-display text-lg font-bold"><Truck size={18} className="text-forest-700" /> Missions en cours</h2>
+        <h2 className="mb-3 mt-6 flex items-center gap-2 font-display text-lg font-bold"><Truck size={18} className="text-forest-700" /> Missions de recharge indépendantes</h2>\n        <div className="mb-6 space-y-3">{refills.map(r=><article key={r.id} className="card p-4"><div className="flex items-center justify-between gap-2"><p className="font-bold">{r.ref} · {r.capacity_kg} kg</p><span className="badge badge-green">{r.status}</span></div><p className="mt-1 text-sm text-muted">{r.depots?.name||'Dépôt'} · {r.depots?.address||r.depots?.city} · {r.cylinder_color}</p>{r.status==='ready'&&<button onClick={()=>acceptRefill(r.id)} className="btn btn-primary btn-sm mt-3">Accepter cette livraison</button>}{r.status==='driver_assigned'&&<button onClick={()=>progressRefill(r,'pickup')} className="btn btn-primary btn-sm mt-3">Confirmer le retrait au dépôt</button>}{r.status==='picked_up'&&<button onClick={()=>progressRefill(r,'deliver')} className="btn btn-primary btn-sm mt-3">Confirmer la remise au client</button>}</article>)}{refills.length===0&&<p className="card p-4 text-sm text-muted">Aucune mission de recharge disponible pour le moment.</p>}</div>\n        <h2 className="mb-3 mt-6 flex items-center gap-2 font-display text-lg font-bold"><Truck size={18} className="text-forest-700" /> Missions en cours</h2>
         {!deliveries && !error ? <FullLoader label="Chargement des missions…" /> : !deliveries ? null : active.length === 0 ? (
           <EmptyState icon={<PackageCheck size={30} />} title="Aucune mission active" hint="Vous serez notifié dès qu'un transport vous sera affecté." />
         ) : (
