@@ -6,28 +6,52 @@ import { BrandLogo } from '../components/SeasonalBrand';
 
 const SLIDES = [
   {
-    image: 'https://www.goafricaonline.com/uploads/media/company_media/0001/65/5cd46149849d4-bouteilles-gaz-sodigaz-cote-ivoire.jpg',
-    alt: 'Bouteilles de gaz bleues rangées dans un dépôt en Afrique de l’Ouest',
+    image: 'https://www.goafricaonline.com/media/cache/resolve/w800/uploads/media/company_media/0003/28/63b710d647c4b-19SIMAM.jpg',
+    alt: 'Grand dépôt de distribution de bouteilles de gaz en Côte d’Ivoire',
     eyebrow: 'Votre énergie au quotidien',
     title: 'Le gaz plus proche.',
     accent: 'La vie plus simple.',
     description: 'Trouvez les dépôts près de vous, comparez les prix et commandez votre bouteille de gaz en quelques instants.',
   },
   {
-    image: 'https://static.wixstatic.com/media/ccfcc8_50214165915a410e86e541610eb148c9~mv2.jpg/v1/fill/w_560%2Ch_400%2Cal_c%2Cq_80%2Cusm_0.66_1.00_0.01%2Cenc_avif%2Cquality_auto/ccfcc8_50214165915a410e86e541610eb148c9~mv2.jpg',
-    alt: 'Équipe de livraison chargeant des bouteilles de gaz sur un camion',
+    image: 'https://www.lakeoilgroup.com/assets/images/lakegas/ZA/photo_1.jpg',
+    alt: 'Bouteilles de gaz bleues rangées dans un dépôt avec un agent',
     eyebrow: 'Des dépôts à portée de main',
     title: 'Trouvez votre dépôt.',
     accent: 'Au bon endroit.',
     description: 'Repérez les points de vente autour de vous et consultez les offres disponibles avant de commander.',
   },
   {
-    image: 'https://www.lakeoilgroup.com/assets/images/lakegas/ZA/photo_1.jpg',
-    alt: 'Stock réel de bouteilles de gaz bleues dans un dépôt',
-    eyebrow: 'Une expérience plus simple',
+    image: 'https://www.monitor.co.ug/resource/image/1627756/landscape_ratio16x9/1600/900/8616ade2bf796830840dfd4c001134db/xV/pros02-pix.jpg',
+    alt: 'Agent chargeant des bouteilles de gaz sur un véhicule de livraison',
+    eyebrow: 'Une livraison mieux organisée',
     title: 'Commandez sereinement.',
     accent: 'Suivez votre livraison.',
     description: 'Choisissez votre bouteille, passez commande et gardez un œil sur son acheminement.',
+  },
+  {
+    image: 'https://www.oryxenergies.com/sites/default/files/2026-04/Z10A9296.webp',
+    alt: 'Rangées de bouteilles de gaz prêtes à être distribuées',
+    eyebrow: 'Un choix plus clair',
+    title: 'Comparez les offres.',
+    accent: 'Choisissez librement.',
+    description: 'Consultez les prix disponibles et trouvez la bouteille qui correspond à vos besoins.',
+  },
+  {
+    image: 'https://www.goafricaonline.com/media/cache/resolve/w800/uploads/media/company_media/0003/28/63b710c2b4631-17SIMAM.jpg',
+    alt: 'Camion chargé de bouteilles de gaz pour la distribution',
+    eyebrow: 'Du dépôt à votre domicile',
+    title: 'Votre gaz arrive.',
+    accent: 'Sans détour.',
+    description: 'Retrouvez les informations utiles sur les dépôts et l’avancement de vos commandes.',
+  },
+  {
+    image: 'https://www.goafricaonline.com/media/cache/resolve/w800/uploads/media/company_media/0002/81/62569d6465875-simam-cote-ivoire%20%285%29.JPG',
+    alt: 'Opérations de manutention de bouteilles de gaz dans un dépôt',
+    eyebrow: 'Une plateforme pratique',
+    title: 'Tout devient simple.',
+    accent: 'En quelques clics.',
+    description: 'BON GAZ vous accompagne pour rechercher, comparer et commander votre gaz.',
   },
 ];
 
@@ -58,7 +82,7 @@ export default function GazIntro() {
               alt=""
               className={`gaz-photo ${index === active ? 'is-active' : ''}`}
               loading={index === 0 ? 'eager' : 'lazy'}
-              fetchPriority={index === 0 ? 'high' : 'auto'}
+              fetchPriority={index === 0 ? 'high' : 'auto'}\n              decoding="async"
             />
           ))}
         </div>
