@@ -61,6 +61,7 @@
   text-decoration: none;
 }
 .gaz-logo span { color: #ff941f; }
+.gaz-logo .bon-brand-image { border-radius: 16px; }
 .gaz-nav-actions { display: flex; align-items: center; gap: clamp(.8rem, 2.4vw, 1.6rem); }
 .gaz-nav-login { color: #fff; font-size: .9rem; font-weight: 700; text-decoration: none; }
 .gaz-nav-btn {
@@ -194,8 +195,11 @@
 }
 @media (max-width: 640px) {
   .gaz-hero { min-height: max(740px, 100svh); align-items: flex-end; }
-  .gaz-photo { object-position: 58% center; }
-  .gaz-photo-shade { background: linear-gradient(180deg, rgba(4,37,23,.32) 0%, rgba(4,37,23,.28) 28%, rgba(4,37,23,.82) 58%, rgba(4,37,23,.94) 100%); }
+  /* Keep landscape photos in a shorter mobile viewport to avoid excessive cropping and upscaling. */
+  .gaz-photo-stage { inset: 0 0 auto; height: 46svh; }
+  .gaz-photo { object-position: center center; transform: none; image-rendering: auto; }
+  .gaz-photo.is-active { transform: none; }
+  .gaz-photo-shade { background: linear-gradient(180deg, rgba(4,37,23,.16) 0%, rgba(4,37,23,.2) 34%, rgba(4,37,23,.84) 57%, rgba(4,37,23,.97) 100%); }
   .gaz-nav { padding: 1rem 1rem; }
   .gaz-logo { font-size: 1.35rem; }
   .gaz-nav-actions { gap: .7rem; }
