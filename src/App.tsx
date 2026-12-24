@@ -54,6 +54,7 @@ import AdminTransactions from './pages/admin/AdminTransactions';
 import AdminSubscriptions from './pages/admin/AdminSubscriptions';
 import AdminComplaints from './pages/admin/AdminComplaints';
 import AdminDriverVerifications from './pages/admin/AdminDriverVerifications';
+import AdminRefills from './pages/admin/AdminRefills';
 
 function ScrollTop() {
   const { pathname, hash } = useLocation();
@@ -146,6 +147,7 @@ export default function App() {
           <Route index element={<AdminDashboard />} />
           <Route path="utilisateurs" element={<AdminUsers />} />
           <Route path="livreurs" element={<AdminDriverVerifications />} />
+          <Route path="recharges" element={<AdminRefills />} />
           <Route path="depots" element={<AdminDepots />} />
           <Route path="fournisseurs" element={<AdminSuppliers />} />
           <Route path="produits" element={<AdminProducts />} />
