@@ -36,7 +36,10 @@ export default async function handler(req, res) {
       } else if (role !== 'admin') return bad(res, 'Accès refusé.', 403);
       const { data, error } = await query;
       if (error) throw error;
-      return res.status(200).json(data || []);
+      const clientIds = [...new Set((data || []).map((item) => item.client_id))];
+      const { data: clients } = clientIds.length ? await supabase.from('profiles').select('id,full_name,phone').in('id', clientIds) : { data: [] };
+      const clientMap = Object.fromEntries((clients || []).map((item) => [item.id, item]));
+      return res.status(200).json((data || []).map((item) => ({ ...item, client: (role === 'admin' || role === 'depot' || item.assigned_driver_id === ctx.user.id) ? clientMap[item.client_id] || null : null })));
     }
 
     if (req.method === 'POST') {
