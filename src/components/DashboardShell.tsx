@@ -46,6 +46,7 @@ const NAV_CONFIG: Record<string, { base: string; label: string; items: { to: str
       { to: '/admin', label: 'Tableau de bord national', icon: LayoutDashboard },
       { to: '/admin/utilisateurs', label: 'Utilisateurs', icon: Users },
       { to: '/admin/livreurs', label: 'Vérification des livreurs', icon: ShieldCheck },
+      { to: '/admin/recharges', label: 'Contrôle des recharges', icon: RefreshCw },
       { to: '/admin/depots', label: 'Dépôts', icon: Store },
       { to: '/admin/fournisseurs', label: 'Fournisseurs', icon: Building2 },
       { to: '/admin/produits', label: 'Catalogue des gaz', icon: Package },
