@@ -373,3 +373,7 @@ img { max-inline-size: 100%; }
 .gaz-logo { display: inline-flex; align-items: center; padding: .45rem .7rem; border: 1px solid rgba(255,255,255,.3); border-radius: 1rem; background: rgba(255,255,255,.94); box-shadow: 0 8px 28px rgba(0,0,0,.14); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
 .gaz-logo .bon-brand-season-mark { top: -.15rem; right: -.15rem; }
 @media (prefers-reduced-motion: reduce) { .bon-season-particle, .bon-brand-season-mark { animation: none !important; } }
+
+.bon-brand-hat { position: absolute; z-index: 1; top: -.34rem; left: 1.7rem; width: 1.12rem; height: .86rem; transform: rotate(-17deg); }
+.bon-brand-hat::before { content: ""; position: absolute; inset: 0 0 .12rem; background: #D94343; clip-path: polygon(0 100%, 83% 0, 100% 100%); border-radius: .2rem .2rem 0 0; }
+.bon-brand-hat::after { content: ""; position: absolute; right: -.08rem; top: -.08rem; width: .34rem; height: .34rem; border-radius: 50%; background: #fff; box-shadow: -1.05rem .58rem 0 -.03rem #fff; }
