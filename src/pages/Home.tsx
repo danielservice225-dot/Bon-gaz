@@ -121,8 +121,8 @@ export default function Home() {
               <Link to="/recherche" className="btn btn-accent min-h-14 w-full justify-center rounded-2xl px-5 text-lg font-extrabold shadow-xl sm:flex-1">
                 <ShoppingBag size={22} /> Commander
               </Link>
-              <Link to="/connexion" className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border-2 border-white/80 bg-forest-950/55 px-5 text-base font-bold text-white shadow-lg transition hover:bg-white/10 sm:min-h-14 sm:w-auto sm:min-w-40">
-                Connexion
+              <Link to="/recharge" className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border-2 border-white/80 bg-forest-950/55 px-5 text-base font-bold text-white shadow-lg transition hover:bg-white/10 sm:min-h-14 sm:w-auto sm:min-w-40">
+                <Truck size={20}/> Recharger ma bouteille
               </Link>
             </div>
           </div>
