@@ -1,6 +1,11 @@
 import supabase, { cors, getAuth, getMyDepot, getMySupplier, bad, notifyUser } from './helpers.js';
 
-async function hasValidDriverIdentity(userId) {\n  const { data } = await supabase.from('driver_verifications').select('status,document_expires_on').eq('user_id', userId).maybeSingle();\n  return !!data && data.status === 'approved' && data.document_expires_on >= new Date().toISOString().slice(0, 10);\n}\n\nconst STEP_ORDER = ['planifiee', 'acceptee', 'chargement', 'depart', 'transport', 'arrivee', 'dechargement', 'reception_confirmee'];
+async function hasValidDriverIdentity(userId) {
+  const { data } = await supabase.from('driver_verifications').select('status,document_expires_on').eq('user_id', userId).maybeSingle();
+  return !!data && data.status === 'approved' && data.document_expires_on >= new Date().toISOString().slice(0, 10);
+}
+
+const STEP_ORDER = ['planifiee', 'acceptee', 'chargement', 'depart', 'transport', 'arrivee', 'dechargement', 'reception_confirmee'];
 
 export default async function handler(req, res) {
   if (cors(req, res)) return;
@@ -17,7 +22,9 @@ export default async function handler(req, res) {
           .from('profiles').select('id, full_name, phone')
           .eq('role', 'chauffeur').eq('is_active', true).order('full_name');
         if (error) throw error;
-        const { data: verified } = await supabase.from('driver_verifications').select('user_id').eq('status', 'approved').gte('document_expires_on', new Date().toISOString().slice(0, 10));\n        const verifiedIds = new Set((verified || []).map((d) => d.user_id));\n        const { data: busy } = await supabase.from('deliveries').select('driver_id')
+        const { data: verified } = await supabase.from('driver_verifications').select('user_id').eq('status', 'approved').gte('document_expires_on', new Date().toISOString().slice(0, 10));
+        const verifiedIds = new Set((verified || []).map((d) => d.user_id));
+        const { data: busy } = await supabase.from('deliveries').select('driver_id')
           .not('driver_id', 'is', null).neq('status', 'reception_confirmee');
         const busyIds = new Set((busy || []).map((d) => d.driver_id));
         return res.status(200).json((drivers || []).filter((d) => verifiedIds.has(d.id) && !busyIds.has(d.id)));
@@ -111,7 +118,8 @@ export default async function handler(req, res) {
         if (b.driver_id) {
           const { data } = await supabase.from('profiles').select('id, role, supplier_id, is_active').eq('id', b.driver_id).maybeSingle();
           driver = data;
-          if (!driver || driver.role !== 'chauffeur' || !driver.is_active) return bad(res, 'Chauffeur invalide ou inactif.', 400);\n          if (!await hasValidDriverIdentity(driver.id)) return bad(res, 'Ce livreur ne possède pas de pièce d’identité validée et en cours de validité.', 403);
+          if (!driver || driver.role !== 'chauffeur' || !driver.is_active) return bad(res, 'Chauffeur invalide ou inactif.', 400);
+          if (!await hasValidDriverIdentity(driver.id)) return bad(res, 'Ce livreur ne possède pas de pièce d’identité validée et en cours de validité.', 403);
           const [{ data: activeJobs }, { data: activeRefills }] = await Promise.all([
             supabase.from('deliveries').select('id').eq('driver_id', driver.id).neq('status', 'reception_confirmee').limit(1),
             supabase.from('refill_requests').select('id').eq('assigned_driver_id', driver.id).in('status', ['driver_assigned','picked_up']).limit(1),
