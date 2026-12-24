@@ -4,6 +4,7 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import RoleRoute from './components/RoleRoute';
 import DashboardShell from './components/DashboardShell';
+import { SeasonalEffects } from './components/SeasonalBrand';
 
 import Home from './pages/Home';
 import GazIntro from './pages/GazIntro';
@@ -82,6 +83,7 @@ export default function App() {
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL}>
       <ScrollTop />
+      <SeasonalEffects />
       <Routes>
         {/* ===== Espace public & client ===== */}
         <Route path="/" element={<GazIntro />} />
