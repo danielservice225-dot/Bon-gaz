@@ -70,12 +70,12 @@ export default function ProductDetail() {
   if (error) return <div className="mx-auto max-w-3xl px-4 py-10"><ErrorBox message={error} onRetry={load} /></div>;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6">
+    <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
       <Link to="/recherche" className="mb-4 inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-forest-700"><ChevronLeft size={16} /> Retour aux offres</Link>
 
-      <div className="card grid gap-6 p-5 sm:p-7 md:grid-cols-[320px_1fr]">
-        <div className="flex items-center justify-center rounded-2xl bg-forest-50 p-6">
-          <img src={product?.image_url || photoFor(Number(product?.capacity_kg || 0), product?.color || '')} alt={product?.brand} className="max-h-64 w-auto object-contain" />
+      <section className="grid min-w-0 gap-5 overflow-hidden rounded-[1.75rem] border border-white/80 bg-white/75 p-4 shadow-[0_12px_40px_rgba(7,58,37,0.08)] backdrop-blur-xl sm:gap-7 sm:p-7 md:grid-cols-[minmax(250px,340px)_minmax(0,1fr)]">
+        <div className="relative flex min-h-64 min-w-0 items-center justify-center overflow-hidden rounded-[1.35rem] bg-gradient-to-br from-[#eff8f1] via-white to-[#e5f2e9] p-6 sm:min-h-80">
+          <img src={product?.image_url || photoFor(Number(product?.capacity_kg || 0), product?.color || '')} alt={product?.brand} className="relative max-h-64 max-w-full object-contain drop-shadow-[0_14px_18px_rgba(7,58,37,0.13)] transition-transform duration-500 hover:scale-105 sm:max-h-72" />
         </div>
         <div>
           <div className="flex flex-wrap items-center gap-2">
@@ -83,7 +83,7 @@ export default function ProductDetail() {
           </div>
           <p className="mt-1 text-lg text-muted">{product?.capacity_kg} kg · couleur {product?.color}</p>
           {product?.description && <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted">{product.description}</p>}
-          <div className="mt-4 rounded-xl bg-leaf-50 px-4 py-3">
+          <div className="mt-4 rounded-2xl border border-leaf-100 bg-leaf-50/75 px-4 py-3.5">
             {minPrice != null ? (
               <p className="text-sm">Prix constatés : <strong className="font-display text-lg text-forest-700">{formatXOF(minPrice)}{minPrice !== maxPrice ? ` – ${formatXOF(maxPrice)}` : ''}</strong> selon le dépôt.</p>
             ) : (
@@ -93,16 +93,16 @@ export default function ProductDetail() {
         </div>
       </div>
 
-      <h2 className="mb-4 mt-8 font-display text-xl font-bold">Offres dans les dépôts ({sorted.length})</h2>
+      <h2 className="mb-4 mt-8 font-display text-xl font-bold tracking-tight sm:text-2xl">Offres dans les dépôts ({sorted.length})</h2>
       {sorted.length === 0 ? (
         <EmptyState icon={<SearchX size={32} />} title="Aucune offre" hint="Ce produit n'est proposé par aucun dépôt pour le moment." />
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
+        <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)]">
           <div className="space-y-3">
             {sorted.map((o) => {
               const out = o.stock <= 0;
               return (
-                <div key={o.id} className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
+                <div key={o.id} className="flex min-w-0 flex-col gap-3 rounded-2xl border border-white/80 bg-white/75 p-4 shadow-[0_6px_24px_rgba(7,58,37,0.06)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg sm:flex-row sm:items-center">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <Link to={`/depot/${o.depot_id}`} className="font-display font-bold hover:text-forest-700">{o.depot?.name}</Link>
