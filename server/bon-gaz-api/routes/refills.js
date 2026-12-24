@@ -124,6 +124,7 @@ export default async function handler(req, res) {
         ]);
         if ((activeRefills || []).length || (activeDeliveries || []).length) return bad(res, 'Terminez votre mission en cours avant d’en accepter une nouvelle.', 409);
         const { data, error } = await supabase.from('refill_requests').update({ status: 'driver_assigned', assigned_driver_id: ctx.user.id, updated_at: new Date().toISOString() }).eq('id', id).is('assigned_driver_id', null).eq('status','ready').select('*').maybeSingle();
+        if (error?.code === '23505') return bad(res, 'Vous avez déjà une mission de recharge en cours.', 409);
         if (error) throw error;
         if (!data) return bad(res, 'Un autre livreur vient de prendre cette mission.', 409);
         return res.status(200).json({ request: safeRequest(data) });
