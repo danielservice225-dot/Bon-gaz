@@ -5,6 +5,9 @@ create table if not exists public.driver_verifications (
   document_number text not null check (length(trim(document_number)) between 4 and 80),
   document_path text not null,
   document_expires_on date not null,
+  transport_type text not null check (transport_type in ('moto','tricycle','voiture','camionnette','camion')),
+  vehicle_registration text not null check (length(trim(vehicle_registration)) between 3 and 30),
+  vehicle_model text,
   status text not null default 'pending' check (status in ('pending','approved','rejected','suspended')),
   review_note text,
   reviewed_by uuid references public.profiles(id),
@@ -12,6 +15,7 @@ create table if not exists public.driver_verifications (
   submitted_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+create unique index if not exists driver_verifications_document_unique on public.driver_verifications(document_type, lower(trim(document_number)));
 create index if not exists driver_verifications_status_expiry_idx
   on public.driver_verifications(status, document_expires_on);
 
