@@ -95,12 +95,12 @@ export default function App() {
           <Route path="/produit/:id" element={<ProductDetail />} />
           <Route path="/photo" element={<PhotoSearch />} />
           <Route path="/panier" element={<Cart />} />
-          <Route path="/commande" element={<RoleRoute roles={['client']}><Checkout /></RoleRoute>} />
+          <Route path="/commande" element={<RoleRoute roles={['client']} redirectTo="/"><Checkout /></RoleRoute>} />
           <Route path="/suivi" element={<Track />} />
           <Route path="/suivi/:ref" element={<Track />} />
           <Route path="/connexion" element={<Login />} />
           <Route path="/inscription" element={<Signup />} />
-          <Route path="/profil" element={<RoleRoute><Profile /></RoleRoute>} />
+          <Route path="/profil" element={<RoleRoute redirectTo="/"><Profile /></RoleRoute>} />
           <Route path="/conditions" element={<Info slug="conditions" />} />
           <Route path="/confidentialite" element={<Info slug="confidentialite" />} />
           <Route path="/assistance" element={<Info slug="assistance" />} />
@@ -108,11 +108,11 @@ export default function App() {
         </Route>
 
         {/* ===== Espace Chauffeur (mobile-first) ===== */}
-        <Route path="/chauffeur" element={<RoleRoute roles={['chauffeur']}><DriverApp /></RoleRoute>} />
-        <Route path="/chauffeur/mission/:id" element={<RoleRoute roles={['chauffeur']}><DriverMission /></RoleRoute>} />
+        <Route path="/chauffeur" element={<RoleRoute roles={['chauffeur']} redirectTo="/"><DriverApp /></RoleRoute>} />
+        <Route path="/chauffeur/mission/:id" element={<RoleRoute roles={['chauffeur']} redirectTo="/"><DriverMission /></RoleRoute>} />
 
         {/* ===== Espace Dépôt ===== */}
-        <Route path="/depot" element={<RoleRoute roles={['depot']}><DashboardShell /></RoleRoute>}>
+        <Route path="/depot" element={<RoleRoute roles={['depot']} redirectTo="/"><DashboardShell /></RoleRoute>}>
           <Route index element={<DepotDashboard />} />
           <Route path="commandes" element={<DepotOrders />} />
           <Route path="stocks" element={<DepotStock />} />
@@ -122,7 +122,7 @@ export default function App() {
         </Route>
 
         {/* ===== Espace Fournisseur ===== */}
-        <Route path="/fournisseur" element={<RoleRoute roles={['fournisseur']}><DashboardShell /></RoleRoute>}>
+        <Route path="/fournisseur" element={<RoleRoute roles={['fournisseur']} redirectTo="/"><DashboardShell /></RoleRoute>}>
           <Route index element={<SupplierDashboard />} />
           <Route path="commandes" element={<SupplierOrders />} />
           <Route path="produits" element={<SupplierProducts />} />
