@@ -32,7 +32,7 @@ export default async function handler(req,res) {
       const vehicleModel=String(b.vehicle_model||'').trim();
       if(String(ctx.profile.full_name||'').trim().length<3 || !/^\+?[0-9][0-9\s-]{7,15}$/.test(String(ctx.profile.phone||''))) return bad(res,'Complétez votre nom complet et un numéro de téléphone valide dans votre profil avant la vérification.');
       const raw=String(b.file_base64||'').replace(/^data:[^;]+;base64,/,'');
-      if(!['cni','passport','residence_permit'].includes(type)||!['moto','tricycle','voiture','camionnette','camion'].includes(transport)||registration.length<3||registration.length>30||number.length<4||number.length>80||!/^(\d{4})-(\d{2})-(\d{2})$/.test(expires)||expires<=new Date().toISOString().slice(0,10)||!TYPES.includes(mime)||!raw||raw.length>5500000) return bad(res,'Informations ou document invalides (format JPEG, PNG, WebP ou PDF, 4 Mo maximum).');
+      if(!['cni','passport','residence_permit'].includes(type)||!['moto','tricycle','voiture','camionnette','camion'].includes(transport)||registration.length<3||registration.length>30||number.length<4||number.length>80||!/^(\d{4})-(\d{2})-(\d{2})$/.test(expires)||expires<=new Date().toISOString().slice(0,10)||!TYPES.includes(mime)||!raw||raw.length>4200000) return bad(res,'Informations ou document invalides (format JPEG, PNG, WebP ou PDF, 4 Mo maximum).');
       const path=ctx.user.id+'/'+Date.now()+'-'+cryptoRandom()+'.'+(mime==='application/pdf'?'pdf':mime==='image/png'?'png':mime==='image/webp'?'webp':'jpg');
       const {error:uploadError}=await supabase.storage.from(BUCKET).upload(path,Buffer.from(raw,'base64'),{contentType:mime,upsert:false});
       if(uploadError) throw uploadError;
