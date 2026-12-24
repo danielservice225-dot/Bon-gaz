@@ -73,7 +73,7 @@ export default async function handler(req, res) {
         const depot = await getMyDepot(ctx);
         const price = Number(b.quoted_price);
         if (!depot || depot.id !== row.depot_id || row.status !== 'pending' || !Number.isFinite(price) || price <= 0) return bad(res, 'Devis invalide ou demande non modifiable.', 409);
-        const { data, error } = await supabase.from('refill_requests').update({ quoted_price: price, status: 'quoted', quoted_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq('id', id).select('*').single();
+        const deliveryFee = Math.max(0, Number(b.delivery_fee) || 0);\n        const { data, error } = await supabase.from('refill_requests').update({ quoted_price: price, delivery_fee: deliveryFee, status: 'quoted', quoted_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq('id', id).select('*').single();
         if (error) throw error;
         await notifyUser({ userId: row.client_id, title: 'Prix de recharge disponible', body: 'Le dépôt a proposé ' + price + ' FCFA pour ' + row.capacity_kg + ' kg. Consultez votre demande.', link: '/mes-recharges', type: 'refill' });
         return res.status(200).json({ request: data });
@@ -85,7 +85,7 @@ export default async function handler(req, res) {
         const pickupCode = makeCode();
         const deliveryCode = b.pickup_mode === 'delivery' ? makeCode() : null;
         const { data, error } = await supabase.from('refill_requests').update({
-          status: 'accepted', pickup_mode: b.pickup_mode, delivery_fee: b.pickup_mode === 'delivery' ? Math.max(0, Number(b.delivery_fee) || 0) : 0,
+          status: 'accepted', pickup_mode: b.pickup_mode, delivery_fee: b.pickup_mode === 'delivery' ? row.delivery_fee : 0,
           accepted_at: new Date().toISOString(), pickup_code_hash: codeHash(pickupCode),
           delivery_code_hash: deliveryCode ? codeHash(deliveryCode) : null,
           pickup_code_issued_at: new Date().toISOString(), delivery_code_issued_at: deliveryCode ? new Date().toISOString() : null, updated_at: new Date().toISOString(),
