@@ -344,3 +344,32 @@ img { max-inline-size: 100%; }
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+
+/* ===== Identité BON GAZ et éditions saisonnières ===== */
+.bon-brand { position: relative; display: inline-flex; flex: 0 0 auto; align-items: center; text-decoration: none; }
+.bon-brand-image { display: block; width: 100%; height: auto; }
+.bon-brand-season-mark {
+  position: absolute; top: -0.28rem; right: -0.25rem; display: grid; width: 1.35rem; height: 1.35rem;
+  place-items: center; border: 2px solid #fff; border-radius: 50%; background: #fff; color: #D94343;
+  font-size: .8rem; font-weight: 900; line-height: 1; box-shadow: 0 2px 8px rgba(4,37,23,.16);
+  animation: bon-brand-mark-in .35s cubic-bezier(.2,.8,.2,1) both;
+}
+.bon-brand[data-season="halloween"] .bon-brand-season-mark { background: #21152B; color: #FF9A42; border-color: #fff; }
+.bon-brand[data-season="valentines"] .bon-brand-season-mark { background: #D94D72; color: #fff; }
+.bon-brand[data-season="new-year"] .bon-brand-season-mark { background: #D5A63C; color: #fff; }
+.bon-brand[data-season="womens-day"] .bon-brand-season-mark { background: #9A6BC2; color: #fff; }
+.bon-brand[data-season="earth-day"] .bon-brand-season-mark,
+.bon-brand[data-season="environment-day"] .bon-brand-season-mark { background: #3B9B69; color: #fff; }
+.bon-brand[data-season="africa-day"] .bon-brand-season-mark,
+.bon-brand[data-season="ivory-coast-independence"] .bon-brand-season-mark { background: #E87524; color: #fff; }
+.bon-brand[data-season="childrens-day"] .bon-brand-season-mark { background: #3B9BC4; color: #fff; }
+.bon-season-atmosphere { position: fixed; inset: 0; z-index: 45; overflow: hidden; pointer-events: none; }
+.bon-season-particle { position: absolute; top: -2rem; color: rgba(255,255,255,.78); font-size: 1rem; text-shadow: 0 1px 5px rgba(4,37,23,.2); animation: bon-season-fall 10s linear infinite; }
+.bon-season-halloween .bon-season-particle { color: rgba(244,145,66,.48); font-size: 1.25rem; animation-name: bon-season-drift; animation-duration: 14s; }
+@keyframes bon-brand-mark-in { from { opacity: 0; transform: scale(.65) rotate(-18deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
+@keyframes bon-season-fall { 0% { transform: translate3d(0,-4vh,0) rotate(0); opacity: 0; } 12% { opacity: .75; } 88% { opacity: .65; } 100% { transform: translate3d(22px,108vh,0) rotate(260deg); opacity: 0; } }
+@keyframes bon-season-drift { 0% { transform: translate3d(0,-5vh,0) rotate(0) scale(.8); opacity: 0; } 15% { opacity: .65; } 100% { transform: translate3d(35px,105vh,0) rotate(190deg) scale(1.1); opacity: 0; } }
+.gaz-logo { display: inline-flex; align-items: center; padding: .45rem .7rem; border: 1px solid rgba(255,255,255,.3); border-radius: 1rem; background: rgba(255,255,255,.94); box-shadow: 0 8px 28px rgba(0,0,0,.14); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.gaz-logo .bon-brand-season-mark { top: -.15rem; right: -.15rem; }
+@media (prefers-reduced-motion: reduce) { .bon-season-particle, .bon-brand-season-mark { animation: none !important; } }
