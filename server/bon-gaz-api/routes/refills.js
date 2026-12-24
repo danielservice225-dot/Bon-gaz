@@ -107,6 +107,11 @@ export default async function handler(req, res) {
       if (b.action === 'accept_delivery') {
         if (role !== 'chauffeur' || row.status !== 'ready' || row.pickup_mode !== 'delivery' || row.assigned_driver_id) return bad(res, 'Cette mission n’est plus disponible.', 409);
         if (!await verifiedDriver(ctx.user.id)) return bad(res, 'Pièce d’identité non validée ou expirée.', 403);
+        const [{ data: activeRefills }, { data: activeDeliveries }] = await Promise.all([
+          supabase.from('refill_requests').select('id').eq('assigned_driver_id', ctx.user.id).in('status', ['driver_assigned','picked_up']).limit(1),
+          supabase.from('deliveries').select('id').eq('driver_id', ctx.user.id).neq('status', 'reception_confirmee').limit(1),
+        ]);
+        if ((activeRefills || []).length || (activeDeliveries || []).length) return bad(res, 'Terminez votre mission en cours avant d’en accepter une nouvelle.', 409);
         const { data, error } = await supabase.from('refill_requests').update({ status: 'driver_assigned', assigned_driver_id: ctx.user.id, updated_at: new Date().toISOString() }).eq('id', id).is('assigned_driver_id', null).eq('status','ready').select('*').maybeSingle();
         if (error) throw error;
         if (!data) return bad(res, 'Un autre livreur vient de prendre cette mission.', 409);
