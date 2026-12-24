@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ShoppingCart, Menu, X, LayoutDashboard, LogOut, UserRound, Camera, MapPinned, Search, Home, PackageSearch, CircleHelp } from 'lucide-react';
+import { ShoppingCart, Menu, X, LayoutDashboard, LogOut, UserRound, Camera, MapPinned, Search, Home, PackageSearch, CircleHelp, RefreshCw } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useCart } from '../contexts/CartContext';
 import { cx } from '../lib/utils';
@@ -12,6 +12,7 @@ const LINKS = [
   { to: '/recherche', label: 'Trouver du gaz', icon: Search },
   { to: '/recherche?mode=depots', label: 'Nos dépôts', icon: MapPinned },
   { to: '/photo', label: 'Gaz par photo', icon: Camera },
+  { to: '/recharge', label: 'Recharger ma bouteille', icon: RefreshCw },
   { to: '/suivi', label: 'Suivre ma commande', icon: PackageSearch },
   { to: '/accueil#comment', label: 'Comment ça marche', icon: CircleHelp },
 ];
