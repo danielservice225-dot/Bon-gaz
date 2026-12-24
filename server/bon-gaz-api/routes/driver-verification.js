@@ -8,13 +8,13 @@ export default async function handler(req,res) {
     if (!ctx) return bad(res,'Authentification requise.',401);
     if (req.method === 'GET') {
       if (ctx.profile.role === 'admin' && req.query?.view === 'all') {
-        const {data,error}=await supabase.from('driver_verifications').select('user_id,document_type,document_number,document_path,document_expires_on,status,review_note,submitted_at,reviewed_at,profiles(full_name,email,phone)').order('submitted_at',{ascending:false}).limit(300);
+        const {data,error}=await supabase.from('driver_verifications').select('user_id,document_type,document_number,document_path,document_expires_on,transport_type,vehicle_registration,vehicle_model,status,review_note,submitted_at,reviewed_at,profiles(full_name,email,phone)').order('submitted_at',{ascending:false}).limit(300);
         if(error) throw error;
         const rows = await Promise.all((data||[]).map(async (item) => { const signed = await supabase.storage.from(BUCKET).createSignedUrl(item.document_path, 300); return { ...item, document_url: signed.data?.signedUrl || null, document_path: undefined }; }));
         return res.status(200).json(rows);
       }
       if (ctx.profile.role !== 'chauffeur') return bad(res,'Accès refusé.',403);
-      const {data,error}=await supabase.from('driver_verifications').select('user_id,document_type,document_number,document_expires_on,status,review_note,submitted_at,reviewed_at').eq('user_id',ctx.user.id).maybeSingle();
+      const {data,error}=await supabase.from('driver_verifications').select('user_id,document_type,document_number,document_expires_on,transport_type,vehicle_registration,vehicle_model,status,review_note,submitted_at,reviewed_at').eq('user_id',ctx.user.id).maybeSingle();
       if(error) throw error;
       return res.status(200).json(data||null);
     }
@@ -34,7 +34,7 @@ export default async function handler(req,res) {
       const path=ctx.user.id+'/'+Date.now()+'-'+cryptoRandom()+'.'+(mime==='application/pdf'?'pdf':mime==='image/png'?'png':mime==='image/webp'?'webp':'jpg');
       const {error:uploadError}=await supabase.storage.from(BUCKET).upload(path,Buffer.from(raw,'base64'),{contentType:mime,upsert:false});
       if(uploadError) throw uploadError;
-      const {data,error}=await supabase.from('driver_verifications').upsert({user_id:ctx.user.id,document_type:type,document_number:number,document_path:path,document_expires_on:expires,transport_type:transport,vehicle_registration:registration,vehicle_model:vehicleModel.slice(0,100)||null,status:'pending',review_note:null,reviewed_by:null,reviewed_at:null,submitted_at:new Date().toISOString(),updated_at:new Date().toISOString()}).select('user_id,document_type,document_number,document_expires_on,status,submitted_at').single();
+      const {data,error}=await supabase.from('driver_verifications').upsert({user_id:ctx.user.id,document_type:type,document_number:number,document_path:path,document_expires_on:expires,transport_type:transport,vehicle_registration:registration,vehicle_model:vehicleModel.slice(0,100)||null,status:'pending',review_note:null,reviewed_by:null,reviewed_at:null,submitted_at:new Date().toISOString(),updated_at:new Date().toISOString()}).select('user_id,document_type,document_number,document_expires_on,transport_type,vehicle_registration,vehicle_model,status,submitted_at').single();
       if(error) throw error;
       return res.status(201).json(data);
     }
