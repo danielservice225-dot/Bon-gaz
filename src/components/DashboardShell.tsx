@@ -3,7 +3,7 @@ import { NavLink, Outlet, useNavigate, Link, useLocation } from 'react-router-do
 import {
   Menu, X, LogOut, Bell, ChevronDown, UserRound, ShieldCheck, Home,
   LayoutDashboard, ClipboardList, Boxes, Truck, BarChart3, Building2, Users,
-  Store, Package, CreditCard, Receipt, MessageSquareWarning, CalendarDays, History, Settings,
+  Store, Package, RefreshCw, CreditCard, Receipt, MessageSquareWarning, CalendarDays, History, Settings,
   type LucideIcon,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
@@ -20,6 +20,7 @@ const NAV_CONFIG: Record<string, { base: string; label: string; items: { to: str
     items: [
       { to: '/depot', label: 'Tableau de bord', icon: LayoutDashboard },
       { to: '/depot/commandes', label: 'Commandes', icon: ClipboardList },
+      { to: '/depot/recharges', label: 'Demandes de recharge', icon: RefreshCw },
       { to: '/depot/stocks', label: 'Catalogue & stocks', icon: Boxes },
       { to: '/depot/approvisionnements', label: 'Approvisionnements', icon: Truck },
       { to: '/depot/statistiques', label: 'Statistiques', icon: BarChart3 },
@@ -44,6 +45,7 @@ const NAV_CONFIG: Record<string, { base: string; label: string; items: { to: str
     items: [
       { to: '/admin', label: 'Tableau de bord national', icon: LayoutDashboard },
       { to: '/admin/utilisateurs', label: 'Utilisateurs', icon: Users },
+      { to: '/admin/livreurs', label: 'Vérification des livreurs', icon: ShieldCheck },
       { to: '/admin/depots', label: 'Dépôts', icon: Store },
       { to: '/admin/fournisseurs', label: 'Fournisseurs', icon: Building2 },
       { to: '/admin/produits', label: 'Catalogue des gaz', icon: Package },
