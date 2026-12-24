@@ -46,6 +46,9 @@ create table if not exists public.refill_requests (
 create index if not exists refill_requests_client_idx on public.refill_requests(client_id, created_at desc);
 create index if not exists refill_requests_depot_idx on public.refill_requests(depot_id, status, created_at desc);
 create index if not exists refill_requests_driver_idx on public.refill_requests(assigned_driver_id, status);
+create unique index if not exists refill_one_active_driver_idx
+  on public.refill_requests(assigned_driver_id)
+  where assigned_driver_id is not null and status in ('driver_assigned','picked_up');
 
 alter table public.driver_verifications enable row level security;
 alter table public.refill_requests enable row level security;
