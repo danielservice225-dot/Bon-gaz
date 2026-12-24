@@ -17,7 +17,8 @@ type RefillMission = {
   cylinder_color: string;
   status: string;
   pickup_mode: string | null;
-  depots?: { name: string; address: string | null; city: string };
+  depots?: { name: string; address: string | null; city: string; phone?: string | null };
+  client?: { full_name: string; phone: string | null };
 };
 
 export default function DriverApp() {
@@ -133,6 +134,7 @@ export default function DriverApp() {
             <article key={r.id} className="card p-4">
               <div className="flex items-center justify-between gap-2"><p className="font-bold">{r.ref} · {r.capacity_kg} kg</p><span className="badge badge-green">{r.status}</span></div>
               <p className="mt-1 text-sm text-muted">{r.depots?.name || 'Dépôt'} · {r.depots?.address || r.depots?.city} · {r.cylinder_color}</p>
+              {r.status !== 'ready' && r.client && <p className="mt-1 text-xs text-muted">Client : {r.client.full_name} {r.client.phone ? '· '+r.client.phone : ''}</p>}
               {r.status === 'ready' && <button onClick={() => acceptRefill(r.id)} className="btn btn-primary btn-sm mt-3">Accepter cette livraison</button>}
               {r.status === 'driver_assigned' && <button onClick={() => progressRefill(r, 'pickup')} className="btn btn-primary btn-sm mt-3">Confirmer le retrait au dépôt</button>}
               {r.status === 'picked_up' && <button onClick={() => progressRefill(r, 'deliver')} className="btn btn-primary btn-sm mt-3">Confirmer la remise au client</button>}
