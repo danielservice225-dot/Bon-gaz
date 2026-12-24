@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import supabase, { cors, getAuth, getMyDepot, bad, makeRef, notifyUser } from './helpers.js';
 
-const codeHash = (value) => crypto.createHash('sha256').update(String(value)).digest('hex');
+const safeRequest = (value) => { if (!value) return value; const { pickup_code_hash, delivery_code_hash, ...safe } = value; return safe; };\nconst codeHash = (value) => crypto.createHash('sha256').update(String(value)).digest('hex');
 const makeCode = () => String(crypto.randomInt(0, 1000000)).padStart(6, '0');
 const isAdmin = (ctx) => ctx.profile.role === 'admin';
 async function verifiedDriver(userId) {
@@ -60,7 +60,7 @@ export default async function handler(req, res) {
       if (error) throw error;
       const { data: d } = await supabase.from('depots').select('owner_id,owner_email,name').eq('id', depotId).maybeSingle();
       await notifyUser({ userId: d?.owner_id, email: d?.owner_email, title: 'Nouvelle demande de recharge', body: 'Demande ' + data.ref + ' · ' + capacity + ' kg · ' + b.cylinder_color, link: '/depot/recharges', type: 'refill' });
-      return res.status(201).json({ request: data });
+      return res.status(201).json({ request: safeRequest(data) });
     }
 
     if (req.method === 'PATCH') {
@@ -80,7 +80,7 @@ export default async function handler(req, res) {
         const { data, error } = await supabase.from('refill_requests').update({ quoted_price: price, delivery_fee: deliveryFee, status: 'quoted', quoted_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq('id', id).select('*').single();
         if (error) throw error;
         await notifyUser({ userId: row.client_id, title: 'Prix de recharge disponible', body: 'Le dépôt a proposé ' + price + ' FCFA pour ' + row.capacity_kg + ' kg. Consultez votre demande.', link: '/mes-recharges', type: 'refill' });
-        return res.status(200).json({ request: data });
+        return res.status(200).json({ request: safeRequest(data) });
       }
 
       if (b.action === 'accept_quote') {
@@ -97,7 +97,7 @@ export default async function handler(req, res) {
         if (error) throw error;
         const { data: depot } = await supabase.from('depots').select('owner_id,owner_email,name').eq('id', row.depot_id).maybeSingle();
         await notifyUser({ userId: depot?.owner_id, email: depot?.owner_email, title: 'Recharge acceptée — code de remise au livreur', body: 'Demande ' + row.ref + ' · code de retrait à communiquer au livreur : ' + pickupCode, link: '/depot/recharges', type: 'refill' });
-        return res.status(200).json({ request: data, pickup_code: pickupCode, delivery_code: deliveryCode });
+        return res.status(200).json({ request: safeRequest(data), pickup_code: pickupCode, delivery_code: deliveryCode });
       }
 
       if (b.action === 'mark_ready') {
