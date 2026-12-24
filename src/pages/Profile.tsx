@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { UserRound, KeyRound, ShoppingBag, MessageSquareWarning, LayoutDashboard } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { api } from '../lib/api';
@@ -15,6 +15,7 @@ import RoleAvatar, { roleLabel } from '../components/RoleAvatar';
 
 export default function Profile() {
   const { profile, refreshProfile, signOut } = useAuth();
+  const navigate = useNavigate();
   const { toast } = useToast();
   const [orders, setOrders] = useState<Order[] | null>(null);
   const [complaints, setComplaints] = useState<Complaint[] | null>(null);
@@ -86,6 +87,11 @@ export default function Profile() {
     }
   };
 
+  const logout = async () => {
+    await signOut();
+    navigate('/');
+  };
+
   const role = profile?.role || 'client';
 
   return (
@@ -105,7 +111,7 @@ export default function Profile() {
               <LayoutDashboard size={15} /> Mon espace {role}
             </Link>
           )}
-          <button onClick={() => signOut()} className="btn btn-ghost btn-sm w-full md:w-auto">Déconnexion</button>
+          <button onClick={logout} className="btn btn-ghost btn-sm w-full md:w-auto">Déconnexion</button>
         </div>
       </header>
 
