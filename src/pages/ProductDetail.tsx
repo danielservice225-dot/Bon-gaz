@@ -91,7 +91,7 @@ export default function ProductDetail() {
             )}
           </div>
         </div>
-      </div>
+      </section>
 
       <h2 className="mb-4 mt-8 font-display text-xl font-bold tracking-tight sm:text-2xl">Offres dans les dépôts ({sorted.length})</h2>
       {sorted.length === 0 ? (
@@ -136,6 +136,6 @@ export default function ProductDetail() {
           </div>
         </div>
       )}
-    </div>
+    </main>
   );
 }
