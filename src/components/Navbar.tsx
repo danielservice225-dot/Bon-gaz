@@ -63,7 +63,7 @@ export default function Navbar() {
 
   const logout = async () => {
     await signOut();
-    navigate('/');
+    navigate('/', { replace: true });
   };
 
   const linkCls = (active: boolean) =>
