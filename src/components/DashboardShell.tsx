@@ -199,16 +199,12 @@ export default function DashboardShell() {
       {/* Sidebar desktop */}
       <aside className={role === 'admin' ? 'fixed left-0 top-0 z-30 hidden h-dvh w-[260px] flex-col justify-between overflow-y-auto bg-gradient-to-b from-forest-950 via-forest-950 to-[#073a25] p-4 scroll-thin lg:flex' : 'fixed left-0 top-0 hidden h-dvh w-64 flex-col justify-between overflow-y-auto bg-gradient-to-b from-forest-950 via-forest-950 to-[#073a25] p-4 scroll-thin lg:flex'}>
         <div className="flex min-h-0 flex-1 flex-col">
-          <Link to="/" aria-label="BON GAZ - Accueil" className="mb-7 flex shrink-0 flex-col items-start gap-2.5 px-2 pt-2">
-            <img
-              src={`${import.meta.env.BASE_URL}images/logo-noel.svg`}
-              alt="BON GAZ, édition des fêtes"
-              className="h-14 w-full max-w-[190px] object-contain object-left"
-            />
+          <div className="mb-7 flex shrink-0 flex-col items-start gap-2.5 px-2 pt-2">
+            <BrandLogo to="/" imageClassName="h-14 w-full max-w-[190px] object-contain object-left" />
             <span className="inline-flex items-center gap-2 rounded-full border border-leaf-200/10 bg-white/[0.06] px-2.5 py-1 text-[11px] font-semibold tracking-wide text-leaf-200">
               <span className="h-1.5 w-1.5 rounded-full bg-leaf-400" />{nav.label}
             </span>
-          </Link>
+          </div>
           <div className="min-h-0 flex-1 overflow-y-auto pr-1 scroll-thin">{links}</div>
         </div>
         <div className="mt-4 shrink-0 space-y-2 border-t border-white/10 pt-3">
