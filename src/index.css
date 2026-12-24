@@ -347,8 +347,8 @@ img { max-inline-size: 100%; }
 
 
 /* ===== Identité BON GAZ et éditions saisonnières ===== */
-.bon-brand { position: relative; display: inline-flex; flex: 0 0 auto; align-items: center; text-decoration: none; }
-.bon-brand-image { display: block; width: 100%; height: auto; }
+.bon-brand { position: relative; display: inline-flex; flex: 0 0 auto; width: fit-content; max-width: 190px; align-items: center; text-decoration: none; }
+.bon-brand-image { display: block; flex: 0 0 auto; width: auto; height: 2.5rem; max-width: 190px; object-fit: contain; }
 .bon-brand-season-mark {
   position: absolute; top: -0.28rem; right: -0.25rem; display: grid; width: 1.35rem; height: 1.35rem;
   place-items: center; border: 2px solid #fff; border-radius: 50%; background: #fff; color: #D94343;
