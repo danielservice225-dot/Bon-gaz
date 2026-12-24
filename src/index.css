@@ -370,7 +370,7 @@ img { max-inline-size: 100%; }
 @keyframes bon-brand-mark-in { from { opacity: 0; transform: scale(.65) rotate(-18deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
 @keyframes bon-season-fall { 0% { transform: translate3d(0,-4vh,0) rotate(0); opacity: 0; } 12% { opacity: .75; } 88% { opacity: .65; } 100% { transform: translate3d(22px,108vh,0) rotate(260deg); opacity: 0; } }
 @keyframes bon-season-drift { 0% { transform: translate3d(0,-5vh,0) rotate(0) scale(.8); opacity: 0; } 15% { opacity: .65; } 100% { transform: translate3d(35px,105vh,0) rotate(190deg) scale(1.1); opacity: 0; } }
-.gaz-logo { display: inline-flex; align-items: center; padding: .45rem .7rem; border: 1px solid rgba(255,255,255,.3); border-radius: 1rem; background: rgba(255,255,255,.94); box-shadow: 0 8px 28px rgba(0,0,0,.14); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.gaz-logo { display: inline-flex; align-items: center; padding: .38rem .85rem; border: 1px solid rgba(255,255,255,.42); border-radius: 9999px; overflow: hidden; background: rgba(255,255,255,.96); box-shadow: 0 8px 28px rgba(0,0,0,.14); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
 .gaz-logo .bon-brand-season-mark { top: -.15rem; right: -.15rem; }
 @media (prefers-reduced-motion: reduce) { .bon-season-particle, .bon-brand-season-mark { animation: none !important; } }
 
