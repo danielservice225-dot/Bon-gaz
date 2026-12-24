@@ -81,8 +81,8 @@ export default function GazIntro() {
               src={item.image}
               alt=""
               className={`gaz-photo ${index === active ? 'is-active' : ''}`}
-              loading="eager"
-              fetchPriority={index === 0 ? 'high' : 'auto'}
+              loading={index === active ? 'eager' : 'lazy'}
+              fetchPriority={index === active ? 'high' : 'low'}
               decoding="async"
               onError={(event) => {
                 const fallback = `${import.meta.env.BASE_URL}images/image2.png`;
