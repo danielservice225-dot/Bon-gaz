@@ -1,7 +1,8 @@
 import crypto from 'node:crypto';
 import supabase, { cors, getAuth, getMyDepot, bad, makeRef, notifyUser } from './helpers.js';
 
-const safeRequest = (value) => { if (!value) return value; const { pickup_code_hash, delivery_code_hash, ...safe } = value; return safe; };\nconst codeHash = (value) => crypto.createHash('sha256').update(String(value)).digest('hex');
+const safeRequest = (value) => { if (!value) return value; const { pickup_code_hash, delivery_code_hash, ...safe } = value; return safe; };
+const codeHash = (value) => crypto.createHash('sha256').update(String(value)).digest('hex');
 const makeCode = () => String(crypto.randomInt(0, 1000000)).padStart(6, '0');
 const isAdmin = (ctx) => ctx.profile.role === 'admin';
 async function verifiedDriver(userId) {
