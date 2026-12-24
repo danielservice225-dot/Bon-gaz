@@ -33,15 +33,15 @@ export default function Cart() {
         {Object.entries(groups).map(([depotId, list]) => {
           const depotSubtotal = list.reduce((s, i) => s + i.qty * i.price, 0);
           return (
-            <div key={depotId} className="card overflow-hidden">
-              <div className="flex items-center gap-2 border-b border-line bg-forest-50/60 px-4 py-3">
+            <div key={depotId} className="min-w-0 overflow-hidden rounded-[1.5rem] border border-white/80 bg-white/75 shadow-[0_8px_30px_rgba(7,58,37,0.07)] backdrop-blur-xl">
+              <div className="flex min-w-0 items-center gap-2.5 border-b border-forest-100/80 bg-gradient-to-r from-forest-50/90 to-white/70 px-4 py-3.5 sm:px-5">
                 <MapPin size={16} className="text-forest-600" />
                 <p className="flex-1 truncate font-display text-sm font-bold">{list[0].depot_name}</p>
                 <Link to={`/depot/${depotId}`} className="text-xs font-semibold text-forest-700 hover:underline">Voir le dépôt</Link>
               </div>
               <ul>
                 {list.map((i) => (
-                  <li key={i.offer_id} className="flex items-start gap-3 border-b border-line/60 px-3 py-3 last:border-b-0 sm:items-center sm:px-4">
+                  <li key={i.offer_id} className="flex min-w-0 items-start gap-3 border-b border-forest-100/70 px-3 py-4 transition-colors hover:bg-white/60 last:border-b-0 sm:items-center sm:gap-4 sm:px-5">
                     {i.image ? <img src={i.image} alt="" className="h-16 w-16 shrink-0 rounded-lg bg-forest-50 object-contain p-1" /> : <span className="h-16 w-16 shrink-0 rounded-lg bg-forest-50" />}
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-2">
@@ -72,14 +72,14 @@ export default function Cart() {
         })}
       </div>
 
-      <div className="card mt-6 flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-6 flex flex-col gap-4 rounded-[1.5rem] border border-white/80 bg-white/80 p-5 shadow-[0_12px_36px_rgba(7,58,37,0.09)] backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-sm text-muted">Total articles</p>
           <p className="font-display text-2xl font-extrabold text-forest-700">{formatXOF(subtotal)}</p>
         </div>
         <button
           onClick={() => navigate(profile ? '/commande' : '/connexion?next=/commande')}
-          className="btn btn-accent btn-lg w-full sm:w-auto"
+          className="btn btn-accent btn-lg w-full transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl active:translate-y-0 active:scale-[.98] sm:w-auto"
         >
           Valider ma commande <ArrowRight size={18} />
         </button>
