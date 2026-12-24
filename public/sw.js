@@ -1,8 +1,8 @@
-const CACHE_NAME = 'bon-gaz-pwa-v4';
+const CACHE_NAME = 'bon-gaz-pwa-v5';
 const APP_BASE = self.registration.scope;
 const APP_SHELL = [
   APP_BASE,
-  new URL('bon.webp', APP_BASE).toString(),
+  new URL('bon.png', APP_BASE).toString(),
   
 ];
 

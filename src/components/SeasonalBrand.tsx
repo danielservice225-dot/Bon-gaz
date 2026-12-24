@@ -12,7 +12,7 @@ export function BrandLogo({ className = '', imageClassName = '', to = '/accueil'
   return (
     <Link to={to} aria-label="BON GAZ — Accueil" className={`bon-brand ${className}`}>
       <img
-        src={`${import.meta.env.BASE_URL}bon.webp`}
+        src={`${import.meta.env.BASE_URL}bon.png`}
         alt="BON GAZ"
         className={`bon-brand-image ${imageClassName}`}
       />
@@ -37,8 +37,8 @@ export function SeasonalEffects() {
     const favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
     const appleIcon = document.querySelector<HTMLLinkElement>('link[rel="apple-touch-icon"]');
     const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-    if (favicon) favicon.href = `${import.meta.env.BASE_URL}bon.webp`;
-    if (appleIcon) appleIcon.href = `${import.meta.env.BASE_URL}bon.webp`;
+    if (favicon) favicon.href = `${import.meta.env.BASE_URL}bon.png`;
+    if (appleIcon) appleIcon.href = `${import.meta.env.BASE_URL}bon.png`;
     if (themeColor) themeColor.content = event?.id === 'halloween' ? '#21152B' : event?.id === 'christmas' ? '#06452F' : '#06452F';
     document.documentElement.dataset.season = event?.id || 'default';
     document.documentElement.dataset.seasonLabel = event?.label || '';
