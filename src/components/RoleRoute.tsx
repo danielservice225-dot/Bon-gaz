@@ -4,14 +4,14 @@ import { useAuth } from '../contexts/AuthContext';
 import { FullLoader } from './Feedback';
 import { ShieldAlert } from 'lucide-react';
 
-export default function RoleRoute({ roles, children }: { roles?: string[]; children: ReactNode }) {
+export default function RoleRoute({ roles, children, redirectTo = '/connexion' }: { roles?: string[]; children: ReactNode; redirectTo?: string }) {
   const { profile, loading } = useAuth();
   const loc = useLocation();
 
   if (loading) return <FullLoader label="Vérification de votre session…" />;
 
   if (!profile) {
-    return <Navigate to="/connexion" state={{ next: loc.pathname + loc.search }} replace />;
+    return <Navigate to={redirectTo} state={redirectTo === '/connexion' ? { next: loc.pathname + loc.search } : undefined} replace />;
   }
 
   if (roles && !roles.includes(profile.role)) {
