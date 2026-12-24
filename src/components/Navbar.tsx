@@ -70,7 +70,7 @@ export default function Navbar() {
 
   const logout = async () => {
     await signOut();
-    navigate('/accueil');
+    navigate('/');
   };
 
   const linkCls = (active: boolean) =>
