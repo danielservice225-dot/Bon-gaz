@@ -77,7 +77,7 @@ export default async function handler(req, res) {
         const depot = await getMyDepot(ctx);
         const price = Number(b.quoted_price);
         if (!depot || depot.id !== row.depot_id || row.status !== 'pending' || !Number.isFinite(price) || price <= 0) return bad(res, 'Devis invalide ou demande non modifiable.', 409);
-        const deliveryFee = Math.max(0, Number(b.delivery_fee) || 0);
+        const deliveryFee = b.delivery_fee == null ? 0 : Number(b.delivery_fee);\n        if (!Number.isFinite(deliveryFee) || deliveryFee < 0 || deliveryFee > 10000000) return bad(res, 'Frais de livraison invalides.');
         const { data, error } = await supabase.from('refill_requests').update({ quoted_price: price, delivery_fee: deliveryFee, status: 'quoted', quoted_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq('id', id).select('*').single();
         if (error) throw error;
         await notifyUser({ userId: row.client_id, title: 'Prix de recharge disponible', body: 'Le dépôt a proposé ' + price + ' FCFA pour ' + row.capacity_kg + ' kg. Consultez votre demande.', link: '/mes-recharges', type: 'refill' });
