@@ -12,6 +12,8 @@ import Search from './pages/Search';
 import DepotDetail from './pages/DepotDetail';
 import ProductDetail from './pages/ProductDetail';
 import PhotoSearch from './pages/PhotoSearch';
+import Refills from './pages/Refills';
+import DriverVerification from './pages/DriverVerification';
 import Cart from './pages/Cart';
 import Checkout from './pages/Checkout';
 import Track from './pages/Track';
@@ -27,6 +29,7 @@ import DepotStock from './pages/depot/DepotStock';
 import DepotSupplies from './pages/depot/DepotSupplies';
 import DepotStats from './pages/depot/DepotStats';
 import DepotInfo from './pages/depot/DepotInfo';
+import DepotRefills from './pages/depot/DepotRefills';
 
 import SupplierDashboard from './pages/supplier/SupplierDashboard';
 import SupplierOrders from './pages/supplier/SupplierOrders';
@@ -50,6 +53,8 @@ import AdminLogistics from './pages/admin/AdminLogistics';
 import AdminTransactions from './pages/admin/AdminTransactions';
 import AdminSubscriptions from './pages/admin/AdminSubscriptions';
 import AdminComplaints from './pages/admin/AdminComplaints';
+import AdminDriverVerifications from './pages/admin/AdminDriverVerifications';
+import AdminRefills from './pages/admin/AdminRefills';
 
 function ScrollTop() {
   const { pathname, hash } = useLocation();
@@ -94,6 +99,8 @@ export default function App() {
           <Route path="/depot/:id" element={<DepotDetail />} />
           <Route path="/produit/:id" element={<ProductDetail />} />
           <Route path="/photo" element={<PhotoSearch />} />
+          <Route path="/recharge" element={<RoleRoute roles={["client"]} redirectTo="/connexion"><Refills /></RoleRoute>} />
+          <Route path="/mes-recharges" element={<RoleRoute roles={["client"]} redirectTo="/connexion"><Refills /></RoleRoute>} />
           <Route path="/panier" element={<Cart />} />
           <Route path="/commande" element={<RoleRoute roles={['client']} redirectTo="/"><Checkout /></RoleRoute>} />
           <Route path="/suivi" element={<Track />} />
@@ -109,12 +116,14 @@ export default function App() {
 
         {/* ===== Espace Chauffeur (mobile-first) ===== */}
         <Route path="/chauffeur" element={<RoleRoute roles={['chauffeur']} redirectTo="/"><DriverApp /></RoleRoute>} />
+        <Route path="/chauffeur/verification" element={<RoleRoute roles={['chauffeur']} redirectTo="/"><DriverVerification /></RoleRoute>} />
         <Route path="/chauffeur/mission/:id" element={<RoleRoute roles={['chauffeur']} redirectTo="/"><DriverMission /></RoleRoute>} />
 
         {/* ===== Espace Dépôt ===== */}
         <Route path="/depot" element={<RoleRoute roles={['depot']} redirectTo="/"><DashboardShell /></RoleRoute>}>
           <Route index element={<DepotDashboard />} />
           <Route path="commandes" element={<DepotOrders />} />
+          <Route path="recharges" element={<DepotRefills />} />
           <Route path="stocks" element={<DepotStock />} />
           <Route path="approvisionnements" element={<DepotSupplies />} />
           <Route path="statistiques" element={<DepotStats />} />
@@ -137,6 +146,8 @@ export default function App() {
         <Route path="/admin" element={<RoleRoute roles={['admin']}><DashboardShell /></RoleRoute>}>
           <Route index element={<AdminDashboard />} />
           <Route path="utilisateurs" element={<AdminUsers />} />
+          <Route path="livreurs" element={<AdminDriverVerifications />} />
+          <Route path="recharges" element={<AdminRefills />} />
           <Route path="depots" element={<AdminDepots />} />
           <Route path="fournisseurs" element={<AdminSuppliers />} />
           <Route path="produits" element={<AdminProducts />} />
