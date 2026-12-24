@@ -141,29 +141,19 @@ export default function Profile() {
             {!orders ? <TableSkeleton rows={4} /> : orders.length === 0 ? (
               <EmptyState title="Aucune commande" hint="Vos futures commandes apparaîtront ici." action={<Link to="/recherche" className="btn btn-primary btn-sm">Trouver mon gaz</Link>} />
             ) : (
-              <div className="overflow-x-auto scroll-thin">
-                <table className="table-bon">
-                  <thead><tr><th>Référence</th><th>Date</th><th>Dépôt</th><th>Total</th><th>Statut</th><th></th></tr></thead>
-                  <tbody>
-                    {orders.map((o) => (
-                      <tr key={o.id}>
-                        <td className="font-semibold">{o.ref}</td>
-                        <td className="text-muted">{dateFr(o.created_at)}</td>
-                        <td className="text-muted">{o.depot?.name || '—'}</td>
-                        <td className="font-semibold">{formatXOF(o.total)}</td>
-                        <td><StatusBadge status={o.status} kind="order" /></td>
-                        <td>
-                          <div className="flex justify-end gap-1.5">
-                            <Link to={`/suivi/${o.ref}`} className="btn btn-ghost btn-sm">Suivre</Link>
-                            {['en_attente', 'confirmee', 'prete', 'en_preparation'].includes(o.status) && (
-                              <button onClick={() => setModalOrder(o)} className="btn btn-ghost btn-sm" title="Réclamation"><MessageSquareWarning size={14} /></button>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div className="grid min-w-0 gap-3">
+                {orders.map((o) => (
+                  <article key={o.id} className="min-w-0 rounded-2xl border border-forest-100/80 bg-gradient-to-br from-white/95 to-forest-50/45 p-4 transition-all duration-200 hover:border-leaf-200 hover:shadow-md">
+                    <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
+                      <div className="min-w-0"><p className="text-[11px] font-bold uppercase tracking-wider text-muted">Commande</p><p className="mt-0.5 break-all font-display text-sm font-extrabold text-forest-800">{o.ref}</p><p className="mt-1 text-xs text-muted">{dateFr(o.created_at)} <span className="px-1">·</span> {o.depot?.name || 'Dépôt'}</p></div>
+                      <div className="flex max-w-full flex-col items-start gap-1 sm:items-end"><StatusBadge status={o.status} kind="order"/><p className="font-display text-base font-extrabold text-forest-700">{formatXOF(o.total)}</p></div>
+                    </div>
+                    <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-forest-100/80 pt-3">
+                      <Link to={`/suivi/${o.ref}`} className="inline-flex min-h-10 items-center justify-center rounded-xl bg-forest-700 px-4 text-xs font-bold text-white transition hover:bg-forest-800 active:scale-[.98]">Suivre ma commande</Link>
+                      {['en_attente','confirmee','prete','en_preparation'].includes(o.status) && <button onClick={() => setModalOrder(o)} className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-forest-100 bg-white/80 px-3 text-xs font-bold text-muted transition hover:border-orange-200 hover:bg-orange-50 hover:text-orange-700"><MessageSquareWarning size={14}/> Signaler un problème</button>}
+                    </div>
+                  </article>
+                ))}
               </div>
             )}
           </div>
