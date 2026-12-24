@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, MapPin, Search, ShieldCheck, Truck } from 'lucide-react';
 import './GazIntro.css';
+import { BrandLogo } from '../components/SeasonalBrand';
 
 const SLIDES = [
   {
@@ -64,9 +65,7 @@ export default function GazIntro() {
         <div className="gaz-photo-shade" aria-hidden="true" />
 
         <header className="gaz-nav">
-          <Link to="/" className="gaz-logo" aria-label="BON GAZ accueil">
-            BON <span>GAZ.</span>
-          </Link>
+          <BrandLogo to="/" className="gaz-logo" imageClassName="h-12 w-auto max-w-[190px] object-contain" />
           <nav className="gaz-nav-actions" aria-label="Navigation">
             <Link to="/connexion" className="gaz-nav-login">Connexion</Link>
             <Link to="/inscription" className="gaz-nav-btn">Créer un compte <ArrowUpRight size={16} /></Link>
