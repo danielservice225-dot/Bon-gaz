@@ -45,7 +45,7 @@ export function getSeasonalEvent(now = new Date()): SeasonalEvent | null {
 export function getSeasonalIcon(eventId: string | undefined) {
   switch (eventId) {
     case 'christmas': return '❄';
-    case 'halloween': return '✦';
+    case 'halloween': return '☠';
     case 'valentines': return '♥';
     case 'new-year': return '✧';
     case 'womens-day': return '✿';
