@@ -27,6 +27,7 @@ export function BrandLogo({ className = '', imageClassName = '', to = '/accueil'
         alt="BON GAZ — Votre énergie, plus proche"
         className={`bon-brand-image ${imageClassName}`}
       />
+      {event?.id === 'christmas' && <span className="bon-brand-hat" aria-hidden="true" />}
       {event && <span className="bon-brand-season-mark" aria-hidden="true">{getSeasonalIcon(event.id)}</span>}
       <span className="sr-only">{event ? `Édition ${event.label}` : 'Identité permanente BON GAZ'}</span>
     </Link>
