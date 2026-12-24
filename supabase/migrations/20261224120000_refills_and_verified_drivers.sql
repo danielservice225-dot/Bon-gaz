@@ -65,8 +65,8 @@ create policy refill_read_participants on public.refill_requests
 
 -- Private bucket: identity documents must never be exposed through public URLs.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('bon-gaz-private-documents', 'bon-gaz-private-documents', false, 4194304, array['image/jpeg','image/png','image/webp','application/pdf'])
-on conflict (id) do update set public = false, file_size_limit = 4194304,
+values ('bon-gaz-private-documents', 'bon-gaz-private-documents', false, 3145728, array['image/jpeg','image/png','image/webp','application/pdf'])
+on conflict (id) do update set public = false, file_size_limit = 3145728,
   allowed_mime_types = array['image/jpeg','image/png','image/webp','application/pdf'];
 drop policy if exists driver_private_docs_read_own on storage.objects;
 create policy driver_private_docs_read_own on storage.objects for select to authenticated
