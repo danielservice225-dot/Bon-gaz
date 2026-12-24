@@ -34,8 +34,8 @@ export default function DriverVerification() {
       toast('Complétez les informations et joignez votre pièce d’identité.', 'error');
       return;
     }
-    if (selectedFile.size > 4 * 1024 * 1024) {
-      toast('Document limité à 4 Mo.', 'error');
+    if (selectedFile.size > 3 * 1024 * 1024) {
+      toast('Document limité à 3 Mo.', 'error');
       return;
     }
     setBusy(true);
@@ -96,7 +96,7 @@ export default function DriverVerification() {
               <label className="mt-3 block text-sm"><span className="label">Numéro d’immatriculation</span><input className="input" value={registration} onChange={e => setRegistration(e.target.value)} placeholder="Ex. AB 1234 CI" /></label>
               <label className="mt-3 block text-sm"><span className="label">Marque et modèle (facultatif)</span><input className="input" value={model} onChange={e => setModel(e.target.value)} placeholder="Ex. TVS, Yamaha..." /></label>
             </div>
-            <label className="block text-sm"><span className="label">Photo ou PDF de la pièce d’identité</span><input className="input" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={e => setFile(e.target.files?.[0] || null)} /><span className="mt-1 block text-xs text-muted">JPEG, PNG, WebP ou PDF · 4 Mo maximum. Stockage privé, non accessible publiquement.</span></label>
+            <label className="block text-sm"><span className="label">Photo ou PDF de la pièce d’identité</span><input className="input" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={e => setFile(e.target.files?.[0] || null)} /><span className="mt-1 block text-xs text-muted">JPEG, PNG, WebP ou PDF · 3 Mo maximum. Stockage privé, non accessible publiquement.</span></label>
             <button onClick={submit} disabled={busy} className="btn btn-primary w-full"><UploadCloud size={16} />{busy ? 'Transmission…' : 'Transmettre mon dossier pour vérification'}</button>
           </div>
           <p className="mt-4 flex gap-2 text-xs text-muted"><FileCheck2 size={15} /> Seuls les administrateurs habilités peuvent consulter le document. Ne transmettez jamais votre code de connexion.</p>
